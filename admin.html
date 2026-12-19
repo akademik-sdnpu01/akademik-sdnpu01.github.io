@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Admin | Akademik SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --teks:#000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
+    --aksen:#0a5bd8; --lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --merah:#d70015; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --teks:#fff; --teks2:#9a9aa0;
+    --pisah:rgba(235,235,245,.16); --aksen:#4d9bff; --lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --merah:#ff453a; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 34rem); margin:0 auto; }
+  a.kembali { color:var(--aksen); text-decoration:none; font-size:1.05rem; display:inline-block; padding:.4rem .2rem; }
+  h1 { margin:.4rem 0 .2rem; font-size:2rem; font-weight:700; letter-spacing:-.02em; }
+  .ket { color:var(--teks2); margin:0 0 1.2rem; font-size:.95rem; line-height:1.45; }
+  .kartu { background:var(--card); border-radius:14px; padding:1rem; }
+  label.f { display:block; margin-bottom:.8rem; font-size:.78rem; color:var(--teks2); text-transform:uppercase; letter-spacing:.04em; }
+  input, select { width:100%; margin-top:.3rem; padding:.7rem .8rem; border:0; border-radius:10px; background:var(--isian);
+    color:var(--teks); font:inherit; font-size:1rem; text-transform:none; letter-spacing:0; }
+  input:focus, select:focus { outline:2px solid var(--aksen); }
+  button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.75rem 1.1rem; font-weight:600; }
+  .utama { background:var(--aksen); color:#fff; width:100%; }
+  .kecil { width:auto; padding:.5rem 1rem; }
+  .abu { background:var(--isian); color:var(--teks); }
+  .bahaya { background:transparent; color:var(--merah); }
+  button:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .pesan { margin:.8rem 0 0; font-size:.92rem; min-height:1.2em; color:var(--teks2); }
+  .pesan.salah { color:var(--merah); }
+  .bar { display:flex; gap:.6rem; align-items:center; margin:0 0 .9rem; }
+  .bar input { margin:0; flex:1; }
+  .daftar { background:var(--card); border-radius:14px; overflow:hidden; }
+  .row { position:relative; display:flex; align-items:center; gap:.8rem; padding:.7rem 1rem; min-height:60px; width:100%;
+    background:transparent; border-radius:0; text-align:left; color:var(--teks); font-weight:400; }
+  .row:active { background:var(--tekan); }
+  .row + .row::before { content:""; position:absolute; left:4rem; right:0; top:0; height:1px; background:var(--pisah); }
+  .av { width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; font-weight:600;
+    background:var(--lembut); color:var(--aksen); }
+  .t { display:grid; line-height:1.3; flex:1; min-width:0; }
+  .t b { font-weight:500; overflow-wrap:anywhere; }
+  .t small { color:var(--teks2); font-size:.84rem; }
+  .kosong { text-align:center; color:var(--teks2); padding:2rem 1rem; }
+  dialog { border:0; border-radius:18px; padding:1.1rem; width:min(94vw, 30rem); background:var(--bg); color:var(--teks); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog h2 { margin:.1rem 0 1rem; font-size:1.2rem; }
+  .aksi { display:flex; gap:.6rem; margin-top:.6rem; }
+  .aksi .utama { flex:1; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="index.html">&lsaquo; Beranda</a>
+  <h1>Admin</h1>
+
+  <!-- Belum terhubung -->
+  <div id="belum" class="kartu" hidden>
+    <p class="ket" style="margin:0">Halaman admin belum terhubung ke spreadsheet. Isi <b>API_URL</b> di bagian atas skrip file <b>admin.html</b> dengan alamat Web App dari Apps Script.</p>
+  </div>
+
+  <!-- Masuk -->
+  <div id="masuk" hidden>
+    <p class="ket">Masukkan PIN admin untuk mengelola data guru.</p>
+    <div class="kartu">
+      <label class="f">PIN admin<input id="pin" type="password" autocomplete="current-password" inputmode="text"></label>
+      <button class="utama" id="btnMasuk" type="button">Masuk</button>
+      <p class="pesan" id="pesanMasuk" role="status"></p>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div id="panel" hidden>
+    <p class="ket">Perubahan di sini langsung tersimpan ke Google Sheets dan tampil di halaman Data Guru.</p>
+    <div class="bar">
+      <input id="cari" type="search" placeholder="Cari nama atau jabatan" aria-label="Cari">
+      <button class="utama kecil" id="btnTambah" type="button">Tambah</button>
+    </div>
+    <div id="hasil"></div>
+    <p class="pesan" id="pesanPanel" role="status"></p>
+    <p style="text-align:center"><button class="bahaya" id="btnKeluar" type="button">Keluar</button></p>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgJudul">Tambah Guru</h2>
+  <form id="form" autocomplete="off">
+    <label class="f">Nama (wajib)<input name="nama" required></label>
+    <label class="f">Kelompok
+      <select name="kelompok">
+        <option>Pimpinan</option><option>Guru Kelas</option><option>Guru Mata Pelajaran</option><option>Tenaga Kependidikan</option>
+      </select></label>
+    <label class="f">Jabatan<input name="peran" placeholder="Contoh: Wali Kelas 3B"></label>
+    <label class="f">Mengajar / Tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
+    <label class="f">Tugas tambahan<input name="tambahan"></label>
+    <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
+    <label class="f">Foto (nama file di repo)<input name="foto" placeholder="Contoh: foto/siti.jpg"></label>
+    <label class="f">Urutan (angka, boleh kosong)<input name="urutan" inputmode="numeric"></label>
+    <input type="hidden" name="id">
+    <p class="pesan" id="pesanForm" role="status"></p>
+    <div class="aksi">
+      <button class="abu" type="button" id="btnBatal">Batal</button>
+      <button class="utama" type="submit" id="btnSimpan">Simpan</button>
+    </div>
+    <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapus" hidden>Hapus data ini</button></p>
+  </form>
+</dialog>
+
+<script>
+/* Tempel alamat Web App dari Apps Script (berakhiran /exec) di antara tanda kutip */
+const API_URL = "";
+
+const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
+const normWA = v => { let d = String(v || "").replace(/\D/g, ""); return d.startsWith("0") ? "62" + d.slice(1) : d; };
+let pin = ""; try { pin = sessionStorage.getItem("pin") || ""; } catch (e) {}
+let data = [];
+
+async function api(aksi, isi) {
+  const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify({ pin, aksi, data:isi }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Terjadi kesalahan");
+  return j;
+}
+function pesan(el, teks, salah) { el.textContent = teks || ""; el.classList.toggle("salah", !!salah); }
+
+function tampilkan(bagian) { ["belum","masuk","panel"].forEach(b => $(b).hidden = b !== bagian); }
+
+async function mulai() {
+  if (!API_URL) return tampilkan("belum");
+  if (pin) { try { await api("cek"); return buka(); } catch (e) {} }
+  tampilkan("masuk");
+}
+async function masuk() {
+  pin = $("pin").value;
+  pesan($("pesanMasuk"), "Memeriksa...");
+  try {
+    await api("cek");
+    try { sessionStorage.setItem("pin", pin); } catch (e) {}
+    $("pin").value = "";
+    buka();
+  } catch (e) { pin = ""; pesan($("pesanMasuk"), e.message, true); }
+}
+async function buka() { tampilkan("panel"); pesan($("pesanMasuk"), ""); await muat(); }
+async function muat() {
+  pesan($("pesanPanel"), "Memuat data...");
+  try { data = (await api("daftar")).data; pesan($("pesanPanel"), ""); gambar(); }
+  catch (e) { pesan($("pesanPanel"), e.message, true); }
+}
+function gambar() {
+  const q = $("cari").value.trim().toLowerCase();
+  const k = x => { const i = URUTAN.indexOf(x); return i < 0 ? 99 : i; };
+  const daftar = data.map((g, i) => ({ g, i }))
+    .filter(({ g }) => !q || [g.nama, g.peran, g.tugas, g.kelompok].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => k(a.g.kelompok) - k(b.g.kelompok) || (parseFloat(a.g.urutan) || 1e9) - (parseFloat(b.g.urutan) || 1e9) || a.i - b.i)
+    .map(x => x.g);
+  if (!daftar.length) { $("hasil").innerHTML = '<div class="kosong">Belum ada data.</div>'; return; }
+  $("hasil").innerHTML = '<div class="daftar">' + daftar.map(g =>
+    `<button class="row" type="button" data-id="${esc(g.id)}"><span class="av">${esc(inisial(g.nama))}</span>
+      <span class="t"><b>${esc(g.nama)}</b><small>${esc([g.kelompok, g.peran].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>";
+}
+
+function bukaForm(g) {
+  const f = $("form"); f.reset(); pesan($("pesanForm"), "");
+  $("dlgJudul").textContent = g ? "Ubah Data" : "Tambah Guru";
+  $("btnHapus").hidden = !g;
+  ["nama","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
+  if (!g) f.elements.kelompok.value = "Guru Kelas";
+  $("dlg").showModal();
+}
+async function simpan(ev) {
+  ev.preventDefault();
+  const f = $("form"), d = {};
+  ["nama","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
+  d.wa = normWA(d.wa);
+  $("btnSimpan").disabled = true; pesan($("pesanForm"), "Menyimpan...");
+  try { await api("simpan", d); $("dlg").close(); await muat(); pesan($("pesanPanel"), "Tersimpan."); }
+  catch (e) { pesan($("pesanForm"), e.message, true); }
+  $("btnSimpan").disabled = false;
+}
+async function hapus() {
+  const id = $("form").elements.id.value;
+  if (!id || !confirm("Hapus data ini dari spreadsheet?")) return;
+  try { await api("hapus", { id }); $("dlg").close(); await muat(); pesan($("pesanPanel"), "Data dihapus."); }
+  catch (e) { pesan($("pesanForm"), e.message, true); }
+}
+
+$("btnMasuk").onclick = masuk;
+$("pin").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
+$("btnTambah").onclick = () => bukaForm(null);
+$("btnBatal").onclick = () => $("dlg").close();
+$("btnHapus").onclick = hapus;
+$("form").addEventListener("submit", simpan);
+$("cari").addEventListener("input", gambar);
+$("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) bukaForm(data.find(g => g.id === b.dataset.id)); });
+$("btnKeluar").onclick = () => { pin = ""; try { sessionStorage.removeItem("pin"); } catch (e) {} tampilkan("masuk"); };
+mulai();
+</script>
+</body>
+</html>
