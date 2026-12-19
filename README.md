@@ -1,0 +1,1 @@
+# akademik-sdnpu01.github.io
