@@ -130,7 +130,7 @@ const MENU = [
     { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan tahun ajaran",   url:"#" },
   ]},
   { grup:"Guru dan Siswa", buka:true, item:[
-    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"#" },
+    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"data-guru.html" },
     { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas 1 sampai 6 dan wali kelas", url:"#" },
     { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa dan guru",         url:"#" },
     { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
@@ -185,7 +185,7 @@ function buatLink(i) {
   const mati = !i.url || i.url === "#";
   a.className = "row" + (mati ? " segera" : "");
   a.href = mati ? "#" : i.url;
-  if (!mati) { a.target = "_blank"; a.rel = "noopener"; }
+  if (!mati && /^https?:/.test(i.url)) { a.target = "_blank"; a.rel = "noopener"; }
   a.innerHTML = isi(i, mati ? '<span class="pill">Segera</span>' : '<i class="chev"></i>');
   return a;
 }

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Data Guru | Akademik SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
+    --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
+    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#1c1c1e;
+      --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
+      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e;
+    }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body {
+    background:var(--bg); color:var(--teks); min-height:100vh;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  .kolom { width:min(92%, 34rem); margin:0 auto; }
+
+  .kembali {
+    display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen);
+    text-decoration:none; font-size:1.05rem; padding:.4rem .2rem; border-radius:8px;
+  }
+  .kembali svg { width:20px; height:20px; }
+  .kembali:focus-visible { outline:2px solid var(--aksen); }
+
+  h1 { margin:.4rem 0 0; font-size:2.1rem; font-weight:700; letter-spacing:-.02em; }
+  .jumlah { margin:.2rem 0 1rem; color:var(--teks2); font-size:.95rem; }
+
+  .cari {
+    display:flex; align-items:center; gap:.5rem; background:var(--isian);
+    border-radius:12px; padding:.55rem .8rem; color:var(--teks2);
+  }
+  .cari svg { width:18px; height:18px; flex:none; }
+  .cari input {
+    flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--teks);
+    font:inherit; font-size:1rem;
+  }
+  .cari input::placeholder { color:var(--teks2); }
+  .cari:focus-within { box-shadow:0 0 0 2px var(--aksen); }
+
+  .chips { display:flex; gap:.5rem; overflow-x:auto; padding:.9rem 0 1rem; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip {
+    flex:none; border:0; cursor:pointer; font:inherit; font-size:.9rem; font-weight:500;
+    padding:.45rem .95rem; border-radius:99px; background:var(--card); color:var(--teks);
+  }
+  .chip[aria-pressed="true"] { background:var(--aksen); color:#fff; }
+  .chip:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+
+  .daftar { background:var(--card); border-radius:14px; overflow:hidden; }
+  .row {
+    position:relative; display:flex; align-items:center; gap:.85rem;
+    min-height:64px; padding:.65rem 1rem; cursor:pointer; list-style:none; transition:background .12s;
+  }
+  summary::-webkit-details-marker { display:none; }
+  .row:active { background:var(--tekan); }
+  .row:focus-visible { outline:2px solid var(--aksen); outline-offset:-2px; }
+  .row::after { content:""; position:absolute; left:4.2rem; right:0; bottom:0; height:1px; background:var(--pisah); }
+  .daftar > :last-child:not([open]) > .row::after { display:none; }
+
+  .avatar {
+    width:44px; height:44px; flex:none; border-radius:50%; overflow:hidden;
+    display:grid; place-items:center; font-weight:600; font-size:1rem;
+    background:var(--aksen-lembut); color:var(--aksen);
+  }
+  .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .teks { display:grid; line-height:1.3; flex:1; min-width:0; }
+  .teks b { font-weight:500; font-size:1.02rem; overflow-wrap:anywhere; }
+  .teks small { color:var(--teks2); font-size:.84rem; }
+
+  .chev {
+    width:8px; height:8px; flex:none; margin:0 .25rem 0 .6rem;
+    border-right:2px solid var(--teks2); border-top:2px solid var(--teks2);
+    transform:rotate(45deg); transition:transform .2s; opacity:.7;
+  }
+  details[open] > summary .chev { transform:rotate(135deg); }
+
+  .detail { background:var(--card2); padding:.9rem 1rem 1.1rem 4.2rem; display:grid; gap:.55rem; }
+  .detail p { margin:0; font-size:.92rem; line-height:1.4; }
+  .detail span { color:var(--teks2); display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  .wa {
+    justify-self:start; display:inline-flex; align-items:center; gap:.45rem; margin-top:.3rem;
+    text-decoration:none; color:var(--aksen); background:var(--aksen-lembut);
+    padding:.5rem .9rem; border-radius:10px; font-weight:600; font-size:.92rem;
+  }
+  .wa svg { width:18px; height:18px; }
+  .wa:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+
+  .kosong { text-align:center; color:var(--teks2); padding:2.5rem 1rem; }
+  footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
+  @media (prefers-reduced-motion: reduce) { .chev, .row { transition:none; } }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Beranda
+  </a>
+  <h1>Data Guru</h1>
+  <p class="jumlah" id="jumlah"></p>
+
+  <label class="cari">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="cari" type="search" placeholder="Cari nama, mapel, atau kelas" autocomplete="off" aria-label="Cari guru">
+  </label>
+  <div class="chips" id="chips" role="group" aria-label="Filter kelompok"></div>
+
+  <div id="hasil"></div>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01</footer>
+</div>
+
+<script>
+/* ==========================================================
+   CARA MENGEDIT DATA GURU:
+   - Isi di bawah ini hanya CONTOH. Ganti dengan data asli.
+   - Tambah guru: salin satu baris {...} lalu ubah isinya.
+   - kelompok : Pimpinan, Guru Kelas, Guru Mata Pelajaran,
+                Tenaga Kependidikan (boleh nama kelompok lain).
+   - tambahan : tugas tambahan (boleh dikosongkan "").
+   - wa       : nomor depan 62, tanpa spasi/plus. Contoh "6281234567890".
+                Kosongkan "" kalau tidak ingin menampilkan tombol WA.
+   - foto     : nama file di folder "foto" pada repo, mis. "foto/ala.jpg".
+                Kosongkan "" untuk memakai inisial.
+   - Jangan menaruh data pribadi sensitif (NIP, alamat rumah, dll).
+   ========================================================== */
+const GURU = [
+  { nama:"Nama Kepala Sekolah",  kelompok:"Pimpinan",            peran:"Kepala Sekolah",                tugas:"",                    tambahan:"",                 wa:"", foto:"" },
+  { nama:"Muhammad Alauddin, S.Pd.I.", kelompok:"Guru Mata Pelajaran", peran:"Guru PAI dan Budi Pekerti", tugas:"Kelas 4, 5, dan 6", tambahan:"Pembina BTQ, Kepala Lab Komputer", wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 1",    kelompok:"Guru Kelas",          peran:"Wali Kelas 1",                  tugas:"Kelas 1",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 2",    kelompok:"Guru Kelas",          peran:"Wali Kelas 2",                  tugas:"Kelas 2",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 3",    kelompok:"Guru Kelas",          peran:"Wali Kelas 3",                  tugas:"Kelas 3",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 4",    kelompok:"Guru Kelas",          peran:"Wali Kelas 4",                  tugas:"Kelas 4",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 5",    kelompok:"Guru Kelas",          peran:"Wali Kelas 5",                  tugas:"Kelas 5",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 6",    kelompok:"Guru Kelas",          peran:"Wali Kelas 6",                  tugas:"Kelas 6",             tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Guru PJOK",       kelompok:"Guru Mata Pelajaran", peran:"Guru PJOK",                     tugas:"Kelas 1 sampai 6",    tambahan:"",                 wa:"", foto:"" },
+  { nama:"Nama Operator",        kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah",              tugas:"",                    tambahan:"",                 wa:"", foto:"" },
+];
+
+const IKON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1121 11.5z"/></svg>';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
+
+let kelompokAktif = "Semua";
+const elHasil = document.getElementById("hasil");
+const elCari  = document.getElementById("cari");
+const elJumlah = document.getElementById("jumlah");
+
+/* Chip filter dibuat otomatis dari data */
+const elChips = document.getElementById("chips");
+["Semua", ...new Set(GURU.map(g => g.kelompok))].forEach(k => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = k;
+  b.setAttribute("aria-pressed", k === "Semua");
+  b.onclick = () => {
+    kelompokAktif = k;
+    elChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    tampil();
+  };
+  elChips.appendChild(b);
+});
+
+function baris(g) {
+  const sub = [g.peran, g.tugas].filter(Boolean).join(" · ");
+  const avatar = g.foto
+    ? `<img src="${esc(g.foto)}" alt="" loading="lazy">`
+    : esc(inisial(g.nama));
+  const bagian = [];
+  if (g.peran)    bagian.push(`<p><span>Jabatan</span>${esc(g.peran)}</p>`);
+  if (g.tugas)    bagian.push(`<p><span>Mengajar / Tugas</span>${esc(g.tugas)}</p>`);
+  if (g.tambahan) bagian.push(`<p><span>Tugas tambahan</span>${esc(g.tambahan)}</p>`);
+  if (g.wa) bagian.push(`<a class="wa" href="https://wa.me/${esc(g.wa)}" target="_blank" rel="noopener">${IKON_WA}Hubungi lewat WhatsApp</a>`);
+  const d = document.createElement("details");
+  d.innerHTML = `<summary class="row">
+      <span class="avatar">${avatar}</span>
+      <span class="teks"><b>${esc(g.nama)}</b><small>${esc(sub || g.kelompok)}</small></span>
+      <i class="chev"></i></summary>
+    <div class="detail">${bagian.join("") || "<p>Belum ada keterangan.</p>"}</div>`;
+  return d;
+}
+
+function tampil() {
+  const q = elCari.value.trim().toLowerCase();
+  const cocok = GURU.filter(g =>
+    (kelompokAktif === "Semua" || g.kelompok === kelompokAktif) &&
+    (!q || [g.nama, g.peran, g.tugas, g.tambahan, g.kelompok].join(" ").toLowerCase().includes(q)));
+  elJumlah.textContent = cocok.length === GURU.length
+    ? `${GURU.length} guru dan tenaga kependidikan`
+    : `${cocok.length} dari ${GURU.length} ditampilkan`;
+  elHasil.innerHTML = "";
+  if (!cocok.length) {
+    elHasil.innerHTML = '<div class="kosong">Tidak ada yang cocok dengan pencarianmu.</div>';
+    return;
+  }
+  const w = document.createElement("div");
+  w.className = "daftar";
+  cocok.forEach(g => w.appendChild(baris(g)));
+  elHasil.appendChild(w);
+}
+elCari.addEventListener("input", tampil);
+tampil();
+</script>
+</body>
+</html>
