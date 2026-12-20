@@ -246,15 +246,15 @@ function buatChips() {
 const bersihNIP = v => { v = String(v || "").trim(); return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, "") : v; };
 /* Nama KAPITAL semua, gelar (setelah koma pertama) tetap seperti penulisannya */
 const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
-const fmtNIP = n => /^\d{18}$/.test(n) ? `${n.slice(0,8)} ${n.slice(8,14)} ${n[14]} ${n.slice(15)}` : n;
+const fmtNIP = n => n;   // NIP ditampilkan apa adanya, tanpa spasi
 function baris(g) {
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : esc(inisial(g.nama));
   const d = document.createElement("div");
   d.className = "row statis";
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama))}</b>
-      ${g.peran ? `<small>${esc(g.peran)}</small>` : ""}
-      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(fmtNIP(g.nip)) : esc(g.nip)}</small>` : ""}</span>`;
+      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(fmtNIP(g.nip)) : esc(g.nip)}</small>` : ""}
+      ${g.peran ? `<small>${esc(g.peran)}</small>` : ""}</span>`;
   return d;
 }
 
