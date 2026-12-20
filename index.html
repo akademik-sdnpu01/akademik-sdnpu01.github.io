@@ -126,15 +126,15 @@
 <dialog class="sheet" id="dlgSetting" aria-label="Pengaturan">
   <h2>Pengaturan</h2>
   <div class="daftar">
-    <a class="row" href="guru.html"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+    <a class="row" href="guru"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
       <span class="teks"><b>Ruang Guru</b><small>Guru memperbarui profil sendiri</small></span><i class="chev"></i></a>
-    <a class="row" href="admin.html"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+    <a class="row" href="admin"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
       <span class="teks"><b>Admin</b><small>Kelola data guru (perlu PIN)</small></span><i class="chev"></i></a>
   </div>
   <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
 </dialog>
 
-<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 3 &middot; 20 Des 2026</footer>
+<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.21.007</footer>
 
 <script>
 /* ==========================================================
@@ -154,7 +154,7 @@ const MENU = [
     { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan tahun ajaran",   url:"#" },
   ]},
   { grup:"Guru dan Siswa", buka:true, item:[
-    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"data-guru.html" },
+    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"data-guru" },
     { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas 1 sampai 6 dan wali kelas", url:"#" },
     { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa dan guru",         url:"#" },
     { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
