@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Ruang Guru | SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --teks:#000; --teks2:#6c6c70; --aksen:#0a5bd8; --lembut:rgba(10,91,216,.12); --merah:#d70015; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --teks:#fff; --teks2:#9a9aa0;
+    --aksen:#4d9bff; --lembut:rgba(77,155,255,.18); --merah:#ff453a; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 28rem); margin:0 auto; }
+  a.kembali { color:var(--aksen); text-decoration:none; font-size:1.05rem; display:inline-block; padding:.4rem .2rem; }
+  .kepala { text-align:center; margin:.6rem 0 1.4rem; }
+  .kepala img { height:92px; width:auto; display:block; margin:0 auto .7rem; }
+  h1 { margin:0; font-size:1.9rem; font-weight:700; letter-spacing:-.02em; }
+  .ket { color:var(--teks2); margin:.3rem 0 0; font-size:.95rem; line-height:1.45; }
+  .kartu { background:var(--card); border-radius:18px; padding:1.1rem; margin-bottom:1rem; }
+  h2 { margin:0 0 .8rem; font-size:1.05rem; }
+  label.f { display:block; margin-bottom:.8rem; font-size:.78rem; color:var(--teks2); text-transform:uppercase; letter-spacing:.04em; }
+  input { width:100%; margin-top:.3rem; padding:.75rem .85rem; border:0; border-radius:12px; background:var(--isian);
+    color:var(--teks); font:inherit; font-size:1rem; text-transform:none; letter-spacing:0; }
+  input:focus { outline:2px solid var(--aksen); }
+  input[readonly] { opacity:.7; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.8rem 1.1rem; font-weight:600; }
+  .utama { background:var(--aksen); color:#fff; width:100%; }
+  .abu { background:var(--isian); color:var(--teks); }
+  .teks-btn { background:transparent; color:var(--aksen); padding:.5rem; }
+  .bahaya { background:transparent; color:var(--merah); width:100%; }
+  button:disabled { opacity:.6; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .pesan { margin:.7rem 0 0; font-size:.92rem; min-height:1.2em; color:var(--teks2); }
+  .pesan.salah { color:var(--merah); } .pesan.baik { color:#1a7f37; }
+  .foto { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+  .av { width:76px; height:76px; border-radius:50%; overflow:hidden; flex:none; display:grid; place-items:center;
+    background:var(--lembut); color:var(--aksen); font-weight:700; font-size:1.5rem; }
+  .av img { width:100%; height:100%; object-fit:cover; }
+  .info { background:var(--isian); border-radius:12px; padding:.7rem .85rem; font-size:.9rem; color:var(--teks2); line-height:1.4; margin-bottom:.9rem; }
+  .info b { color:var(--teks); font-weight:600; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="index.html">&lsaquo; Beranda</a>
+  <div class="kepala">
+    <img src="logo.png" alt="Logo SDN Petukangan Utara 01">
+    <h1>Ruang Guru</h1>
+    <p class="ket">SDN Petukangan Utara 01</p>
+  </div>
+
+  <div id="belum" class="kartu" hidden>
+    <p class="ket" style="margin:0">Halaman ini belum terhubung. Isi <b>API_URL</b> di file <b>config.js</b>.</p>
+  </div>
+
+  <!-- Masuk -->
+  <div id="masuk" hidden>
+    <div class="kartu">
+      <label class="f">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Password<input id="sandi" type="password" autocomplete="current-password"></label>
+      <button class="utama" id="btnMasuk" type="button">Masuk ke Ruang Guru</button>
+      <p class="pesan" id="pesanMasuk" role="status"></p>
+      <p class="ket" style="text-align:center;margin:.2rem 0 0">Lupa password? Hubungi Wakil Kepala Sekolah Bidang Akademik untuk reset.</p>
+    </div>
+  </div>
+
+  <!-- Profil -->
+  <div id="profil" hidden>
+    <div class="kartu">
+      <h2>Profil Saya</h2>
+      <div class="foto">
+        <div class="av" id="av"></div>
+        <div>
+          <input id="berkasFoto" type="file" accept="image/*" hidden>
+          <button class="abu" type="button" id="btnFoto">Ganti foto</button>
+          <p class="pesan" id="pesanFoto" role="status" style="margin:.4rem 0 0"></p>
+        </div>
+      </div>
+      <p class="info" id="info"></p>
+      <form id="form" autocomplete="off">
+        <label class="f">Nama dan gelar<input name="nama" required></label>
+        <label class="f">Mengajar / tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
+        <label class="f">Tugas tambahan<input name="tambahan"></label>
+        <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
+        <button class="utama" type="submit" id="btnSimpan">Simpan perubahan</button>
+        <p class="pesan" id="pesanProfil" role="status"></p>
+      </form>
+    </div>
+
+    <div class="kartu">
+      <h2>Ganti Password</h2>
+      <form id="formSandi" autocomplete="off">
+        <label class="f">Password lama<input name="lama" type="password" autocomplete="current-password" required></label>
+        <label class="f">Password baru (minimal 8 karakter)<input name="baru" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="abu" type="submit" style="width:100%">Ganti password</button>
+        <p class="pesan" id="pesanSandi" role="status"></p>
+      </form>
+    </div>
+    <button class="bahaya" id="btnKeluar" type="button">Keluar</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
+const normWA = v => { let d = String(v || "").replace(/\D/g, ""); return d.startsWith("0") ? "62" + d.slice(1) : d; };
+let token = ""; try { token = sessionStorage.getItem("tokenGuru") || ""; } catch (e) {}
+
+async function api(aksi, isi) {
+  const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify({ aksi, token, data:isi }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Terjadi kesalahan");
+  return j;
+}
+function pesan(id, teks, jenis) { const e = $(id); e.textContent = teks || ""; e.className = "pesan" + (jenis ? " " + jenis : ""); }
+function tampilkan(b) { ["belum","masuk","profil"].forEach(x => $(x).hidden = x !== b); }
+function setToken(t) { token = t; try { t ? sessionStorage.setItem("tokenGuru", t) : sessionStorage.removeItem("tokenGuru"); } catch (e) {} }
+
+function isiAvatar(nama, foto) {
+  $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto profil">` : esc(inisial(nama || "?"));
+}
+async function muatProfil() {
+  const d = (await api("profil")).data, f = $("form").elements;
+  ["nama","tugas","tambahan","wa"].forEach(k => f[k].value = d[k] || "");
+  $("info").innerHTML = `Akun: <b>${esc(d.username)}</b><br>Kelompok: <b>${esc(d.kelompok || "-")}</b> &middot; Jabatan: <b>${esc(d.peran || "-")}</b><br>Kelompok dan jabatan diatur oleh admin.`;
+  isiAvatar(d.nama, d.foto);
+  tampilkan("profil");
+}
+async function mulai() {
+  if (typeof API_URL === "undefined" || !API_URL) return tampilkan("belum");
+  if (token) { try { await muatProfil(); return; } catch (e) { setToken(""); } }
+  tampilkan("masuk");
+}
+async function masuk() {
+  pesan("pesanMasuk", "Memeriksa...");
+  $("btnMasuk").disabled = true;
+  try {
+    token = "";
+    const j = await api("masuk", { username:$("user").value, password:$("sandi").value });
+    setToken(j.token); $("sandi").value = ""; pesan("pesanMasuk", "");
+    await muatProfil();
+  } catch (e) { pesan("pesanMasuk", e.message, "salah"); }
+  $("btnMasuk").disabled = false;
+}
+$("btnMasuk").onclick = masuk;
+$("sandi").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = $("form").elements, d = {};
+  ["nama","tugas","tambahan","wa"].forEach(k => d[k] = f[k].value.trim());
+  d.wa = normWA(d.wa);
+  $("btnSimpan").disabled = true; pesan("pesanProfil", "Menyimpan...");
+  try { await api("simpanprofil", d); f.wa.value = d.wa; pesan("pesanProfil", "Tersimpan. Data Guru ikut diperbarui.", "baik"); }
+  catch (e) { pesan("pesanProfil", e.message, "salah"); if (/Sesi berakhir/.test(e.message)) { setToken(""); tampilkan("masuk"); } }
+  $("btnSimpan").disabled = false;
+});
+
+$("formSandi").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = $("formSandi").elements;
+  pesan("pesanSandi", "Menyimpan...");
+  try { await api("gantisandi", { lama:f.lama.value, baru:f.baru.value }); $("formSandi").reset(); pesan("pesanSandi", "Password berhasil diganti.", "baik"); }
+  catch (e) { pesan("pesanSandi", e.message, "salah"); }
+});
+
+/* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
+async function kecilkan(berkas) {
+  const img = await createImageBitmap(berkas), s = Math.min(img.width, img.height);
+  const c = document.createElement("canvas"); c.width = c.height = 400;
+  c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+$("btnFoto").onclick = () => $("berkasFoto").click();
+$("berkasFoto").addEventListener("change", async () => {
+  const b = $("berkasFoto").files[0]; if (!b) return;
+  pesan("pesanFoto", "Mengunggah...");
+  try {
+    const j = await api("foto", { foto: await kecilkan(b) });
+    isiAvatar($("form").elements.nama.value, j.url + "&t=" + Date.now());
+    pesan("pesanFoto", "Foto diperbarui.", "baik");
+  } catch (e) { pesan("pesanFoto", e.message, "salah"); }
+  $("berkasFoto").value = "";
+});
+
+$("btnKeluar").onclick = async () => { try { await api("keluar"); } catch (e) {} setToken(""); tampilkan("masuk"); };
+mulai();
+</script>
+</body>
+</html>

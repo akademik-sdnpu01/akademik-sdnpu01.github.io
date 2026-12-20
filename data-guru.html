@@ -73,6 +73,10 @@
   .row:focus-visible { outline:2px solid var(--aksen); outline-offset:-2px; }
   .row::after { content:""; position:absolute; left:4.2rem; right:0; bottom:0; height:1px; background:var(--pisah); }
   .daftar > :last-child:not([open]) > .row::after { display:none; }
+  .statis { cursor:default; }
+  .statis:active { background:transparent; }
+  .daftar > .statis:last-child::after { display:none; }
+  .nip { font-variant-numeric:tabular-nums; letter-spacing:.01em; }
 
   .avatar {
     width:44px; height:44px; flex:none; border-radius:50%; overflow:hidden;
@@ -126,6 +130,7 @@
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01</footer>
 </div>
 
+<script src="config.js"></script>
 <script>
 /* ==========================================================
    SUMBER DATA
@@ -138,8 +143,7 @@
    - Judul kolom di spreadsheet: nama, kelompok, peran, tugas,
      tambahan, wa, foto, urutan.
    ========================================================== */
-// Cara 1 (disarankan): alamat Web App Apps Script (berakhiran /exec)
-const API_URL = "";
+// Cara 1 (disarankan): alamat Web App Apps Script, diisi di file config.js
 // Cara 2: link CSV dari Google Sheets (dipakai bila API_URL kosong)
 const SHEET_CSV_URL = "";
 const SUMBER = API_URL ? API_URL : SHEET_CSV_URL;
@@ -150,12 +154,12 @@ const GURU_CONTOH = [
   { nama:"Nama Kepala Sekolah",        kelompok:"Pimpinan",            peran:"Kepala Sekolah",                         tugas:"", tambahan:"", wa:"", foto:"" },
   { nama:"Nama Wakasek Akademik",      kelompok:"Pimpinan",            peran:"Wakil Kepala Sekolah Bidang Akademik",   tugas:"", tambahan:"", wa:"", foto:"" },
   { nama:"Nama Wakasek Kesiswaan",     kelompok:"Pimpinan",            peran:"Wakil Kepala Sekolah Bidang Kesiswaan",  tugas:"", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Guru Kelas 1A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1A", tugas:"Kelas 1A", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Guru Kelas 1B",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1B", tugas:"Kelas 1B", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Guru Kelas 4A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 4A", tugas:"Kelas 4A", tambahan:"", wa:"", foto:"" },
-  { nama:"Muhammad Alauddin, S.Pd.I.", kelompok:"Guru Mata Pelajaran", peran:"Guru PAI dan Budi Pekerti", tugas:"Kelas 4, 5, dan 6", tambahan:"Pembina BTQ, Kepala Lab Komputer", wa:"", foto:"" },
-  { nama:"Nama Guru PJOK",             kelompok:"Guru Mata Pelajaran", peran:"Guru PJOK", tugas:"Kelas 1 sampai 6", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Operator",              kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah", tugas:"", tambahan:"", wa:"", foto:"" },
+  { nama:"Nama Guru Kelas 1A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1A", foto:"" },
+  { nama:"Nama Guru Kelas 1B",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1B", foto:"" },
+  { nama:"Nama Guru Kelas 4A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 4A", foto:"" },
+  { nama:"Muhammad Alauddin, S.Pd.I.", kelompok:"Guru Mata Pelajaran", peran:"Guru PAI dan Budi Pekerti", foto:"" },
+  { nama:"Nama Guru PJOK",             kelompok:"Guru Mata Pelajaran", peran:"Guru PJOK", foto:"" },
+  { nama:"Nama Operator",              kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah", foto:"" },
 ];
 
 const IKON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1121 11.5z"/></svg>';
@@ -202,16 +206,16 @@ function dariBaris(rows) {
     .map(r => {
       const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim());
       const u = parseFloat(o.urutan);
-      return { nama:o.nama, kelompok:o.kelompok || "Lainnya", peran:o.peran || "", tugas:o.tugas || "",
-               tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
+      return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
+               foto:o.foto || "", urutan:isNaN(u) ? null : u };
     })
     .filter(g => g.nama);
 }
 function dariObjek(arr) {
   return arr.filter(o => o.nama).map(o => {
     const u = parseFloat(o.urutan);
-    return { nama:o.nama, kelompok:o.kelompok || "Lainnya", peran:o.peran || "", tugas:o.tugas || "",
-             tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
+    return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
+             foto:o.foto || "", urutan:isNaN(u) ? null : u };
   });
 }
 function urutkan(list) {
@@ -239,20 +243,18 @@ function buatChips() {
   });
 }
 
+const bersihNIP = v => { v = String(v || "").trim(); return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, "") : v; };
+/* Nama KAPITAL semua, gelar (setelah koma pertama) tetap seperti penulisannya */
+const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
+const fmtNIP = n => /^\d{18}$/.test(n) ? `${n.slice(0,8)} ${n.slice(8,14)} ${n[14]} ${n.slice(15)}` : n;
 function baris(g) {
-  const sub = [g.peran, g.tugas].filter(Boolean).join(" · ");
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : esc(inisial(g.nama));
-  const bagian = [];
-  if (g.peran)    bagian.push(`<p><span>Jabatan</span>${esc(g.peran)}</p>`);
-  if (g.tugas)    bagian.push(`<p><span>Mengajar / Tugas</span>${esc(g.tugas)}</p>`);
-  if (g.tambahan) bagian.push(`<p><span>Tugas tambahan</span>${esc(g.tambahan)}</p>`);
-  if (g.wa) bagian.push(`<a class="wa" href="https://wa.me/${esc(g.wa)}" target="_blank" rel="noopener">${IKON_WA}Hubungi lewat WhatsApp</a>`);
-  const d = document.createElement("details");
-  d.innerHTML = `<summary class="row">
-      <span class="avatar">${avatar}</span>
-      <span class="teks"><b>${esc(g.nama)}</b><small>${esc(sub || g.kelompok)}</small></span>
-      <i class="chev"></i></summary>
-    <div class="detail">${bagian.join("") || "<p>Belum ada keterangan.</p>"}</div>`;
+  const d = document.createElement("div");
+  d.className = "row statis";
+  d.innerHTML = `<span class="avatar">${avatar}</span>
+    <span class="teks"><b>${esc(fmtNama(g.nama))}</b>
+      ${g.peran ? `<small>${esc(g.peran)}</small>` : ""}
+      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(fmtNIP(g.nip)) : esc(g.nip)}</small>` : ""}</span>`;
   return d;
 }
 
@@ -260,7 +262,7 @@ function tampil() {
   const q = elCari.value.trim().toLowerCase();
   const cocok = GURU.filter(g =>
     (kelompokAktif === "Semua" || g.kelompok === kelompokAktif) &&
-    (!q || [g.nama, g.peran, g.tugas, g.tambahan, g.kelompok].join(" ").toLowerCase().includes(q)));
+    (!q || [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q)));
   elJumlah.textContent = (cocok.length === GURU.length
     ? `${GURU.length} guru dan tenaga kependidikan`
     : `${cocok.length} dari ${GURU.length} ditampilkan`) + catatan;

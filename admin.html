@@ -65,7 +65,7 @@
 
   <!-- Belum terhubung -->
   <div id="belum" class="kartu" hidden>
-    <p class="ket" style="margin:0">Halaman admin belum terhubung ke spreadsheet. Isi <b>API_URL</b> di bagian atas skrip file <b>admin.html</b> dengan alamat Web App dari Apps Script.</p>
+    <p class="ket" style="margin:0">Halaman admin belum terhubung ke spreadsheet. Isi <b>API_URL</b> di file <b>config.js</b> dengan alamat Web App dari Apps Script.</p>
   </div>
 
   <!-- Masuk -->
@@ -95,17 +95,23 @@
   <h2 id="dlgJudul">Tambah Guru</h2>
   <form id="form" autocomplete="off">
     <label class="f">Nama (wajib)<input name="nama" required></label>
+    <label class="f">NIP (atau NIKKI)<input name="nip" placeholder="18 digit NIP, atau tulis: NIKKI 1234567"></label>
     <label class="f">Kelompok
       <select name="kelompok">
         <option>Pimpinan</option><option>Guru Kelas</option><option>Guru Mata Pelajaran</option><option>Tenaga Kependidikan</option>
       </select></label>
-    <label class="f">Jabatan<input name="peran" placeholder="Contoh: Wali Kelas 3B"></label>
+    <label class="f">Jabatan<input name="peran" placeholder="Contoh: Guru Kelas II-A"></label>
     <label class="f">Mengajar / Tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
     <label class="f">Tugas tambahan<input name="tambahan"></label>
     <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
     <label class="f">Foto (nama file di repo)<input name="foto" placeholder="Contoh: foto/siti.jpg"></label>
     <label class="f">Urutan (angka, boleh kosong)<input name="urutan" inputmode="numeric"></label>
     <input type="hidden" name="id">
+    <div class="kartu" id="akunBox" hidden style="margin-top:.4rem">
+      <p class="ket" id="akunInfo" style="margin:0 0 .6rem"></p>
+      <button type="button" class="abu kecil" id="btnAkun"></button>
+      <p class="pesan" id="akunHasil" role="status" style="word-break:break-word"></p>
+    </div>
     <p class="pesan" id="pesanForm" role="status"></p>
     <div class="aksi">
       <button class="abu" type="button" id="btnBatal">Batal</button>
@@ -115,10 +121,8 @@
   </form>
 </dialog>
 
+<script src="config.js"></script>
 <script>
-/* Tempel alamat Web App dari Apps Script (berakhiran /exec) di antara tanda kutip */
-const API_URL = "";
-
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -126,6 +130,7 @@ const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0
 const normWA = v => { let d = String(v || "").replace(/\D/g, ""); return d.startsWith("0") ? "62" + d.slice(1) : d; };
 let pin = ""; try { pin = sessionStorage.getItem("pin") || ""; } catch (e) {}
 let data = [];
+let akun = {};
 
 async function api(aksi, isi) {
   const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -156,7 +161,11 @@ async function masuk() {
 async function buka() { tampilkan("panel"); pesan($("pesanMasuk"), ""); await muat(); }
 async function muat() {
   pesan($("pesanPanel"), "Memuat data...");
-  try { data = (await api("daftar")).data; pesan($("pesanPanel"), ""); gambar(); }
+  try {
+    data = (await api("daftar")).data;
+    akun = {}; (await api("daftarakun")).data.forEach(a => akun[a.id] = a.username);
+    pesan($("pesanPanel"), ""); gambar();
+  }
   catch (e) { pesan($("pesanPanel"), e.message, true); }
 }
 function gambar() {
@@ -176,15 +185,33 @@ function bukaForm(g) {
   const f = $("form"); f.reset(); pesan($("pesanForm"), "");
   $("dlgJudul").textContent = g ? "Ubah Data" : "Tambah Guru";
   $("btnHapus").hidden = !g;
-  ["nama","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
+  ["nama","nip","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
   if (!g) f.elements.kelompok.value = "Guru Kelas";
+  $("akunBox").hidden = !g; $("akunHasil").textContent = "";
+  if (g) tataAkun(g.id);
   $("dlg").showModal();
+}
+function tataAkun(id) {
+  const u = akun[id];
+  $("akunInfo").innerHTML = u ? `Akun guru: <b>${esc(u)}</b>` : "Guru ini belum punya akun Ruang Guru.";
+  $("btnAkun").textContent = u ? "Reset password" : "Buat akun";
+}
+async function kelolaAkun() {
+  const id = $("form").elements.id.value, u = akun[id];
+  if (u && !confirm("Buat password baru untuk " + u + "? Password lama tidak berlaku lagi.")) return;
+  $("btnAkun").disabled = true; pesan($("akunHasil"), "Memproses...");
+  try {
+    const j = await api(u ? "resetsandi" : "buatakun", u ? { username:u } : { id });
+    akun[id] = j.username; tataAkun(id);
+    pesan($("akunHasil"), "Username: " + j.username + "  |  Password: " + j.password + ". Catat dan kirim ke guru. Password ini tidak akan ditampilkan lagi.");
+  } catch (e) { pesan($("akunHasil"), e.message, true); }
+  $("btnAkun").disabled = false;
 }
 async function simpan(ev) {
   ev.preventDefault();
   const f = $("form"), d = {};
-  ["nama","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
-  d.wa = normWA(d.wa);
+  ["nama","nip","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
+  d.wa = normWA(d.wa); if (/^[\d\s]+$/.test(d.nip)) d.nip = d.nip.replace(/\s/g, "");
   $("btnSimpan").disabled = true; pesan($("pesanForm"), "Menyimpan...");
   try { await api("simpan", d); $("dlg").close(); await muat(); pesan($("pesanPanel"), "Tersimpan."); }
   catch (e) { pesan($("pesanForm"), e.message, true); }
@@ -202,6 +229,7 @@ $("pin").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
 $("btnTambah").onclick = () => bukaForm(null);
 $("btnBatal").onclick = () => $("dlg").close();
 $("btnHapus").onclick = hapus;
+$("btnAkun").onclick = kelolaAkun;
 $("form").addEventListener("submit", simpan);
 $("cari").addEventListener("input", gambar);
 $("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) bukaForm(data.find(g => g.id === b.dataset.id)); });
