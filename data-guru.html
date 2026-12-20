@@ -85,6 +85,10 @@
   .kv { text-align:left; background:var(--card2); border-radius:12px; padding:.65rem .85rem; margin-bottom:.5rem; }
   .kv span { display:block; color:var(--teks2); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
   .kv p { margin:.15rem 0 0; font-size:.98rem; overflow-wrap:anywhere; }
+  .pil { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+  .kls { border:0; border-radius:99px; padding:.35rem .75rem; font:inherit; font-size:.85rem; font-weight:600;
+    background:var(--aksen-lembut); color:var(--aksen); cursor:pointer; }
+  .kls:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
   .tutup { width:100%; margin-top:.7rem; border:0; border-radius:12px; padding:.8rem; font:inherit; font-weight:600;
     background:var(--isian); color:var(--teks); cursor:pointer; }
   .tutup:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
@@ -124,7 +128,7 @@
 </head>
 <body>
 <div class="kolom">
-  <a class="kembali" href="index.html">
+  <a class="kembali" href="./">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     Beranda
   </a>
@@ -138,7 +142,7 @@
   <div class="chips" id="chips" role="group" aria-label="Filter kelompok"></div>
 
   <div id="hasil"></div>
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 5 &middot; 20 Des 2026</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.21.007</footer>
 </div>
 
 <dialog id="dlgProfil" aria-label="Profil"></dialog>
@@ -146,37 +150,35 @@
 <script>
 /* ==========================================================
    SUMBER DATA
-   - Isi SHEET_CSV_URL dengan link CSV dari Google Sheets
-     (File > Bagikan > Publikasikan ke web > pilih sheet
-     "Data Guru" > format CSV). Data di web ikut berubah
-     otomatis (jeda beberapa menit).
-   - Selama SHEET_CSV_URL masih kosong, web memakai data
-     contoh GURU_CONTOH di bawah.
-   - Judul kolom di spreadsheet: nama, kelompok, peran, tugas,
-     tambahan, wa, foto, urutan.
+   - Alamat Web App Apps Script diisi di file config.js (API_URL).
+   - Bila API_URL kosong, dipakai SHEET_CSV_URL (link CSV), dan bila
+     keduanya kosong dipakai data contoh GURU_CONTOH di bawah.
+   - Kolom sheet: nama, nip, kelompok, peran (jabatan), tugas, tambahan,
+     wa, foto, urutan, nuptk, status, golongan.
+   - Kolom peran boleh berisi beberapa jabatan dipisah titik koma (;),
+     mis. "Wakil Kepala Sekolah Bidang Kesiswaan; Guru Kelas IV-B".
    ========================================================== */
-// Cara 1 (disarankan): alamat Web App Apps Script, diisi di file config.js
-// Cara 2: link CSV dari Google Sheets (dipakai bila API_URL kosong)
 const SHEET_CSV_URL = "";
 const SUMBER = API_URL ? API_URL : SHEET_CSV_URL;
 
 const URUTAN_KELOMPOK = ["Pimpinan", "Guru Kelas", "Guru Mata Pelajaran", "Tenaga Kependidikan"];
+const URUTAN_PIMPINAN = ["kesiswaan", "akademik"];   // urutan Wakasek setelah Kepala Sekolah
+const URUTAN_MAPEL = ["pai", "pak", "pjok"];          // urutan mata pelajaran di filter Guru Mata Pelajaran
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+/* Rombel per tingkat. Ubah di sini bila jumlah rombel berubah. */
+const ROMBEL = { I:["A","B"], II:["A","B"], III:["A","B","C","D"], IV:["A","B"], V:["A","B","C","D"], VI:["A","B"] };
 
 const GURU_CONTOH = [
-  { nama:"Nama Kepala Sekolah",        kelompok:"Pimpinan",            peran:"Kepala Sekolah",                         tugas:"", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Wakasek Akademik",      kelompok:"Pimpinan",            peran:"Wakil Kepala Sekolah Bidang Akademik",   tugas:"", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Wakasek Kesiswaan",     kelompok:"Pimpinan",            peran:"Wakil Kepala Sekolah Bidang Kesiswaan",  tugas:"", tambahan:"", wa:"", foto:"" },
-  { nama:"Nama Guru Kelas 1A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1A", foto:"" },
-  { nama:"Nama Guru Kelas 1B",         kelompok:"Guru Kelas",          peran:"Wali Kelas 1B", foto:"" },
-  { nama:"Nama Guru Kelas 4A",         kelompok:"Guru Kelas",          peran:"Wali Kelas 4A", foto:"" },
-  { nama:"Muhammad Alauddin, S.Pd.I.", kelompok:"Guru Mata Pelajaran", peran:"Guru PAI dan Budi Pekerti", foto:"" },
-  { nama:"Nama Guru PJOK",             kelompok:"Guru Mata Pelajaran", peran:"Guru PJOK", foto:"" },
-  { nama:"Nama Operator",              kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah", foto:"" },
+  { nama:"Nama Kepala Sekolah", kelompok:"Pimpinan", peran:"Kepala Sekolah" },
+  { nama:"Nama Wali Kelas", kelompok:"Guru Kelas", peran:"Guru Kelas I-A" },
+  { nama:"Nama Guru PJOK", kelompok:"Guru Mata Pelajaran", peran:"Guru PJOK Kelas I-VI" },
+  { nama:"Nama Operator", kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah" },
 ];
 
 const IKON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1121 11.5z"/></svg>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
+const ada = v => { v = String(v == null ? "" : v).trim(); return v && v !== "-" ? v : ""; };
 
 let GURU = [];
 let kelompokAktif = "Semua";
@@ -186,7 +188,7 @@ const elCari = document.getElementById("cari");
 const elJumlah = document.getElementById("jumlah");
 const elChips = document.getElementById("chips");
 
-/* ---------- Membaca CSV dari Google Sheets ---------- */
+/* ---------- Membaca data ---------- */
 function parseCSV(t) {
   const rows = []; let r = [], c = "", q = false;
   for (let i = 0; i < t.length; i++) {
@@ -210,37 +212,101 @@ function normWA(v) {
   if (d.startsWith("0")) d = "62" + d.slice(1);
   return d;
 }
+const bersihNIP = v => { v = String(v || "").trim(); return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, "") : v; };
+function buatGuru(o) {
+  const u = parseFloat(o.urutan);
+  return { nama:String(o.nama || "").trim(), nip:bersihNIP(o.nip), nuptk:ada(o.nuptk), status:ada(o.status), golongan:ada(o.golongan),
+           kelompok:o.kelompok || "Lainnya", peran:o.peran || "", tugas:o.tugas || "", tambahan:o.tambahan || "",
+           wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
+}
 function dariBaris(rows) {
   if (!rows.length) return [];
   const h = rows[0].map(x => x.trim().toLowerCase());
-  return rows.slice(1)
-    .filter(r => r.some(x => x.trim()))
-    .map(r => {
-      const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim());
-      const u = parseFloat(o.urutan);
-      return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
-               tugas:o.tugas || "", tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
-    })
+  return rows.slice(1).filter(r => r.some(x => x.trim()))
+    .map(r => { const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim()); return buatGuru(o); })
     .filter(g => g.nama);
 }
-function dariObjek(arr) {
-  return arr.filter(o => o.nama).map(o => {
-    const u = parseFloat(o.urutan);
-    return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
-             tugas:o.tugas || "", tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
+const dariObjek = arr => arr.filter(o => o.nama).map(buatGuru);
+
+/* ---------- Jabatan dan kelas ---------- */
+const TOKEN = "(?:VI|IV|V|III|II|I)-(?:VI|IV|V|III|II|I|[A-D])";
+const reToken = new RegExp("\\b(VI|IV|V|III|II|I)-(VI|IV|V|III|II|I|[A-D])\\b", "g");
+const reTokenBuang = new RegExp("\\s*\\b" + TOKEN + "\\b(?:\\s*(?:dan|,|&)\\s*" + TOKEN + "\\b)*", "gi");
+const bagian = g => String(g.peran || "").split(/\s*;\s*/).filter(Boolean);
+const adaStruktural = p => /^(wakil\s+kepala\s+sekolah|kepala\s+sekolah|wakasek)/i.test(p);
+const adaKelas = p => /^guru\s+kelas\b/i.test(p);
+const adaMapel = p => /^guru\s+/i.test(p) && !adaKelas(p);
+const rankBagian = p => adaStruktural(p) ? 0 : adaKelas(p) ? 1 : 2;
+const urutBagian = g => bagian(g).sort((a, b) => rankBagian(a) - rankBagian(b));
+const urutKelas = t => { const [a, b] = t.split("-"); return ROMAN.indexOf(a) * 10 + "ABCD".indexOf(b); };
+
+function kelasDariTeks(t) {
+  const hasil = new Set();
+  for (const m of String(t).toUpperCase().matchAll(reToken)) {
+    const a = m[1], b = m[2];
+    if (/^[A-D]$/.test(b)) hasil.add(a + "-" + b);
+    else {
+      const i = ROMAN.indexOf(a), j = ROMAN.indexOf(b);
+      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) ROMBEL[ROMAN[k]].forEach(l => hasil.add(ROMAN[k] + "-" + l));
+    }
+  }
+  return [...hasil].sort((x, y) => urutKelas(x) - urutKelas(y));
+}
+const kelasDiajar = g => kelasDariTeks(bagian(g).filter(p => !adaStruktural(p)).join(" "));
+const kunciKelas = g => { const k = kelasDariTeks(bagian(g).filter(adaKelas).join(" ")); return k.length ? urutKelas(k[0]) : 999; };
+const kunciMapel = g => {
+  const p = bagian(g).find(adaMapel) || "", s = URUTAN_MAPEL.findIndex(x => p.toLowerCase().includes(x)), k = kelasDariTeks(p);
+  return (s < 0 ? 9 : s) * 1000 + (k.length ? urutKelas(k[0]) : 0);
+};
+const anggota = (g, k) => g.kelompok === k || (k === "Guru Kelas" && bagian(g).some(adaKelas)) ||
+                          (k === "Guru Mata Pelajaran" && bagian(g).some(adaMapel));
+
+/* Jabatan di daftar: mengikuti filter yang aktif */
+function jabatanList(g, aktif) {
+  let p = urutBagian(g);
+  const f = aktif === "Guru Kelas" ? p.filter(adaKelas) : aktif === "Guru Mata Pelajaran" ? p.filter(adaMapel) : p;
+  return f.length ? f : p;
+}
+/* Jabatan di profil: tanpa kelas, nama mapel ditulis lengkap */
+function jabatanUmum(g) {
+  return urutBagian(g).map(p => {
+    if (adaStruktural(p)) return p;
+    let s = p.replace(reTokenBuang, "").replace(/\s+/g, " ").trim();
+    if (!/^guru kelas$/i.test(s)) s = s.replace(/\s+kelas$/i, "");
+    return s.replace(/^guru pai$/i, "Guru Pendidikan Agama Islam").replace(/^guru pak$/i, "Guru Pendidikan Agama Kristen");
   });
 }
+
+/* Nama KAPITAL semua, gelar (setelah koma pertama) tetap seperti penulisannya */
+const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
+
+/* Pimpinan: Kepala Sekolah dulu, lalu Wakasek menurut URUTAN_PIMPINAN */
+const adaPim = g => bagian(g).some(adaStruktural);
+const rankPim = g => bagian(g).some(p => /^kepala\s+sekolah/i.test(p)) ? 0
+  : 1 + ((k) => k < 0 ? 98 : k)(URUTAN_PIMPINAN.findIndex(x => String(g.peran).toLowerCase().includes(x)));
+const urutPim = (a, b) => rankPim(a) - rankPim(b);
+
 function urutkan(list) {
   const k = x => { const i = URUTAN_KELOMPOK.indexOf(x); return i < 0 ? URUTAN_KELOMPOK.length : i; };
-  return list.map((g, i) => ({ g, i })).sort((a, b) =>
-      k(a.g.kelompok) - k(b.g.kelompok) ||
-      (a.g.urutan ?? 1e9) - (b.g.urutan ?? 1e9) || a.i - b.i).map(x => x.g);
+  const dalam = g => g.kelompok === "Guru Kelas" ? kunciKelas(g) : g.kelompok === "Guru Mata Pelajaran" ? kunciMapel(g) : (g.urutan ?? 1e9);
+  return list.map((g, i) => ({ g, i })).sort((a, b) => k(a.g.kelompok) - k(b.g.kelompok) || dalam(a.g) - dalam(b.g) || a.i - b.i).map(x => x.g);
+}
+function pilih(q, aktif) {
+  let daftar;
+  if (aktif === "Semua") daftar = [...GURU.filter(adaPim).sort(urutPim), ...GURU.filter(g => !adaPim(g))];
+  else if (aktif === "Guru Kelas") daftar = GURU.filter(g => anggota(g, aktif)).sort((a, b) => kunciKelas(a) - kunciKelas(b));
+  else if (aktif === "Guru Mata Pelajaran") daftar = GURU.filter(g => anggota(g, aktif)).sort((a, b) => kunciMapel(a) - kunciMapel(b));
+  else daftar = GURU.filter(g => anggota(g, aktif));
+  const kelas = /^(vi|iv|v|iii|ii|i)-[a-d]$/i.test(q) ? q.toUpperCase() : null;   // mis. "iv-b" = cari kelas IV-B
+  return daftar.filter(g => !q || (kelas ? kelasDiajar(g).includes(kelas)
+    : [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q)));
 }
 
 /* ---------- Tampilan ---------- */
 function buatChips() {
-  const ada = [...new Set(GURU.map(g => g.kelompok))];
-  const daftar = ["Semua", ...URUTAN_KELOMPOK.filter(k => k !== "Pimpinan" && ada.includes(k)), ...ada.filter(k => !URUTAN_KELOMPOK.includes(k))];
+  const adaK = [...new Set(GURU.map(g => g.kelompok))];
+  const daftar = ["Semua", ...URUTAN_KELOMPOK.filter(k => k !== "Pimpinan" && adaK.includes(k)),
+                  ...adaK.filter(k => !URUTAN_KELOMPOK.includes(k))];
   elChips.innerHTML = "";
   daftar.forEach(k => {
     const b = document.createElement("button");
@@ -255,55 +321,51 @@ function buatChips() {
   });
 }
 
-const bersihNIP = v => { v = String(v || "").trim(); return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, "") : v; };
-/* Nama KAPITAL semua, gelar (setelah koma pertama) tetap seperti penulisannya */
-const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
-const fmtNIP = n => n;   // NIP ditampilkan apa adanya, tanpa spasi
-function baris(g) {
+function baris(g, aktif) {
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : esc(inisial(g.nama));
+  const jab = jabatanList(g, aktif).map(esc).join("<br>");
   const d = document.createElement("div");
   d.className = "row"; d.tabIndex = 0; d.setAttribute("role", "button");
   d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama))}</b>
-      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(fmtNIP(g.nip)) : esc(g.nip)}</small>` : ""}
-      ${g.peran ? `<small>${g.peran.split(/\s*;\s*/).map(esc).join("<br>")}</small>` : ""}</span><i class="chev"></i>`;
+      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(g.nip) : esc(g.nip)}</small>` : ""}
+      ${jab ? `<small>${jab}</small>` : ""}</span><i class="chev"></i>`;
   d.onclick = () => bukaProfil(g);
   d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bukaProfil(g); } };
   return d;
 }
 
 const elProfil = document.getElementById("dlgProfil");
+function cariKelas(k) {
+  elCari.value = k; kelompokAktif = "Semua";
+  elChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.textContent === "Semua"));
+  tampil();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function bukaProfil(g) {
   const foto = g.foto ? `<img src="${esc(g.foto)}" alt="Foto ${esc(fmtNama(g.nama))}">` : esc(inisial(g.nama));
-  const kv = (label, isi) => isi ? `<div class="kv"><span>${label}</span><p>${esc(isi)}</p></div>` : "";
+  const kv = (label, isi, html) => isi ? `<div class="kv"><span>${label}</span><p>${html ? isi : esc(isi)}</p></div>` : "";
+  const kls = kelasDiajar(g);
+  const pil = kls.length ? `<div class="kv"><span>Kelas yang Diajar</span><div class="pil">${
+    kls.map(k => `<button type="button" class="kls" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>` : "";
   elProfil.innerHTML = `<div class="isi">
     <div class="besar">${foto}</div>
     <h2>${esc(fmtNama(g.nama))}</h2>
-    <p class="sub">${esc(g.kelompok || "")}</p>
-    ${kv("Jabatan", (g.peran || "").split(/\s*;\s*/).join(" \u00b7 "))}
     ${kv(/^\d{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
-    ${kv("Mengajar / Tugas", g.tugas)}
+    ${kv("NUPTK", ada(g.nuptk))}
+    ${kv("Status", ada(g.status))}
+    ${kv("Golongan", ada(g.golongan))}
+    ${kv("Jabatan", jabatanUmum(g).map(esc).join("<br>"), true)}
+    ${pil}
     ${kv("Tugas Tambahan", g.tambahan)}
     ${g.wa ? `<a class="wa" href="https://wa.me/${esc(g.wa)}" target="_blank" rel="noopener" style="display:flex;justify-content:center">${IKON_WA}Hubungi lewat WhatsApp</a>` : ""}
     <button class="tutup" type="button" id="btnTutup">Tutup</button></div>`;
   document.getElementById("btnTutup").onclick = () => elProfil.close();
+  elProfil.querySelectorAll(".kls").forEach(b => b.onclick = () => { elProfil.close(); cariKelas(b.dataset.k); });
   elProfil.showModal();
 }
 elProfil.addEventListener("click", e => { if (e.target === elProfil) elProfil.close(); });
-
-/* Pimpinan dikenali dari jabatan: diawali "Kepala Sekolah" atau "Wakil Kepala Sekolah" */
-const adaPim = g => /^(wakil\s+)?kepala\s+sekolah/i.test(g.peran || "");
-const URUTAN_PIMPINAN = ["kesiswaan", "akademik"];   // urutan Wakasek setelah Kepala Sekolah
-const rankPim = g => /^kepala\s+sekolah/i.test(g.peran) ? 0
-  : 1 + ((k) => k < 0 ? 98 : k)(URUTAN_PIMPINAN.findIndex(x => (g.peran || "").toLowerCase().includes(x)));
-const urutPim = (a, b) => rankPim(a) - rankPim(b);
-function pilih(q, aktif) {
-  let daftar;
-  if (aktif === "Semua") daftar = [...GURU.filter(adaPim).sort(urutPim), ...GURU.filter(g => !adaPim(g))];
-  else daftar = GURU.filter(g => g.kelompok === aktif);
-  return daftar.filter(g => !q || [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q));
-}
 
 function tampil() {
   const q = elCari.value.trim().toLowerCase();
@@ -318,14 +380,14 @@ function tampil() {
   }
   const w = document.createElement("div");
   w.className = "daftar";
-  cocok.forEach(g => w.appendChild(baris(g)));
+  cocok.forEach(g => w.appendChild(baris(g, kelompokAktif)));
   elHasil.appendChild(w);
 }
 
 /* ---------- Memuat data ---------- */
 async function muat() {
   if (!SUMBER) {
-    GURU = urutkan(GURU_CONTOH);
+    GURU = urutkan(GURU_CONTOH.map(buatGuru));
   } else {
     elHasil.innerHTML = '<div class="kosong">Memuat data...</div>';
     try {
