@@ -98,6 +98,17 @@
 
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
   @media (prefers-reduced-motion: reduce) { .chev, .row { transition:none; } }
+  body { position:relative; }
+  .gear { position:absolute; top:calc(.8rem + env(safe-area-inset-top)); right:.9rem; width:44px; height:44px; border:0;
+    border-radius:50%; display:grid; place-items:center; background:var(--card); color:var(--teks2); cursor:pointer; }
+  .gear svg { width:22px; height:22px; }
+  .gear:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  dialog.sheet { border:0; border-radius:20px; padding:1.1rem; width:min(92vw, 26rem); background:var(--bg); color:var(--teks); }
+  dialog.sheet::backdrop { background:rgba(0,0,0,.45); }
+  dialog.sheet h2 { margin:.1rem 0 .9rem; font-size:1.2rem; }
+  .sheet .tutup { width:100%; margin-top:.8rem; border:0; border-radius:12px; padding:.8rem; font:inherit; font-weight:600;
+    background:var(--card); color:var(--aksen); cursor:pointer; }
+  .sheet .tutup:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -108,9 +119,22 @@
   <p class="sekolah">SDN Petukangan Utara 01</p>
 </header>
 
+<button class="gear" id="btnSetting" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+
 <main class="kolom" id="konten"></main>
 
-<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01</footer>
+<dialog class="sheet" id="dlgSetting" aria-label="Pengaturan">
+  <h2>Pengaturan</h2>
+  <div class="daftar">
+    <a class="row" href="guru.html"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+      <span class="teks"><b>Ruang Guru</b><small>Guru memperbarui profil sendiri</small></span><i class="chev"></i></a>
+    <a class="row" href="admin.html"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
+      <span class="teks"><b>Admin</b><small>Kelola data guru (perlu PIN)</small></span><i class="chev"></i></a>
+  </div>
+  <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
+</dialog>
+
+<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 3 &middot; 20 Des 2026</footer>
 
 <script>
 /* ==========================================================
@@ -217,6 +241,10 @@ MENU.forEach(g => {
   det.append(sum, d);
   wadah.appendChild(det);
 });
+const dlgSetting = document.getElementById("dlgSetting");
+document.getElementById("btnSetting").onclick = () => dlgSetting.showModal();
+document.getElementById("btnTutupSetting").onclick = () => dlgSetting.close();
+dlgSetting.addEventListener("click", e => { if (e.target === dlgSetting) dlgSetting.close(); });
 </script>
 </body>
 </html>
