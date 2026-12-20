@@ -54,8 +54,7 @@
   .cari input::placeholder { color:var(--teks2); }
   .cari:focus-within { box-shadow:0 0 0 2px var(--aksen); }
 
-  .chips { display:flex; gap:.5rem; overflow-x:auto; padding:.9rem 0 1rem; scrollbar-width:none; }
-  .chips::-webkit-scrollbar { display:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:.5rem; padding:.9rem 0 1rem; }
   .chip {
     flex:none; border:0; cursor:pointer; font:inherit; font-size:.9rem; font-weight:500;
     padding:.45rem .95rem; border-radius:99px; background:var(--card); color:var(--teks);
@@ -73,10 +72,22 @@
   .row:focus-visible { outline:2px solid var(--aksen); outline-offset:-2px; }
   .row::after { content:""; position:absolute; left:4.2rem; right:0; bottom:0; height:1px; background:var(--pisah); }
   .daftar > :last-child:not([open]) > .row::after { display:none; }
-  .statis { cursor:default; }
-  .statis:active { background:transparent; }
-  .daftar > .statis:last-child::after { display:none; }
-  .nip { font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+  .daftar > .row:last-child::after { display:none; }
+  .nip { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  dialog#dlgProfil { border:0; border-radius:22px; padding:0; width:min(92vw, 26rem); background:var(--card); color:var(--teks); }
+  dialog#dlgProfil::backdrop { background:rgba(0,0,0,.45); }
+  .isi { padding:1.4rem 1.2rem 1.2rem; text-align:center; }
+  .besar { width:96px; height:96px; margin:0 auto .8rem; border-radius:50%; overflow:hidden; display:grid; place-items:center;
+    font-weight:700; font-size:1.9rem; background:var(--aksen-lembut); color:var(--aksen); }
+  .besar img { width:100%; height:100%; object-fit:cover; }
+  .isi h2 { margin:0; font-size:1.25rem; line-height:1.3; overflow-wrap:anywhere; }
+  .isi .sub { margin:.3rem 0 1rem; color:var(--teks2); font-size:.95rem; }
+  .kv { text-align:left; background:var(--card2); border-radius:12px; padding:.65rem .85rem; margin-bottom:.5rem; }
+  .kv span { display:block; color:var(--teks2); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
+  .kv p { margin:.15rem 0 0; font-size:.98rem; overflow-wrap:anywhere; }
+  .tutup { width:100%; margin-top:.7rem; border:0; border-radius:12px; padding:.8rem; font:inherit; font-weight:600;
+    background:var(--isian); color:var(--teks); cursor:pointer; }
+  .tutup:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
 
   .avatar {
     width:44px; height:44px; flex:none; border-radius:50%; overflow:hidden;
@@ -127,9 +138,10 @@
   <div class="chips" id="chips" role="group" aria-label="Filter kelompok"></div>
 
   <div id="hasil"></div>
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 4 &middot; 20 Des 2026</footer>
 </div>
 
+<dialog id="dlgProfil" aria-label="Profil"></dialog>
 <script src="config.js"></script>
 <script>
 /* ==========================================================
@@ -207,7 +219,7 @@ function dariBaris(rows) {
       const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim());
       const u = parseFloat(o.urutan);
       return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
-               foto:o.foto || "", urutan:isNaN(u) ? null : u };
+               tugas:o.tugas || "", tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
     })
     .filter(g => g.nama);
 }
@@ -215,7 +227,7 @@ function dariObjek(arr) {
   return arr.filter(o => o.nama).map(o => {
     const u = parseFloat(o.urutan);
     return { nama:o.nama, nip:bersihNIP(o.nip), kelompok:o.kelompok || "Lainnya", peran:o.peran || "",
-             foto:o.foto || "", urutan:isNaN(u) ? null : u };
+             tugas:o.tugas || "", tambahan:o.tambahan || "", wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
   });
 }
 function urutkan(list) {
@@ -228,7 +240,7 @@ function urutkan(list) {
 /* ---------- Tampilan ---------- */
 function buatChips() {
   const ada = [...new Set(GURU.map(g => g.kelompok))];
-  const daftar = ["Semua", ...URUTAN_KELOMPOK.filter(k => ada.includes(k)), ...ada.filter(k => !URUTAN_KELOMPOK.includes(k))];
+  const daftar = ["Semua", ...URUTAN_KELOMPOK.filter(k => k !== "Pimpinan" && ada.includes(k)), ...ada.filter(k => !URUTAN_KELOMPOK.includes(k))];
   elChips.innerHTML = "";
   daftar.forEach(k => {
     const b = document.createElement("button");
@@ -250,19 +262,52 @@ const fmtNIP = n => n;   // NIP ditampilkan apa adanya, tanpa spasi
 function baris(g) {
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : esc(inisial(g.nama));
   const d = document.createElement("div");
-  d.className = "row statis";
+  d.className = "row"; d.tabIndex = 0; d.setAttribute("role", "button");
+  d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama))}</b>
       ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(fmtNIP(g.nip)) : esc(g.nip)}</small>` : ""}
-      ${g.peran ? `<small>${esc(g.peran)}</small>` : ""}</span>`;
+      ${g.peran ? `<small>${g.peran.split(/\s*;\s*/).map(esc).join("<br>")}</small>` : ""}</span><i class="chev"></i>`;
+  d.onclick = () => bukaProfil(g);
+  d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bukaProfil(g); } };
   return d;
+}
+
+const elProfil = document.getElementById("dlgProfil");
+function bukaProfil(g) {
+  const foto = g.foto ? `<img src="${esc(g.foto)}" alt="Foto ${esc(fmtNama(g.nama))}">` : esc(inisial(g.nama));
+  const kv = (label, isi) => isi ? `<div class="kv"><span>${label}</span><p>${esc(isi)}</p></div>` : "";
+  elProfil.innerHTML = `<div class="isi">
+    <div class="besar">${foto}</div>
+    <h2>${esc(fmtNama(g.nama))}</h2>
+    <p class="sub">${esc(g.kelompok || "")}</p>
+    ${kv("Jabatan", (g.peran || "").split(/\s*;\s*/).join(" \u00b7 "))}
+    ${kv(/^\d{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
+    ${kv("Mengajar / Tugas", g.tugas)}
+    ${kv("Tugas Tambahan", g.tambahan)}
+    ${g.wa ? `<a class="wa" href="https://wa.me/${esc(g.wa)}" target="_blank" rel="noopener" style="display:flex;justify-content:center">${IKON_WA}Hubungi lewat WhatsApp</a>` : ""}
+    <button class="tutup" type="button" id="btnTutup">Tutup</button></div>`;
+  document.getElementById("btnTutup").onclick = () => elProfil.close();
+  elProfil.showModal();
+}
+elProfil.addEventListener("click", e => { if (e.target === elProfil) elProfil.close(); });
+
+/* Pimpinan dikenali dari jabatan: diawali "Kepala Sekolah" atau "Wakil Kepala Sekolah" */
+const adaPim = g => /^(wakil\s+)?kepala\s+sekolah/i.test(g.peran || "");
+const URUTAN_PIMPINAN = ["kesiswaan", "akademik"];   // urutan Wakasek setelah Kepala Sekolah
+const rankPim = g => /^kepala\s+sekolah/i.test(g.peran) ? 0
+  : 1 + ((k) => k < 0 ? 98 : k)(URUTAN_PIMPINAN.findIndex(x => (g.peran || "").toLowerCase().includes(x)));
+const urutPim = (a, b) => rankPim(a) - rankPim(b);
+function pilih(q, aktif) {
+  let daftar;
+  if (aktif === "Semua") daftar = [...GURU.filter(adaPim).sort(urutPim), ...GURU.filter(g => !adaPim(g))];
+  else daftar = GURU.filter(g => g.kelompok === aktif);
+  return daftar.filter(g => !q || [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q));
 }
 
 function tampil() {
   const q = elCari.value.trim().toLowerCase();
-  const cocok = GURU.filter(g =>
-    (kelompokAktif === "Semua" || g.kelompok === kelompokAktif) &&
-    (!q || [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q)));
+  const cocok = pilih(q, kelompokAktif);
   elJumlah.textContent = (cocok.length === GURU.length
     ? `${GURU.length} guru dan tenaga kependidikan`
     : `${cocok.length} dari ${GURU.length} ditampilkan`) + catatan;
