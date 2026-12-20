@@ -54,10 +54,10 @@
   .cari input::placeholder { color:var(--teks2); }
   .cari:focus-within { box-shadow:0 0 0 2px var(--aksen); }
 
-  .chips { display:flex; flex-wrap:wrap; gap:.5rem; padding:.9rem 0 1rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:.9rem 0 1rem; }
   .chip {
-    flex:none; border:0; cursor:pointer; font:inherit; font-size:.9rem; font-weight:500;
-    padding:.45rem .95rem; border-radius:99px; background:var(--card); color:var(--teks);
+    flex:1 1 auto; border:0; cursor:pointer; font:inherit; font-size:.86rem; font-weight:500; white-space:nowrap;
+    padding:.45rem .7rem; border-radius:99px; background:var(--card); color:var(--teks);
   }
   .chip[aria-pressed="true"] { background:var(--aksen); color:#fff; }
   .chip:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
@@ -138,7 +138,7 @@
   <div class="chips" id="chips" role="group" aria-label="Filter kelompok"></div>
 
   <div id="hasil"></div>
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 4 &middot; 20 Des 2026</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>Versi 5 &middot; 20 Des 2026</footer>
 </div>
 
 <dialog id="dlgProfil" aria-label="Profil"></dialog>
