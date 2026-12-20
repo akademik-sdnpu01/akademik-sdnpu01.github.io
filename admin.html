@@ -60,7 +60,7 @@
 </head>
 <body>
 <div class="kolom">
-  <a class="kembali" href="index.html">&lsaquo; Beranda</a>
+  <a class="kembali" href="./">&lsaquo; Beranda</a>
   <h1>Admin</h1>
 
   <!-- Belum terhubung -->
@@ -96,11 +96,14 @@
   <form id="form" autocomplete="off">
     <label class="f">Nama (wajib)<input name="nama" required></label>
     <label class="f">NIP (atau NIKKI)<input name="nip" placeholder="18 digit NIP, atau tulis: NIKKI 1234567"></label>
+    <label class="f">NUPTK<input name="nuptk" inputmode="numeric"></label>
+    <label class="f">Status (PNS, PPPK, KKI, dst)<input name="status"></label>
+    <label class="f">Golongan<input name="golongan" placeholder="Contoh: Penata Muda Tingkat I / III/b"></label>
     <label class="f">Kelompok
       <select name="kelompok">
         <option>Pimpinan</option><option>Guru Kelas</option><option>Guru Mata Pelajaran</option><option>Tenaga Kependidikan</option>
       </select></label>
-    <label class="f">Jabatan<input name="peran" placeholder="Contoh: Guru Kelas II-A"></label>
+    <label class="f">Jabatan<input name="peran" placeholder="Pisahkan dengan titik koma. Contoh: Guru Kelas IV-B"></label>
     <label class="f">Mengajar / Tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
     <label class="f">Tugas tambahan<input name="tambahan"></label>
     <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
@@ -185,7 +188,7 @@ function bukaForm(g) {
   const f = $("form"); f.reset(); pesan($("pesanForm"), "");
   $("dlgJudul").textContent = g ? "Ubah Data" : "Tambah Guru";
   $("btnHapus").hidden = !g;
-  ["nama","nip","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
+  ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
   if (!g) f.elements.kelompok.value = "Guru Kelas";
   $("akunBox").hidden = !g; $("akunHasil").textContent = "";
   if (g) tataAkun(g.id);
@@ -210,7 +213,7 @@ async function kelolaAkun() {
 async function simpan(ev) {
   ev.preventDefault();
   const f = $("form"), d = {};
-  ["nama","nip","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
+  ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
   d.wa = normWA(d.wa); if (/^[\d\s]+$/.test(d.nip)) d.nip = d.nip.replace(/\s/g, "");
   $("btnSimpan").disabled = true; pesan($("pesanForm"), "Menyimpan...");
   try { await api("simpan", d); $("dlg").close(); await muat(); pesan($("pesanPanel"), "Tersimpan."); }
