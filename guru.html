@@ -47,6 +47,11 @@
   .av img { width:100%; height:100%; object-fit:cover; }
   .info { background:var(--isian); border-radius:12px; padding:.7rem .85rem; font-size:.9rem; color:var(--teks2); line-height:1.4; margin-bottom:.9rem; }
   .info b { color:var(--teks); font-weight:600; }
+  .sandi { position:relative; margin-top:.3rem; }
+  .sandi input { margin-top:0; padding-right:3rem; }
+  .mata { position:absolute; right:.2rem; top:50%; transform:translateY(-50%); background:transparent; color:var(--teks2);
+    padding:.5rem; border-radius:10px; width:auto; line-height:0; font-weight:400; }
+  .mata svg { width:22px; height:22px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -67,7 +72,7 @@
   <div id="masuk" hidden>
     <div class="kartu">
       <label class="f">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-      <label class="f">Password<input id="sandi" type="password" autocomplete="current-password"></label>
+      <label class="f">Password<div class="sandi"><input id="sandi" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
       <button class="utama" id="btnMasuk" type="button">Masuk ke Ruang Guru</button>
       <p class="pesan" id="pesanMasuk" role="status"></p>
       <p class="ket" style="text-align:center;margin:.2rem 0 0">Lupa password? Hubungi Wakil Kepala Sekolah Bidang Akademik untuk reset.</p>
@@ -100,8 +105,8 @@
     <div class="kartu">
       <h2>Ganti Password</h2>
       <form id="formSandi" autocomplete="off">
-        <label class="f">Password lama<input name="lama" type="password" autocomplete="current-password" required></label>
-        <label class="f">Password baru (minimal 8 karakter)<input name="baru" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Password baru (minimal 8 karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <button class="abu" type="submit" style="width:100%">Ganti password</button>
         <p class="pesan" id="pesanSandi" role="status"></p>
       </form>
@@ -150,7 +155,7 @@ async function masuk() {
   try {
     token = "";
     const j = await api("masuk", { username:$("user").value, password:$("sandi").value });
-    setToken(j.token); $("sandi").value = ""; pesan("pesanMasuk", "");
+    setToken(j.token); $("sandi").value = ""; sembunyikanSandi(); pesan("pesanMasuk", "");
     await muatProfil();
   } catch (e) { pesan("pesanMasuk", e.message, "salah"); }
   $("btnMasuk").disabled = false;
@@ -173,7 +178,7 @@ $("formSandi").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = $("formSandi").elements;
   pesan("pesanSandi", "Menyimpan...");
-  try { await api("gantisandi", { lama:f.lama.value, baru:f.baru.value }); $("formSandi").reset(); pesan("pesanSandi", "Password berhasil diganti.", "baik"); }
+  try { await api("gantisandi", { lama:f.lama.value, baru:f.baru.value }); $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", "Password berhasil diganti.", "baik"); }
   catch (e) { pesan("pesanSandi", e.message, "salah"); }
 });
 
@@ -197,6 +202,18 @@ $("berkasFoto").addEventListener("change", async () => {
 });
 
 $("btnKeluar").onclick = async () => { try { await api("keluar"); } catch (e) {} setToken(""); tampilkan("masuk"); };
+/* Tombol mata: lihat atau sembunyikan karakter password */
+const IKON_MATA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const IKON_MATA_TUTUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.4 6.5C3.6 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+function setMata(b, lihat) {
+  const i = b.previousElementSibling;
+  i.type = lihat ? "text" : "password";
+  b.innerHTML = lihat ? IKON_MATA_TUTUP : IKON_MATA;
+  b.setAttribute("aria-pressed", String(lihat));
+  b.setAttribute("aria-label", lihat ? "Sembunyikan password" : "Tampilkan password");
+}
+function sembunyikanSandi() { document.querySelectorAll(".mata").forEach(b => setMata(b, false)); }
+document.querySelectorAll(".mata").forEach(b => { setMata(b, false); b.onclick = () => setMata(b, b.previousElementSibling.type === "password"); });
 mulai();
 </script>
 </body>
