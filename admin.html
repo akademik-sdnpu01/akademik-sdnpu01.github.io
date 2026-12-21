@@ -107,9 +107,15 @@
     <label class="f">Mengajar / Tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
     <label class="f">Tugas tambahan<input name="tambahan"></label>
     <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
-    <label class="f">Foto (nama file di repo)<input name="foto" placeholder="Contoh: foto/siti.jpg"></label>
+    <label class="f">Alamat foto (terisi otomatis)<input name="foto" placeholder="Terisi sendiri setelah foto diunggah"></label>
     <label class="f">Urutan (angka, boleh kosong)<input name="urutan" inputmode="numeric"></label>
     <input type="hidden" name="id">
+    <div class="kartu" id="fotoBox" hidden style="margin-top:.4rem">
+      <p class="ket" style="margin:0 0 .6rem">Foto profil: pilih foto dari galeri atau kamera, otomatis dipotong persegi dan langsung tersimpan.</p>
+      <input id="berkasFoto" type="file" accept="image/*" hidden>
+      <button type="button" class="abu kecil" id="btnFoto">Pilih dan unggah foto</button>
+      <p class="pesan" id="pesanFoto" role="status"></p>
+    </div>
     <div class="kartu" id="akunBox" hidden style="margin-top:.4rem">
       <p class="ket" id="akunInfo" style="margin:0 0 .6rem"></p>
       <button type="button" class="abu kecil" id="btnAkun"></button>
@@ -131,15 +137,19 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
 const normWA = v => { let d = String(v || "").replace(/\D/g, ""); return d.startsWith("0") ? "62" + d.slice(1) : d; };
-let pin = ""; try { pin = sessionStorage.getItem("pin") || ""; } catch (e) {}
+let token = ""; try { token = sessionStorage.getItem("tokenAdmin") || ""; } catch (e) {}
+const setToken = t => { token = t; try { t ? sessionStorage.setItem("tokenAdmin", t) : sessionStorage.removeItem("tokenAdmin"); } catch (e) {} };
 let data = [];
 let akun = {};
 
 async function api(aksi, isi) {
   const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
-    body: JSON.stringify({ pin, aksi, data:isi }) });
+    body: JSON.stringify({ token, aksi, data:isi }) });
   const j = await r.json();
-  if (!j.ok) throw new Error(j.error || "Terjadi kesalahan");
+  if (!j.ok) {
+    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; tampilkan("masuk"); }
+    throw new Error(j.error || "Terjadi kesalahan");
+  }
   return j;
 }
 function pesan(el, teks, salah) { el.textContent = teks || ""; el.classList.toggle("salah", !!salah); }
@@ -148,18 +158,18 @@ function tampilkan(bagian) { ["belum","masuk","panel"].forEach(b => $(b).hidden 
 
 async function mulai() {
   if (!API_URL) return tampilkan("belum");
-  if (pin) { try { await api("cek"); return buka(); } catch (e) {} }
+  if (token) { try { await api("cek"); return buka(); } catch (e) {} }
   tampilkan("masuk");
 }
 async function masuk() {
-  pin = $("pin").value;
   pesan($("pesanMasuk"), "Memeriksa...");
   try {
-    await api("cek");
-    try { sessionStorage.setItem("pin", pin); } catch (e) {}
+    setToken("");
+    const j = await api("masukadmin", { pin: $("pin").value });
+    setToken(j.token);
     $("pin").value = "";
     buka();
-  } catch (e) { pin = ""; pesan($("pesanMasuk"), e.message, true); }
+  } catch (e) { setToken(""); pesan($("pesanMasuk"), e.message, true); }
 }
 async function buka() { tampilkan("panel"); pesan($("pesanMasuk"), ""); await muat(); }
 async function muat() {
@@ -191,6 +201,7 @@ function bukaForm(g) {
   ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
   if (!g) f.elements.kelompok.value = "Guru Kelas";
   $("akunBox").hidden = !g; $("akunHasil").textContent = "";
+  $("fotoBox").hidden = !g; pesan($("pesanFoto"), "");
   if (g) tataAkun(g.id);
   $("dlg").showModal();
 }
@@ -236,7 +247,36 @@ $("btnAkun").onclick = kelolaAkun;
 $("form").addEventListener("submit", simpan);
 $("cari").addEventListener("input", gambar);
 $("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) bukaForm(data.find(g => g.id === b.dataset.id)); });
-$("btnKeluar").onclick = () => { pin = ""; try { sessionStorage.removeItem("pin"); } catch (e) {} tampilkan("masuk"); };
+/* Keluar: token dihapus di server dan di tab ini. Otomatis keluar setelah 15 menit tanpa aktivitas. */
+async function keluar(alasan) {
+  try { if (token) await api("keluar"); } catch (e) {}
+  setToken(""); data = []; akun = {}; $("hasil").innerHTML = "";
+  tampilkan("masuk"); pesan($("pesanMasuk"), alasan || "");
+}
+/* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
+async function kecilkan(berkas) {
+  const img = await createImageBitmap(berkas), s = Math.min(img.width, img.height);
+  const c = document.createElement("canvas"); c.width = c.height = 400;
+  c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+$("btnFoto").onclick = () => $("berkasFoto").click();
+$("berkasFoto").addEventListener("change", async () => {
+  const b = $("berkasFoto").files[0], id = $("form").elements.id.value;
+  if (!b || !id) return;
+  pesan($("pesanFoto"), "Mengunggah...");
+  try {
+    const j = await api("fotoguru", { id, foto: await kecilkan(b) });
+    $("form").elements.foto.value = j.url;
+    const g = data.find(x => x.id === id); if (g) g.foto = j.url;
+    pesan($("pesanFoto"), "Foto tersimpan dan langsung tampil di Data Guru.");
+  } catch (e) { pesan($("pesanFoto"), e.message, true); }
+  $("berkasFoto").value = "";
+});
+$("btnKeluar").onclick = () => keluar("Anda sudah keluar.");
+let idle;
+function resetIdle() { clearTimeout(idle); if (token) idle = setTimeout(() => keluar("Keluar otomatis karena tidak aktif selama 15 menit."), 15 * 60 * 1000); }
+["click", "keydown", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, resetIdle, { passive:true }));
 mulai();
 </script>
 </body>
