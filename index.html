@@ -129,118 +129,84 @@
     <a class="row" href="guru"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
       <span class="teks"><b>Ruang Guru</b><small>Guru memperbarui profil sendiri</small></span><i class="chev"></i></a>
     <a class="row" href="admin"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
-      <span class="teks"><b>Admin</b><small>Kelola data guru (perlu PIN)</small></span><i class="chev"></i></a>
+      <span class="teks"><b>Admin</b><small>Kelola data dan tautan (perlu login)</small></span><i class="chev"></i></a>
   </div>
   <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
 </dialog>
 
 <footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.21.007</footer>
 
+<script src="config.js"></script>
+<script src="menu-data.js"></script>
 <script>
-/* ==========================================================
-   CARA MENGEDIT:
-   - Ganti url:"#" dengan link asli (Google Drive, Sheets, dll).
-   - url:"#" otomatis tampil "Segera" dan tidak bisa diklik.
-   - Tambah baris: salin satu baris {...} lalu ubah isinya.
-   - buka:true  = kelompok terbuka saat halaman dimuat.
-   - anak:[...] = baris yang bisa dibuka dan berisi sub-baris.
-   - ikon: pilih nama dari daftar ICON di bawah.
-   - Logo: ganti file logo.png di repo (nama file harus sama).
-   ========================================================== */
-const MENU = [
-  { grup:"Perencanaan Akademik", buka:true, item:[
-    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, dan agenda", url:"#" },
-    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Jadwal per kelas dan per guru",   url:"#" },
-    { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan tahun ajaran",   url:"#" },
-  ]},
-  { grup:"Guru dan Siswa", buka:true, item:[
-    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"data-guru" },
-    { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas 1 sampai 6 dan wali kelas", url:"#" },
-    { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa dan guru",         url:"#" },
-    { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
-  ]},
-  { grup:"Dokumen", buka:true, item:[
-    { ikon:"lapisan", judul:"Perangkat Pembelajaran", ket:"Ketuk untuk melihat isinya", anak:[
-      { ikon:"kompas",   judul:"Capaian Pembelajaran (CP)",      ket:"Per fase dan per mata pelajaran",    url:"#" },
-      { ikon:"target",   judul:"Tujuan Pembelajaran (TP)",       ket:"Rumusan tujuan per kelas",           url:"#" },
-      { ikon:"peta",     judul:"Alur Tujuan Pembelajaran (ATP)", ket:"Urutan tujuan dalam satu fase",      url:"#" },
-      { ikon:"kalender2",judul:"Program Tahunan (Prota)",        ket:"Alokasi waktu satu tahun ajaran",    url:"#" },
-      { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian pekan efektif per semester", url:"#" },
-      { ikon:"lampu",    judul:"RPM",                            ket:"Rencana Pembelajaran Mendalam",      url:"#" },
-    ]},
-    { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Materi, soal, dan rubrik", url:"#" },
-    { ikon:"berkas",judul:"SK dan Laporan",         ket:"Arsip dokumen akademik",   url:"#" },
-  ]},
-  { grup:"Hubungi", item:[
-    { ikon:"pesan", judul:"WhatsApp", ket:"Tanya jawab seputar akademik", url:"#" },
-  ]},
-];
-
-/* Ikon garis satu warna (gaya outline) */
-const ICON = {
-  kalender:  '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  kalender2: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-  kalender3: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 15h8"/>',
-  jam:       '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  bintang:   '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-  guru:      '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
-  sekolah:   '<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/>',
-  centang:   '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
-  pensil:    '<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
-  lapisan:   '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
-  kompas:    '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-  target:    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-  peta:      '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
-  lampu:     '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
-  buku:      '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
-  berkas:    '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-  pesan:     '<path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1121 11.5z"/>',
-};
-const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ""}</svg>`;
-
+/* Menu beranda diatur lewat halaman Admin (tab Menu Beranda).
+   Bila server belum punya menu atau tidak terjangkau, dipakai salinan terakhir di perangkat, lalu MENU_BAWAAN di menu-data.js. */
 const wadah = document.getElementById("konten");
+const DATA_ADA = typeof MENU_BAWAAN !== "undefined" && typeof svg === "function";
+if (!DATA_ADA) wadah.innerHTML = '<p style="text-align:center;color:var(--teks2);padding:2rem 1rem">File <b>menu-data.js</b> belum ada di repo GitHub. Unggah file itu, lalu muat ulang halaman.</p>';
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Hanya tautan https/http atau nama halaman biasa yang boleh dipakai (menolak javascript:, data:, dst) */
+const urlAman = u => { u = String(u || "").trim(); return /^https?:\/\/[^\s]+$/i.test(u) || /^[a-z0-9][a-z0-9\-_\/.]*$/i.test(u) ? u : ""; };
 
 function isi(i, ekor) {
   return `<span class="tile">${svg(i.ikon)}</span>
-    <span class="teks"><b>${i.judul}</b><small>${i.ket}</small></span>${ekor}`;
+    <span class="teks"><b>${esc(i.judul)}</b><small>${esc(i.ket)}</small></span>${ekor}`;
 }
 function buatLink(i) {
   const a = document.createElement("a");
-  const mati = !i.url || i.url === "#";
+  const u = urlAman(i.url), mati = !u;
   a.className = "row" + (mati ? " segera" : "");
-  a.href = mati ? "#" : i.url;
-  if (!mati && /^https?:/.test(i.url)) { a.target = "_blank"; a.rel = "noopener"; }
+  a.href = mati ? "#" : u;
+  if (!mati && /^https?:/i.test(u)) { a.target = "_blank"; a.rel = "noopener"; }
   a.innerHTML = isi(i, mati ? '<span class="pill">Segera</span>' : '<i class="chev"></i>');
   return a;
 }
-
-MENU.forEach(g => {
-  const det = document.createElement("details");
-  det.className = "grup";
-  if (g.buka) det.open = true;
-  const sum = document.createElement("summary");
-  sum.innerHTML = `<span>${g.grup}</span><i class="chev"></i>`;
-  const d = document.createElement("div");
-  d.className = "daftar";
-  g.item.forEach(i => {
-    if (i.anak) {
-      const sub = document.createElement("details");
-      sub.className = "sub";
-      const ss = document.createElement("summary");
-      ss.className = "row";
-      ss.innerHTML = isi(i, '<i class="chev"></i>');
-      const dd = document.createElement("div");
-      dd.className = "anak";
-      i.anak.forEach(c => dd.appendChild(buatLink(c)));
-      sub.append(ss, dd);
-      d.appendChild(sub);
-    } else {
-      d.appendChild(buatLink(i));
-    }
+function gambarMenu(menu) {
+  wadah.innerHTML = "";
+  menu.forEach(g => {
+    const det = document.createElement("details");
+    det.className = "grup";
+    if (g.buka) det.open = true;
+    const sum = document.createElement("summary");
+    sum.innerHTML = `<span>${esc(g.grup)}</span><i class="chev"></i>`;
+    const d = document.createElement("div");
+    d.className = "daftar";
+    (g.item || []).forEach(i => {
+      if (Array.isArray(i.anak) && i.anak.length) {
+        const sub = document.createElement("details");
+        sub.className = "sub";
+        const ss = document.createElement("summary");
+        ss.className = "row";
+        ss.innerHTML = isi(i, '<i class="chev"></i>');
+        const dd = document.createElement("div");
+        dd.className = "anak";
+        i.anak.forEach(c => dd.appendChild(buatLink(c)));
+        sub.append(ss, dd);
+        d.appendChild(sub);
+      } else {
+        d.appendChild(buatLink(i));
+      }
+    });
+    det.append(sum, d);
+    wadah.appendChild(det);
   });
-  det.append(sum, d);
-  wadah.appendChild(det);
-});
+}
+async function muatMenu() {
+  if (!DATA_ADA) return;
+  let menu = MENU_BAWAAN;
+  try { const c = JSON.parse(localStorage.getItem("menu_cache")); if (Array.isArray(c) && c.length) menu = c; } catch (e) {}
+  gambarMenu(menu);                                   // tampil cepat dari salinan terakhir atau bawaan
+  if (typeof API_URL === "undefined" || !API_URL) return;
+  try {
+    const j = await (await fetch(API_URL + "?aksi=menu", { cache: "no-store" })).json();
+    if (j.ok && Array.isArray(j.data) && j.data.length) {
+      try { localStorage.setItem("menu_cache", JSON.stringify(j.data)); } catch (e) {}
+      if (JSON.stringify(j.data) !== JSON.stringify(menu)) gambarMenu(j.data);
+    }
+  } catch (e) {}
+}
+muatMenu();
+
 const dlgSetting = document.getElementById("dlgSetting");
 document.getElementById("btnSetting").onclick = () => dlgSetting.showModal();
 document.getElementById("btnTutupSetting").onclick = () => dlgSetting.close();

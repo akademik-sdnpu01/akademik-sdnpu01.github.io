@@ -56,6 +56,20 @@
   .mata svg { width:22px; height:22px; }
   .yat { display:inline-block; width:auto; border:0; border-radius:99px; padding:.25rem .7rem; margin:.15rem .2rem 0 0; font:inherit;
     font-size:.85rem; font-weight:600; background:var(--lembut); color:var(--aksen); cursor:pointer; }
+  .tab { display:flex; gap:.4rem; margin:0 0 1rem; }
+  .tabbtn { flex:1; background:var(--card); color:var(--teks); }
+  .tabbtn[aria-selected="true"] { background:var(--aksen); color:#fff; }
+  .mg { margin-bottom:.9rem; }
+  .mg-kepala { display:grid; gap:.5rem; margin-bottom:.4rem; }
+  .mi { border-top:1px solid var(--pisah); padding:.75rem 0; display:grid; gap:.4rem; }
+  .mi input, .mi select, .mg-kepala input[type=text] { margin-top:0; }
+  .mi-baris { display:grid; grid-template-columns:8rem 1fr; gap:.4rem; }
+  .mi-aksi { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
+  .ik { width:auto; padding:.35rem .75rem; background:var(--isian); color:var(--teks); font-size:.9rem; font-weight:600; }
+  .ik.x { color:var(--merah); }
+  .cb { display:flex; align-items:center; gap:.4rem; font-size:.9rem; color:var(--teks2); }
+  .cb input { width:auto; margin:0; }
+  .anak-ed { margin-left:.6rem; border-left:2px solid var(--pisah); padding-left:.7rem; }
   .kosong { text-align:center; color:var(--teks2); padding:2rem 1rem; }
   dialog { border:0; border-radius:18px; padding:1.1rem; width:min(94vw, 30rem); background:var(--bg); color:var(--teks); }
   dialog::backdrop { background:rgba(0,0,0,.45); }
@@ -89,12 +103,26 @@
   <!-- Panel -->
   <div id="panel" hidden>
     <p class="ket" id="infoAdmin" style="margin-bottom:.3rem"></p>
+    <div class="tab" role="tablist">
+      <button type="button" class="tabbtn" id="tabBtnGuru" role="tab" aria-selected="true">Data Guru</button>
+      <button type="button" class="tabbtn" id="tabBtnMenu" role="tab" aria-selected="false">Menu Beranda</button>
+    </div>
+    <div id="tabGuru">
     <p class="ket">Perubahan di sini langsung tersimpan ke Google Sheets dan tampil di halaman Data Guru.</p>
     <div class="bar">
       <input id="cari" type="search" placeholder="Cari nama atau jabatan" aria-label="Cari">
       <button class="utama kecil" id="btnTambah" type="button">Tambah</button>
     </div>
     <div id="hasil"></div>
+    </div>
+    <div id="tabMenu" hidden>
+      <p class="ket">Atur tombol di beranda: tambah, ubah, urutkan, dan isi tautannya (Google Drive, Sheets, dan sebagainya). Tombol tanpa tautan tampil "Segera". Tekan <b>Simpan menu</b> agar berlaku di beranda.</p>
+      <div id="editorMenu"></div>
+      <button type="button" class="abu kecil" id="btnTambahGrup">+ Tambah kelompok</button>
+      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanMenu" type="button">Simpan menu</button></div>
+      <p class="pesan" id="pesanMenu" role="status"></p>
+      <p style="text-align:center"><button class="bahaya" id="btnMenuBawaan" type="button">Kembalikan ke menu bawaan</button></p>
+    </div>
     <p class="pesan" id="pesanPanel" role="status"></p>
     <p style="text-align:center"><button class="abu kecil" id="btnSandi" type="button">Ganti password</button></p>
     <p style="text-align:center"><button class="bahaya" id="btnKeluar" type="button">Keluar</button></p>
@@ -158,6 +186,7 @@
 </dialog>
 
 <script src="config.js"></script>
+<script src="menu-data.js"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -175,7 +204,7 @@ async function api(aksi, isi) {
     body: JSON.stringify({ token, aksi, data:isi }) });
   const j = await r.json();
   if (!j.ok) {
-    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; tampilkan("masuk"); }
+    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; menuDimuat = false; tampilkan("masuk"); }
     throw new Error(j.error || "Terjadi kesalahan");
   }
   return j;
@@ -307,7 +336,7 @@ $("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id
 /* Keluar: token dihapus di server dan di tab ini. Otomatis keluar setelah 15 menit tanpa aktivitas. */
 async function keluar(alasan) {
   try { if (token) await api("keluar"); } catch (e) {}
-  setToken(""); data = []; akun = {}; $("hasil").innerHTML = "";
+  setToken(""); data = []; akun = {}; $("hasil").innerHTML = ""; menu = []; menuDimuat = false; $("editorMenu").innerHTML = ""; tampilTab("guru");
   tampilkan("masuk"); pesan($("pesanMasuk"), alasan || "");
 }
 /* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
@@ -359,6 +388,94 @@ function setMata(b, lihat) {
 }
 function sembunyikanSandi() { document.querySelectorAll(".mata").forEach(b => setMata(b, false)); }
 document.querySelectorAll(".mata").forEach(b => { setMata(b, false); b.onclick = () => setMata(b, b.previousElementSibling.type === "password"); });
+/* ================== Menu Beranda ================== */
+let menu = [], menuDimuat = false;
+const salin = o => JSON.parse(JSON.stringify(o));
+const DATA_ADA = typeof MENU_BAWAAN !== "undefined" && typeof NAMA_IKON !== "undefined";
+const IKON_OPSI = DATA_ADA ? Object.keys(NAMA_IKON).map(k => `<option value="${k}">${NAMA_IKON[k]}</option>`).join("") : "";
+const ambilP = p => p.split(".").reduce((o, k) => o[k], menu);
+const indukP = p => { const s = p.split("."), idx = +s.pop(); return { arr: s.length ? ambilP(s.join(".")) : menu, idx }; };
+const tombolUrut = p => `<button type="button" class="ik" data-aksi="naik" data-p="${p}" aria-label="Naik">&uarr;</button>
+  <button type="button" class="ik" data-aksi="turun" data-p="${p}" aria-label="Turun">&darr;</button>
+  <button type="button" class="ik x" data-aksi="hapus" data-p="${p}" aria-label="Hapus">Hapus</button>`;
+function rItem(it, p, dalamAnak) {
+  const punyaAnak = Array.isArray(it.anak);
+  const opsi = IKON_OPSI.replace(`value="${it.ikon}"`, `value="${it.ikon}" selected`);
+  return `<div class="mi">
+    <div class="mi-baris"><select data-p="${p}" data-f="ikon" aria-label="Ikon">${opsi}</select>
+      <input data-p="${p}" data-f="judul" value="${esc(it.judul)}" placeholder="Judul tombol" aria-label="Judul tombol"></div>
+    <input data-p="${p}" data-f="ket" value="${esc(it.ket)}" placeholder="Keterangan singkat" aria-label="Keterangan">
+    ${punyaAnak ? "" : `<input data-p="${p}" data-f="url" value="${esc(it.url || "")}" placeholder="Tautan https://... (kosong = Segera)" aria-label="Tautan" inputmode="url" autocapitalize="none" spellcheck="false">`}
+    <div class="mi-aksi">${tombolUrut(p)}
+      ${dalamAnak ? "" : punyaAnak ? `<button type="button" class="ik" data-aksi="jadibiasa" data-p="${p}">Jadi tombol biasa</button>`
+                                   : `<button type="button" class="ik" data-aksi="jadisub" data-p="${p}">Jadikan sub-menu</button>`}</div>
+    ${punyaAnak ? `<div class="anak-ed">${it.anak.map((c, k) => rItem(c, p + ".anak." + k, true)).join("")}
+      <button type="button" class="ik" data-aksi="tambah" data-p="${p}.anak">+ Sub-tombol</button></div>` : ""}
+  </div>`;
+}
+function gambarMenuEd() {
+  $("editorMenu").innerHTML = menu.map((g, gi) => `<div class="kartu mg">
+    <div class="mg-kepala">
+      <input type="text" data-p="${gi}" data-f="grup" value="${esc(g.grup)}" placeholder="Nama kelompok" aria-label="Nama kelompok">
+      <label class="cb"><input type="checkbox" data-p="${gi}" data-f="buka" ${g.buka ? "checked" : ""}> Terbuka saat beranda dimuat</label>
+      <div class="mi-aksi">${tombolUrut(gi)}</div>
+    </div>
+    ${g.item.map((it, ii) => rItem(it, gi + ".item." + ii, false)).join("")}
+    <button type="button" class="ik" data-aksi="tambah" data-p="${gi}.item">+ Tambah tombol</button>
+  </div>`).join("") || '<div class="kosong">Belum ada kelompok.</div>';
+}
+async function muatMenuAdmin() {
+  if (!DATA_ADA) return pesan($("pesanMenu"), "File menu-data.js belum ada di repo GitHub. Unggah file itu, lalu muat ulang halaman.", true);
+  pesan($("pesanMenu"), "Memuat...");
+  try {
+    const j = await api("menu");
+    menu = j.data && j.data.length ? j.data : salin(MENU_BAWAAN);
+    gambarMenuEd(); menuDimuat = true;
+    pesan($("pesanMenu"), j.data ? "" : "Menu belum pernah disimpan dari admin. Ini isi bawaan; ubah lalu tekan Simpan menu.");
+  } catch (e) { pesan($("pesanMenu"), e.message, true); }
+}
+function tampilTab(nama) {
+  const m = nama === "menu";
+  $("tabGuru").hidden = m; $("tabMenu").hidden = !m;
+  $("tabBtnGuru").setAttribute("aria-selected", String(!m)); $("tabBtnMenu").setAttribute("aria-selected", String(m));
+  if (m && !menuDimuat) muatMenuAdmin();
+}
+$("tabBtnGuru").onclick = () => tampilTab("guru");
+$("tabBtnMenu").onclick = () => tampilTab("menu");
+$("editorMenu").addEventListener("input", e => {
+  const el = e.target, p = el.dataset.p, f = el.dataset.f;
+  if (p == null || !f) return;
+  ambilP(p)[f] = el.type === "checkbox" ? el.checked : el.value;
+});
+$("editorMenu").addEventListener("click", e => {
+  const b = e.target.closest("[data-aksi]"); if (!b) return;
+  const p = b.dataset.p, aksi = b.dataset.aksi;
+  if (aksi === "tambah") ambilP(p).push({ ikon:"tautan", judul:"", ket:"", url:"" });
+  else if (aksi === "jadisub") { const it = ambilP(p); it.url = ""; it.anak = [{ ikon:"tautan", judul:"", ket:"", url:"" }]; }
+  else if (aksi === "jadibiasa") { if (!confirm("Ubah jadi tombol biasa? Semua sub-tombolnya akan dihapus.")) return; delete ambilP(p).anak; }
+  else {
+    const { arr, idx } = indukP(p);
+    if (aksi === "naik" && idx > 0) [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+    else if (aksi === "turun" && idx < arr.length - 1) [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+    else if (aksi === "hapus") { if (!confirm("Hapus bagian ini beserta isinya?")) return; arr.splice(idx, 1); }
+  }
+  gambarMenuEd();
+});
+$("btnTambahGrup").onclick = () => { menu.push({ grup:"", buka:false, item:[] }); gambarMenuEd(); };
+$("btnMenuBawaan").onclick = () => { if (!DATA_ADA) return; if (!confirm("Kembalikan ke menu bawaan? Perubahan baru berlaku setelah Simpan menu.")) return; menu = salin(MENU_BAWAAN); gambarMenuEd(); pesan($("pesanMenu"), "Menu bawaan dimuat. Tekan Simpan menu untuk menerapkannya."); };
+$("btnSimpanMenu").onclick = async () => {
+  const salah = menu.some(g => !g.grup.trim()) ? "Setiap kelompok harus punya nama." :
+    menu.some(g => g.item.some(i => !i.judul.trim() || (i.anak || []).some(c => !c.judul.trim()))) ? "Setiap tombol harus punya judul." : "";
+  if (salah) return pesan($("pesanMenu"), salah, true);
+  $("btnSimpanMenu").disabled = true; pesan($("pesanMenu"), "Menyimpan...");
+  try {
+    const j = await api("simpanmenu", { menu });
+    menu = j.data; gambarMenuEd();
+    pesan($("pesanMenu"), "Tersimpan. Beranda memakai menu ini saat dimuat berikutnya.");
+  } catch (e) { pesan($("pesanMenu"), e.message, true); }
+  $("btnSimpanMenu").disabled = false;
+};
+
 mulai();
 </script>
 </body>
