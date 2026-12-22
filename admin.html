@@ -77,6 +77,9 @@
   .aksi { display:flex; gap:.6rem; margin-top:.6rem; }
   .aksi .utama { flex:1; }
   [hidden] { display:none !important; }
+  /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
+  dialog { scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
+  dialog::-webkit-scrollbar { display:none; }
 </style>
 </head>
 <body>

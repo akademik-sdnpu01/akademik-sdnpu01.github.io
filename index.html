@@ -109,6 +109,9 @@
   .sheet .tutup { width:100%; margin-top:.8rem; border:0; border-radius:12px; padding:.8rem; font:inherit; font-weight:600;
     background:var(--card); color:var(--aksen); cursor:pointer; }
   .sheet .tutup:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
+  dialog { scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
+  dialog::-webkit-scrollbar { display:none; }
 </style>
 </head>
 <body>
@@ -134,7 +137,7 @@
   <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
 </dialog>
 
-<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.21.007</footer>
+<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.22.001</footer>
 
 <script src="config.js"></script>
 <script src="menu-data.js"></script>
