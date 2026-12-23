@@ -2,7 +2,10 @@
    MENU_BAWAAN dipakai bila menu dari server belum ada. Menu sebenarnya diatur lewat halaman Admin (tab Menu Beranda). */
 const MENU_BAWAAN = [
   { grup:"Perencanaan Akademik", buka:true, item:[
-    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, dan agenda", url:"kalender" },
+    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, dan agenda", anak:[
+      { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, agenda, dan hari efektif", url:"kalender" },
+      { ikon:"berkas",    judul:"Download Kalender Sekolah", ket:"Unduh dalam bentuk PDF",         url:"kalender-pdf" },
+    ]},
     { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Jadwal per kelas dan per guru",   url:"#" },
     { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan tahun ajaran",   url:"#" },
   ]},
