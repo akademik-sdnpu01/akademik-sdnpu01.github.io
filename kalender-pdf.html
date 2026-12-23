@@ -49,9 +49,9 @@
     <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg></div>
     <h2>Kalender Sekolah (PDF)</h2>
     <ul>
-      <li>Kalender 12 bulan dalam satu halaman</li>
-      <li>Hari Efektif (HE) dan Hari Belajar Efektif (HBE) per bulan dan per semester</li>
-      <li>Keterangan warna serta daftar lengkap agenda</li>
+      <li>Kalender 12 bulan</li>
+      <li>HE dan HBE per bulan dan semester</li>
+      <li>Keterangan dan daftar agenda</li>
     </ul>
     <button id="btnUnduh" type="button" disabled>Unduh PDF</button>
     <p class="pesan" id="pesan" role="status"></p>
@@ -273,7 +273,7 @@ function buatPdf() {
   /* ===== Halaman agenda: dua kolom, usahakan satu halaman ===== */
   const batasY = H - 14, kolW = (W - 2 * M - 7) / 2;
   let y = 0, kol = 0, atas = 0;
-  const halamanAgenda = () => { doc.addPage(); atas = kepala("Keterangan Agenda") + 5; y = atas; kol = 0; };
+  const halamanAgenda = () => { doc.addPage(); atas = kepala("Agenda Kegiatan") + 5; y = atas; kol = 0; };
   const kx = () => M + kol * (kolW + 7);
   const lanjut = () => { if (kol === 0) { kol = 1; y = atas; } else halamanAgenda(); };
   const tglTeks = e => {
@@ -291,7 +291,7 @@ function buatPdf() {
     doc.setFont(FP, "normal"); doc.setFontSize(7.8);
     const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
     doc.setFont(FP, "normal"); doc.setFontSize(6.4);
-    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat(e.nb ? ["Tanpa pembelajaran normal"] : []);
+    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : []);
     doc.setFontSize(7);
     const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
     const tinggiKiri = (tglBaris.length * 3 + 3.4) * sk + 1.1, tinggiKanan = (judulBaris.length * 3.5 + ketBaris.length * 2.8) * sk + 1;
@@ -339,13 +339,13 @@ const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.
 function aktif() {
   $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Kalender sekolah";
   $("btnUnduh").disabled = !(window.jspdf && window.jspdf.jsPDF);
-  if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman."; $("pesan").classList.add("salah"); }
+  if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
 }
 $("btnUnduh").onclick = () => {
   try {
     $("btnUnduh").disabled = true; $("pesan").classList.remove("salah"); $("pesan").textContent = "Membuat PDF...";
     logoSiap.then(() => setTimeout(() => {
-      try { buatPdf().save(namaBerkas()); $("pesan").textContent = "Selesai. File PDF tersimpan di perangkat Bapak/Ibu."; }
+      try { buatPdf().save(namaBerkas()); $("pesan").textContent = "Selesai. PDF tersimpan di perangkat."; }
       catch (e) { $("pesan").textContent = "Gagal membuat PDF: " + e.message; $("pesan").classList.add("salah"); }
       $("btnUnduh").disabled = false;
     }, 30));
@@ -356,7 +356,7 @@ $("btnUnduh").onclick = () => {
   let awal = null;
   try { const c = JSON.parse(localStorage.getItem("kal_cache") || "null"); if (valid(c)) awal = c; } catch (e) {}
   if (!awal && typeof KALENDER_BAWAAN !== "undefined") awal = KALENDER_BAWAAN;
-  if (awal) { siapkan(awal); aktif(); } else { $("sub").textContent = "File kalender-data.js belum ada di repo GitHub."; }
+  if (awal) { siapkan(awal); aktif(); } else { $("sub").textContent = "File kalender-data.js belum ada di GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
   try {
     const j = await (await fetch(API_URL + "?aksi=kalender")).json();
