@@ -8,7 +8,7 @@
 <title>Akademik SDN Petukangan Utara 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa;
@@ -28,7 +28,7 @@
   html, body { margin:0; }
   body {
     background:var(--bg); color:var(--teks); min-height:100vh;
-    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing:antialiased;
     padding:0 0 calc(2.5rem + env(safe-area-inset-bottom));
   }
@@ -93,8 +93,16 @@
 
   /* Sub-menu */
   .anak { background:var(--card2); }
-  .anak .row { padding-left:1.6rem; min-height:56px; }
-  .anak .row::after { left:5rem; }
+  .anak .row { padding-left:4rem; min-height:50px; }
+  .anak .row::after { left:4rem; }
+  .anak .teks b { font-weight:400; font-size:.98rem; }
+  /* Penanda: judul yang sedang dibuka berwarna aksen dengan garis di kiri */
+  .sub[open] > summary.row { background:var(--aksen-lembut); }
+  .sub[open] > summary.row::before { content:""; position:absolute; left:0; top:.55rem; bottom:.55rem; width:3px; border-radius:0 3px 3px 0; background:var(--aksen); }
+  .sub[open] > summary.row::after { display:none; }
+  .sub[open] > summary .teks b { color:var(--aksen); font-weight:600; }
+  .sub[open] > summary .tile { background:var(--aksen); color:#fff; }
+  .sub[open] > summary .chev { border-color:var(--aksen); opacity:1; }
 
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
   @media (prefers-reduced-motion: reduce) { .chev, .row { transition:none; } }
@@ -137,7 +145,7 @@
   <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
 </dialog>
 
-<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.22.001</footer>
+<footer class="kolom">&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.002</footer>
 
 <script src="config.js"></script>
 <script src="menu-data.js"></script>
@@ -151,17 +159,17 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp
 /* Hanya tautan https/http atau nama halaman biasa yang boleh dipakai (menolak javascript:, data:, dst) */
 const urlAman = u => { u = String(u || "").trim(); return /^https?:\/\/[^\s]+$/i.test(u) || /^[a-z0-9][a-z0-9\-_\/.]*$/i.test(u) ? u : ""; };
 
-function isi(i, ekor) {
-  return `<span class="tile">${svg(i.ikon)}</span>
+function isi(i, ekor, tanpaIkon) {
+  return `${tanpaIkon ? "" : `<span class="tile">${svg(i.ikon)}</span>`}
     <span class="teks"><b>${esc(i.judul)}</b><small>${esc(i.ket)}</small></span>${ekor}`;
 }
-function buatLink(i) {
+function buatLink(i, tanpaIkon) {
   const a = document.createElement("a");
   const u = urlAman(i.url), mati = !u;
   a.className = "row" + (mati ? " segera" : "");
   a.href = mati ? "#" : u;
   if (!mati && /^https?:/i.test(u)) { a.target = "_blank"; a.rel = "noopener"; }
-  a.innerHTML = isi(i, mati ? '<span class="pill">Segera</span>' : '<i class="chev"></i>');
+  a.innerHTML = isi(i, mati ? '<span class="pill">Segera</span>' : '<i class="chev"></i>', tanpaIkon);
   return a;
 }
 function gambarMenu(menu) {
@@ -183,7 +191,7 @@ function gambarMenu(menu) {
         ss.innerHTML = isi(i, '<i class="chev"></i>');
         const dd = document.createElement("div");
         dd.className = "anak";
-        i.anak.forEach(c => dd.appendChild(buatLink(c)));
+        i.anak.forEach(c => dd.appendChild(buatLink(c, true)));
         sub.append(ss, dd);
         d.appendChild(sub);
       } else {
