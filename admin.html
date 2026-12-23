@@ -107,7 +107,7 @@
 
   <!-- Masuk -->
   <div id="masuk" hidden>
-    <p class="ket">Masuk dengan username dan password admin untuk mengelola data guru.</p>
+    <p class="ket">Masuk dengan akun admin.</p>
     <div class="kartu">
       <label class="f">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label class="f">Password<div class="sandi"><input id="pin" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
@@ -125,7 +125,7 @@
       <button type="button" class="tabbtn" id="tabBtnKalender" role="tab" aria-selected="false">Kalender</button>
     </div>
     <div id="tabGuru">
-    <p class="ket">Perubahan di sini langsung tersimpan ke Google Sheets dan tampil di halaman Data Guru.</p>
+    <p class="ket">Perubahan langsung tersimpan di Google Sheets dan tampil di Data Guru.</p>
     <div class="bar">
       <input id="cari" type="search" placeholder="Cari nama atau jabatan" aria-label="Cari">
       <button class="utama kecil" id="btnTambah" type="button">Tambah</button>
@@ -133,7 +133,7 @@
     <div id="hasil"></div>
     </div>
     <div id="tabMenu" hidden>
-      <p class="ket">Atur tombol di beranda: tambah, ubah, urutkan, dan isi tautannya (Google Drive, Sheets, dan sebagainya). Tombol tanpa tautan tampil "Segera". Tekan <b>Simpan menu</b> agar berlaku di beranda.</p>
+      <p class="ket">Atur tombol beranda dan tautannya. Tombol tanpa tautan tampil "Segera". Tekan <b>Simpan menu</b> agar berlaku.</p>
       <div id="editorMenu"></div>
       <button type="button" class="abu kecil" id="btnTambahGrup">+ Tambah kelompok</button>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanMenu" type="button">Simpan menu</button></div>
@@ -141,7 +141,7 @@
       <p style="text-align:center"><button class="bahaya" id="btnMenuBawaan" type="button">Kembalikan ke menu bawaan</button></p>
     </div>
     <div id="tabKalender" hidden>
-      <p class="ket">Atur agenda dan kategori kalender akademik. Perubahan baru tampil di halaman Kalender setelah menekan <b>Simpan kalender</b>.</p>
+      <p class="ket">Atur agenda dan kategori kalender. Tekan <b>Simpan kalender</b> agar tampil di halaman Kalender.</p>
       <div class="kartu">
         <label class="f">Judul halaman<input id="kalJudul" placeholder="Kalender Sekolah" maxlength="40"></label>
         <label class="f">Tahun Ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
@@ -156,20 +156,20 @@
           <label class="f" style="margin:0">Ujian<input type="color" id="latUji"></label>
         </div>
         <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah per pekan). Tanggal Sabtu tampil merah seperti Minggu.</label>
-        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif (Senin sampai Jumat, atau sampai Sabtu bila Sabtu tidak libur, dan bukan libur sekolah) dan Hari Belajar Efektif (Hari Efektif dikurangi agenda yang ditandai tanpa pembelajaran normal).</p>
+        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif dan Hari Belajar Efektif.</p>
       </div>
       <p class="sub2">Agenda</p>
       <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
       <div id="daftarAgenda"></div>
       <p class="sub2">Kategori</p>
-      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem">Centang <b>Libur sekolah</b> bila siswa tidak masuk (mengurangi Hari Efektif, termasuk Cuti Bersama). Centang <b>Dihitung Hari Belajar Efektif</b> bila kategori itu tetap hari belajar normal. Ujian dan Kegiatan bisa dicentang bila Bapak ingin menghitungnya sebagai hari belajar.</p>
+      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem"><b>Libur sekolah</b>: siswa tidak masuk (mengurangi Hari Efektif). <b>Dihitung Hari Belajar Efektif</b>: kategori tetap dihitung hari belajar.</p>
       <div id="editorKategori"></div>
       <button type="button" class="ik" id="btnTambahKat">+ Tambah kategori</button>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan kalender</button></div>
       <p class="pesan" id="pesanKal" role="status"></p>
       <div class="kartu" style="margin-top:.9rem">
         <b>Data Hari Efektif per tanggal</b>
-        <p class="ket" style="margin:.3rem 0 .7rem">Setiap kali Simpan kalender, daftar semua tanggal (HE, HBE, libur, agenda) otomatis tertulis di Spreadsheet, sheet <b>Hari Efektif</b> dan <b>Rekap Hari Efektif</b>. Dipakai untuk Prota, Promes, dan lainnya.</p>
+        <p class="ket" style="margin:.3rem 0 .7rem">Saat Simpan kalender, data HE dan HBE per tanggal otomatis tertulis di sheet <b>Hari Efektif</b> dan <b>Rekap Hari Efektif</b>.</p>
         <div class="aksi"><button type="button" id="btnSinkronHE">Sinkronkan ke Spreadsheet</button> <button type="button" id="btnCsvHE">Unduh CSV per tanggal</button></div>
         <p class="pesan" id="pesanHE" role="status"></p>
       </div>
@@ -214,7 +214,7 @@
     <label class="f">Urutan (angka, boleh kosong)<input name="urutan" inputmode="numeric"></label>
     <input type="hidden" name="id">
     <div class="kartu" id="fotoBox" hidden style="margin-top:.4rem">
-      <p class="ket" style="margin:0 0 .6rem">Foto profil: pilih foto dari galeri atau kamera, otomatis dipotong persegi dan langsung tersimpan.</p>
+      <p class="ket" style="margin:0 0 .6rem">Foto profil: pilih dari galeri atau kamera, otomatis dipotong dan tersimpan.</p>
       <input id="berkasFoto" type="file" accept="image/*" hidden>
       <button type="button" class="abu kecil" id="btnFoto">Pilih dan unggah foto</button>
       <p class="pesan" id="pesanFoto" role="status"></p>
@@ -245,7 +245,7 @@
       <label class="f" style="margin:0 0 .8rem">Tanggal mulai<input name="mulai" type="date" required></label>
       <label class="f" style="margin:0 0 .8rem">Tanggal selesai<input name="selesai" type="date"></label>
     </div>
-    <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Tanggal selesai dikosongkan bila agenda hanya satu hari.</p>
+    <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Kosongkan tanggal selesai bila hanya satu hari.</p>
     <label class="f">Kategori<select name="kategori"></select></label>
     <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
     <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif, walau kategorinya dihitung.</label>
@@ -565,7 +565,7 @@ function rentangAg(a) {
   if (!a.selesai || a.selesai === a.mulai) return tglPendek(a.mulai) + " " + a.mulai.slice(0, 4);
   return tglPendek(a.mulai) + (a.mulai.slice(0, 4) !== a.selesai.slice(0, 4) ? " " + a.mulai.slice(0, 4) : "") + " – " + tglPendek(a.selesai) + " " + a.selesai.slice(0, 4);
 }
-function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Ada perubahan yang belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
+function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
 function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
 function gambarKal() {
   $("kalJudul").value = kal.judul || "Kalender Sekolah"; $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
@@ -587,12 +587,12 @@ function gambarKal() {
     <div class="mi-aksi"><button type="button" class="ik x" data-hapuskat="${i}">Hapus kategori</button></div></div>`).join("");
 }
 function muatKalender() {
-  if (!KAL_ADA) return pesan($("pesanKal"), "File kalender-data.js belum ada di repo GitHub. Unggah file itu, lalu muat ulang halaman.", true);
+  if (!KAL_ADA) return pesan($("pesanKal"), "File kalender-data.js belum ada di GitHub.", true);
   pesan($("pesanKal"), "Memuat...");
   api("kalender").then(j => {
     kal = j.data && Array.isArray(j.data.kategori) ? j.data : salin(KALENDER_BAWAAN);
     urutkanKal(); gambarKal(); kalDimuat = true;
-    pesan($("pesanKal"), j.data ? "" : "Kalender belum pernah disimpan dari admin. Ini data bawaan; ubah lalu tekan Simpan kalender.");
+    pesan($("pesanKal"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan kalender.");
   }).catch(e => pesan($("pesanKal"), e.message, true));
 }
 $("kalJudul").addEventListener("input", () => { if (kal) { kal.judul = $("kalJudul").value; tandaiUbah(true); } });
@@ -662,7 +662,7 @@ $("btnSimpanKal").onclick = async () => {
   try {
     const j = await api("simpankalender", { kalender: kal });
     kal = j.data; urutkanKal(); gambarKal(); kalUbah = false;
-    pesan($("pesanKal"), "Tersimpan. Halaman Kalender memakai data ini saat dimuat berikutnya."); $("pesanKal").classList.remove("belum-simpan");
+    pesan($("pesanKal"), "Tersimpan."); $("pesanKal").classList.remove("belum-simpan");
   } catch (e) { pesan($("pesanKal"), e.message, true); }
   $("btnSimpanKal").disabled = false;
 };
