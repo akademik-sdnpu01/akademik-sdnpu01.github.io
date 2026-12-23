@@ -5,123 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>Kalender Akademik | Akademik SDN Petukangan Utara 01</title>
+<title>Unduh Kalender Sekolah | Akademik SDN Petukangan Utara 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
-    --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
-    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --minggu:#d70015;
-    --heA:#4f8df0; --heB:#2f6fe0; --heT:#1d56bf; --hbA:#35b574; --hbB:#1f9a5a; --hbT:#147a45; --gLibur:#e2574c; --gKeg:#4a97e0; --gUji:#f0b429; --tint:20%; --campur:#000; --hijau:#1b8a4b; --hijauBg:rgba(40,160,90,.13);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
-      --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
-      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --minggu:#ff6961;
-      --tint:27%; --campur:#fff; --heA:#5fa0ff; --heB:#3b82f6; --heT:#8dbbff; --hbA:#46c585; --hbB:#2fae6b; --hbT:#6fdba0; --hijau:#4cd37b; --hijauBg:rgba(76,211,123,.16);
-    }
-  }
+  :root { --bg:#f2f2f7; --card:#fff; --teks:#000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18); --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --merah:#d70015; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --teks:#fff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16); --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --merah:#ff453a; } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; }
-  body {
-    background:var(--bg); color:var(--teks); min-height:100vh;
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
     font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
-    -webkit-font-smoothing:antialiased;
-    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom));
-  }
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
   .kolom { width:min(92%, 34rem); margin:0 auto; }
-  .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none;
-    font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
+  .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none; font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
   .kembali svg { width:20px; height:20px; }
-  .kembali:focus-visible { outline:2px solid var(--aksen); }
-  .judul { display:flex; align-items:center; justify-content:space-between; gap:.8rem; margin:.4rem 0 1rem; }
-  .jl { min-width:0; }
-  h1 { margin:0; font-size:clamp(1.4rem, 7vw, 1.85rem); line-height:1.1; font-weight:700; letter-spacing:-.02em; }
-  .sub { margin:.3rem 0 0; color:var(--teks2); font-size:.9rem; }
-  .smt { flex:none; background:var(--card); border-radius:14px; padding:.5rem .65rem .55rem; display:grid; gap:.3rem; box-shadow:0 1px 0 var(--pisah); }
-  .smt .nm { font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--teks2); }
-  .smt .br { display:flex; align-items:center; justify-content:space-between; gap:.6rem; font-size:.72rem; color:var(--teks2); }
-  .smt .br b { min-width:2rem; text-align:center; font-size:.82rem; font-weight:700; padding:.08rem .4rem; border-radius:99px; font-variant-numeric:tabular-nums; }
-  .smt .he b { background:var(--aksen-lembut); color:var(--aksen); }
-  .smt .hbe2 b { background:var(--hijauBg); color:var(--hijau); }
-
-  .chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:0 0 .9rem; }
-  .chip { flex:1 1 auto; border:0; cursor:pointer; font:inherit; font-size:.86rem; font-weight:500; white-space:nowrap;
-    padding:.45rem .7rem; border-radius:99px; background:var(--card); color:var(--teks); }
-  .chip[aria-pressed="true"] { background:var(--aksen); color:#fff; }
-  .chip:focus-visible, .nav:focus-visible, .hr:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
-
-  .kartu { background:var(--card); border-radius:16px; padding:.8rem .7rem .9rem; }
-  .kepala { display:flex; align-items:center; gap:.4rem; padding:0 .2rem .6rem; }
-  .tengah { flex:1; text-align:center; display:grid; justify-items:center; }
-  .kepala h2 { margin:0; font-size:1.2rem; font-weight:650; letter-spacing:-.01em; }
-  .nav { width:38px; height:38px; flex:none; border:0; border-radius:50%; background:var(--aksen-lembut); color:var(--aksen);
-    display:grid; place-items:center; cursor:pointer; padding:0; }
-  .nav svg { width:18px; height:18px; }
-  .nav:disabled { opacity:.35; cursor:default; }
-  .minggu, .grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; }
-  .minggu span { text-align:center; font-size:.72rem; font-weight:600; color:var(--teks2); padding:.2rem 0 .35rem; letter-spacing:.03em; }
-  .minggu span.merah { color:var(--minggu); }
-  .minggu span.hijau { color:var(--hijau); }
-  .sel { position:relative; border:0; background:transparent; color:var(--teks); font:inherit; cursor:pointer; padding:0;
-    aspect-ratio:1/1.05; min-width:0; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
-  .sel.kosong { cursor:default; }
-  .sel .n { font-size:.98rem; font-weight:500; line-height:1; font-variant-numeric:tabular-nums; }
-  .sel.mgg .n { color:var(--minggu); }
-  .sel.jum .n { color:var(--hijau); }
-  .sel.keg { background:color-mix(in srgb, var(--gKeg) var(--tint), transparent); }
-  .sel.uji { background:color-mix(in srgb, var(--gUji) var(--tint), transparent); }
-  .sel.libur { background:color-mix(in srgb, var(--gLibur) var(--tint), transparent); }
-  .sel.keg .n { color:color-mix(in srgb, var(--gKeg) 70%, var(--campur)); font-weight:600; }
-  .sel.uji .n { color:color-mix(in srgb, var(--gUji) 62%, var(--campur)); font-weight:600; }
-  .sel.libur .n { color:color-mix(in srgb, var(--gLibur) 78%, var(--campur)); font-weight:700; }
-  .sel.ini .n { background:var(--aksen); color:#fff; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; }
-  .sel.pilih { box-shadow:inset 0 0 0 2px var(--aksen); }
-  .sel:focus-visible { outline:2px solid var(--aksen); outline-offset:1px; }
-  .titik { display:flex; gap:3px; height:6px; }
-  .titik i { width:6px; height:6px; border-radius:50%; background:var(--c); display:block; }
-
-  .hbe { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px 3px; margin:.7rem 0 0; }
-  .hbe:empty { display:none; }
-  .lbl { grid-column:1; display:grid; place-items:center; border-radius:10px; font-size:.72rem; font-weight:800; letter-spacing:.04em; color:#fff; min-height:2.2rem; }
-  .lbl.he { background:linear-gradient(145deg, var(--heA), var(--heB)); }
-  .lbl.hbe2 { background:linear-gradient(145deg, var(--hbA), var(--hbB)); }
-  .pita { grid-column:2 / 7; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:3px; border-radius:10px; min-height:2.2rem; align-items:center; }
-  .pita span, .tot { text-align:center; font-variant-numeric:tabular-nums; font-weight:700; font-size:1rem; }
-  .pita.he { background:color-mix(in srgb, var(--heB) 13%, transparent); color:var(--heT); }
-  .pita.hbe2 { background:color-mix(in srgb, var(--hbB) 14%, transparent); color:var(--hbT); }
-  .tot { grid-column:7; display:grid; place-items:center; border-radius:10px; min-height:2.2rem; font-size:1.1rem; font-weight:800; }
-  .tot.he { background:color-mix(in srgb, var(--heB) 26%, transparent); color:var(--heT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--heB) 40%, transparent); }
-  .tot.hbe2 { background:color-mix(in srgb, var(--hbB) 27%, transparent); color:var(--hbT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--hbB) 42%, transparent); }
-  .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; padding:.1rem .4rem; border-radius:8px; }
-  .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.9rem .3rem 0; font-size:.78rem; color:var(--teks2); }
-  .legenda span { display:inline-flex; align-items:center; gap:.3rem; }
-  .legenda i { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; }
-
-  .info { margin:1.2rem .3rem .5rem; color:var(--teks2); font-size:.8rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
-  .daftar { background:var(--card); border-radius:14px; overflow:hidden; }
-  .row { position:relative; display:flex; gap:.85rem; padding:.7rem 1rem; align-items:flex-start; transition:background .15s; }
-  .row + .row::before { content:""; position:absolute; left:4.3rem; right:0; top:0; height:1px; background:var(--pisah); }
-  .row.sorot { background:var(--aksen-lembut); }
-  .tgl { width:2.9rem; flex:none; text-align:center; line-height:1.1; padding-top:.1rem; }
-  .tgl b { display:block; font-size:1.25rem; font-weight:650; font-variant-numeric:tabular-nums; }
-  .tgl small { display:block; font-size:.7rem; color:var(--teks2); text-transform:uppercase; letter-spacing:.04em; margin-top:.1rem; }
-  .isi { flex:1; min-width:0; line-height:1.3; }
-  .isi b { font-weight:500; font-size:1rem; overflow-wrap:anywhere; display:block; }
-  .isi .rentang { color:var(--teks2); font-size:.82rem; margin-top:.1rem; }
-  .isi .ket { color:var(--teks2); font-size:.82rem; margin-top:.2rem; }
-  .kat { display:inline-flex; align-items:center; gap:.35rem; margin-top:.35rem; font-size:.74rem; font-weight:600; padding:.15rem .55rem;
-    border-radius:99px; background:color-mix(in srgb, var(--c) 16%, transparent); color:var(--ct); }
-  .kat::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--c); }
-  .nb { display:inline-block; margin:.35rem 0 0 .4rem; font-size:.72rem; color:var(--teks2); }
-  .kosong { text-align:center; color:var(--teks2); padding:1.6rem 1rem; font-size:.95rem; }
-  .pesan { color:var(--teks2); font-size:.85rem; margin:.8rem .3rem 0; text-align:center; }
+  h1 { margin:.4rem 0 .2rem; font-size:clamp(1.5rem, 7vw, 2rem); font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+  .sub { margin:0 0 1.2rem; color:var(--teks2); font-size:.95rem; }
+  .kartu { background:var(--card); border-radius:16px; padding:1.1rem; }
+  .ikon { width:52px; height:52px; border-radius:14px; background:var(--aksen-lembut); color:var(--aksen); display:grid; place-items:center; margin-bottom:.8rem; }
+  .ikon svg { width:28px; height:28px; }
+  .kartu h2 { margin:0 0 .5rem; font-size:1.15rem; }
+  ul { margin:0 0 1rem; padding-left:1.1rem; color:var(--teks2); font-size:.93rem; line-height:1.55; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.85rem 1.1rem; font-weight:600; width:100%; background:var(--aksen); color:#fff; font-size:1.02rem; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .pesan { margin:.8rem 0 0; font-size:.92rem; min-height:1.3em; color:var(--teks2); text-align:center; }
+  .pesan.salah { color:var(--merah); }
+  .lain { display:block; text-align:center; margin-top:1rem; color:var(--aksen); text-decoration:none; font-weight:500; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
-  [hidden] { display:none !important; }
-  @media (prefers-reduced-motion: reduce) { .row { transition:none; } }
 </style>
 </head>
 <body>
@@ -130,62 +42,44 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     Beranda
   </a>
-  <div class="judul">
-    <div class="jl"><h1>Kalender Akademik</h1><p class="sub" id="sub">Memuat...</p></div>
-    <div class="smt" id="smt" hidden></div>
+  <h1>Download Kalender Sekolah</h1>
+  <p class="sub" id="sub">Menyiapkan data...</p>
+
+  <div class="kartu">
+    <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg></div>
+    <h2>Kalender Sekolah (PDF)</h2>
+    <ul>
+      <li>Kalender 12 bulan dalam satu halaman</li>
+      <li>Hari Efektif (HE) dan Hari Belajar Efektif (HBE) per bulan dan per semester</li>
+      <li>Keterangan warna serta daftar lengkap agenda</li>
+    </ul>
+    <button id="btnUnduh" type="button" disabled>Unduh PDF</button>
+    <p class="pesan" id="pesan" role="status"></p>
   </div>
-
-  <div class="chips" id="chips" role="group" aria-label="Saring agenda"></div>
-
-  <section class="kartu" aria-label="Kalender bulanan">
-    <div class="kepala">
-      <button class="nav" id="btnPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
-      <button class="nav" id="btnNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="minggu" aria-hidden="true"><span class="merah">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span></div>
-    <div class="grid" id="grid"></div>
-    <div class="hbe" id="hbe"></div>
-    <div class="legenda" id="legenda"></div>
-  </section>
-
-  <p class="info" id="infoHari"></p>
-  <div class="daftar" id="daftar"></div>
-  <p class="pesan" id="pesan" role="status"></p>
-
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.006</footer>
+  <a class="lain" href="kalender">Lihat kalender di layar</a>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.002</footer>
 </div>
 
 <script src="config.js"></script>
 <script src="kalender-data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.", KEPSEK_NIP = "197212302008012017";   // ubah di sini bila kepala sekolah berganti
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const WARNA_CADANGAN = "#8e8e93";
 
-/* Tanggal disimpan sebagai nomor hari (UTC) supaya aman dari zona waktu */
+/* ---------- Data dan hitungan (aturan sama persis dengan halaman Kalender) ---------- */
 const nomor = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
 const dariNomor = n => new Date(n * 864e5);
-const nomorHariIni = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
-const iso = n => dariNomor(n).toISOString().slice(0, 10);
-
-let K = null;            // data kalender aktif
-let kat = {};            // nama -> kategori
-let ev = [];             // agenda dengan mn/mx
-let filter = "Semua";
-let tahun, bulan;        // bulan yang ditampilkan (bulan 0-11)
-let pilih = null;        // nomor hari terpilih
-let batas = { min: 0, max: 0 };
+const hariBulan = (t, b) => new Date(Date.UTC(t, b + 1, 0)).getUTCDate();
+let K = null, kat = {}, ev = [];
+const LAT_DEF = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
 
 function siapkan(data) {
   const k = { sabtu: data.sabtu !== false, latar: data.latar || {}, tahun: String(data.tahun || ""), awal: nomor(data.awal), akhir: nomor(data.akhir), kategori: [], agenda: [] };
-  (data.kategori || []).forEach(c => {
-    if (!c || !c.nama) return;
-    k.kategori.push({ nama: String(c.nama), warna: /^#[0-9a-f]{6}$/i.test(c.warna) ? c.warna : WARNA_CADANGAN, libur: c.libur === true, kelompok: c.kelompok, hbe: c.hbe });
-  });
+  (data.kategori || []).forEach(c => { if (c && c.nama) k.kategori.push({ nama: String(c.nama), warna: /^#[0-9a-f]{6}$/i.test(c.warna) ? c.warna : WARNA_CADANGAN, libur: c.libur === true, kelompok: c.kelompok, hbe: c.hbe }); });
   kat = {}; k.kategori.forEach(c => kat[c.nama] = c);
   (data.agenda || []).forEach(a => {
     const mn = nomor(a.mulai); if (isNaN(mn) || !a.judul || !kat[a.kategori]) return;
@@ -194,165 +88,269 @@ function siapkan(data) {
   });
   k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
   K = k; ev = k.agenda;
-  const R = document.documentElement.style, def = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
-  const w = g => /^#[0-9a-f]{6}$/i.test((k.latar || {})[g]) ? k.latar[g] : def[g];
-  R.setProperty("--gLibur", w("Libur")); R.setProperty("--gKeg", w("Kegiatan")); R.setProperty("--gUji", w("Ujian"));
-  const semua = ev.length ? [ev[0].mn, Math.max(...ev.map(e => e.mx))] : [nomorHariIni(), nomorHariIni()];
-  const a = dariNomor(semua[0]), b = dariNomor(semua[1]);
-  batas = { min: a.getUTCFullYear() * 12 + a.getUTCMonth(), max: b.getUTCFullYear() * 12 + b.getUTCMonth() };
 }
-
-const tampil_ = (arr, grup) => (filter === "Semua" || filter === grup) && arr.some(e => kat[e.kategori].kelompok === grup);
-const lolosFilter = e => filter === "Semua" || (kat[e.kategori] && kat[e.kategori].kelompok === filter);
-const warna = e => kat[e.kategori].warna;
-const hariBulan = (t, b) => new Date(Date.UTC(t, b + 1, 0)).getUTCDate();
-
-function gambarChip() {
-  const daftar = ["Semua", "Libur", "Ujian", "Kegiatan"];
-  $("chips").innerHTML = daftar.map(n => `<button class="chip" type="button" data-f="${n}" aria-pressed="${n === filter}">${n}</button>`).join("");
-}
-function gambarLegenda() {
-  const tampil = K.kategori.filter(c => ev.some(e => e.kategori === c.nama) && (filter === "Semua" || c.kelompok === filter));
-  $("legenda").innerHTML = tampil.map(c => `<span style="--c:${c.warna}"><i></i>${esc(c.nama)}</span>`).join("");
-}
-
-/* Hari Efektif = Senin-Jumat (Senin-Sabtu bila Sabtu bukan libur) dalam rentang tahun ajaran yang bukan libur sekolah (siswa masuk).
-   Hari belajar efektif = hari efektif yang tidak diisi agenda "tanpa pembelajaran normal" (ujian, class meeting, rapor, dll). */
+const dihitung = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
 function hitungHari(n1, n2) {
-  if (isNaN(K.awal) || isNaN(K.akhir)) return null;
-  if (n2 < K.awal || n1 > K.akhir) return null;
-  /* Hari Belajar Efektif berkurang oleh agenda yang ditandai khusus, atau yang kategorinya (Ujian/Kegiatan, dst) tidak dihitung belajar.
-     Bila kategori belum punya pengaturan, Ujian dan Kegiatan dianggap tidak dihitung belajar. */
-  const dihitung = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
-  const libur = ev.filter(e => kat[e.kategori].libur), tanpa = ev.filter(e => e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori])));
-  const hw = [0, 0, 0, 0, 0, 0, 0], bw = [0, 0, 0, 0, 0, 0, 0];   // per hari dalam pekan (0 = Minggu)
+  if (isNaN(K.awal) || isNaN(K.akhir) || n2 < K.awal || n1 > K.akhir) return null;
+  const libur = ev.filter(e => kat[e.kategori].libur);
+  const tanpa = ev.filter(e => e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori])));
+  let he = 0, hbe = 0;
+  for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
+    const w = dariNomor(n).getUTCDay();
+    if (w === 0 || (w === 6 && K.sabtu) || libur.some(e => n >= e.mn && n <= e.mx)) continue;
+    he++; if (!tanpa.some(e => n >= e.mn && n <= e.mx)) hbe++;
+  }
+  return { he, hbe };
+}
+
+/* ---------- Warna ---------- */
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const campur = (a, b, t) => a.map((v, i) => Math.round(v * t + b[i] * (1 - t)));   // t = bagian warna a
+const PUTIH = [255, 255, 255], HITAM = [20, 20, 25], HITAM_T = [20, 20, 25];
+const warnaGrup = g => rgb(/^#[0-9a-f]{6}$/i.test((K.latar || {})[g]) ? K.latar[g] : LAT_DEF[g]);
+
+/* ---------- Pembuat PDF (Folio 8,5 x 13 inci, potret) ---------- */
+let LOGO = null, logoSiap = Promise.resolve();   // LOGO = { data, w, h }, diisi saat halaman dimuat
+function muatLogo() {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0); LOGO = { data: c.toDataURL("image/png"), w: img.naturalWidth, h: img.naturalHeight }; } catch (e) {} res(); };
+    img.onerror = () => res(); img.src = "logo.png";
+  });
+}
+function hitungHariPerPekan(n1, n2) {
+  if (isNaN(K.awal) || isNaN(K.akhir) || n2 < K.awal || n1 > K.akhir) return null;
+  const libur = ev.filter(e => kat[e.kategori].libur);
+  const tanpa = ev.filter(e => e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori])));
+  const hw = [0, 0, 0, 0, 0, 0, 0], bw = [0, 0, 0, 0, 0, 0, 0];
   for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
     const w = dariNomor(n).getUTCDay();
     if (w === 0 || (w === 6 && K.sabtu) || libur.some(e => n >= e.mn && n <= e.mx)) continue;
     hw[w]++; if (!tanpa.some(e => n >= e.mn && n <= e.mx)) bw[w]++;
   }
-  const jml = a => a.reduce((x, y) => x + y, 0);
-  return { he: jml(hw), hbe: jml(bw), hw, bw };
+  const j = a => a.reduce((x, y) => x + y, 0);
+  return { he: j(hw), hbe: j(bw), hw, bw };
+}
+/* Warna tanggal mengikuti kategori. Bila ada beberapa agenda pada satu hari: libur dulu (rentang terpendek), lalu Ujian, lalu kegiatan lain. */
+function urutanKategori(hari) {
+  const bobot = e => { const c = kat[e.kategori]; return (c.kelompok === "Libur" ? (c.libur ? 0 : 1) : c.kelompok === "Ujian" ? 2 : 3) * 1e6 + (e.mx - e.mn); };
+  return hari.slice().sort((a, b) => bobot(a) - bobot(b));
 }
 
-/* Hari Efektif dan Hari Belajar Efektif untuk semester dari bulan yang sedang dilihat (Ganjil Juli-Desember, Genap Januari-Juni) */
-function gambarSemester(n1) {
-  const el = $("smt");
-  if (isNaN(K.awal) || isNaN(K.akhir)) { el.hidden = true; return; }
-  const th = dariNomor(K.awal).getUTCFullYear(), akhirGanjil = Date.UTC(th, 11, 31) / 864e5;
-  const ganjil = n1 <= akhirGanjil;
-  const r = ganjil ? hitungHari(K.awal, akhirGanjil) : hitungHari(akhirGanjil + 1, K.akhir);
-  if (!r) { el.hidden = true; return; }
-  el.hidden = false;
-  el.innerHTML = `<div class="nm">Semester ${ganjil ? "Ganjil" : "Genap"}</div><div class="br he"><span>Hari Efektif</span><b>${r.he}</b></div><div class="br hbe2"><span>Hari Belajar Efektif</span><b>${r.hbe}</b></div>`;
-}
-function gambarGrid() {
-  $("judulBulan").textContent = BULAN[bulan] + " " + tahun; $("hSab").classList.toggle("merah", K.sabtu);
-  const ini = nomorHariIni(), n1 = Date.UTC(tahun, bulan, 1) / 864e5, jml = hariBulan(tahun, bulan);
-  const awalKolom = dariNomor(n1).getUTCDay();
-  let h = "";
-  for (let i = 0; i < awalKolom; i++) h += '<div class="sel kosong" aria-hidden="true"></div>';
-  for (let d = 1; d <= jml; d++) {
-    const n = n1 + d - 1, w = dariNomor(n).getUTCDay();
-    const semuaHari = ev.filter(e => n >= e.mn && n <= e.mx);
-    /* Latar tanggal: Libur (warna kategori) > Ujian (kuning) > Kegiatan (biru muda). Yang libur sekolah didahulukan, lalu rentang terpendek. */
-    const libur = semuaHari.some(e => kat[e.kategori].kelompok === "Libur");
-    const adaUji = tampil_(semuaHari, "Ujian"), adaKeg = tampil_(semuaHari, "Kegiatan");
-    const tampil = semuaHari.filter(lolosFilter);
-    const warnaTitik = [...new Set(tampil.map(warna))].slice(0, 3);
-    const cls = ["sel"]; if (w === 0 || (w === 6 && K.sabtu)) cls.push("mgg"); else if (w === 5) cls.push("jum"); if (libur) cls.push("libur"); else if (adaUji) cls.push("uji"); else if (adaKeg) cls.push("keg"); if (n === ini) cls.push("ini"); if (n === pilih) cls.push("pilih");
-    const label = `${HARI[w]}, ${d} ${BULAN[bulan]} ${tahun}` + (semuaHari.length ? ": " + semuaHari.map(e => e.judul).join("; ") : "");
-    h += `<button type="button" class="${cls.join(" ")}" data-n="${n}" aria-label="${esc(label)}" aria-pressed="${n === pilih}">
-      <span class="n">${d}</span><span class="titik">${warnaTitik.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`;
+function buatPdf() {
+  const { jsPDF } = window.jspdf;
+  const W = 215.9, H = 330.2, M = 11;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: [W, H] });
+  const NAVY = [22, 28, 46], ABU = [112, 114, 122], BIRU = [47, 111, 224], HIJAU = [31, 154, 90], MERAH = [215, 40, 50], HIJAU_JUM = [27, 138, 75];
+  const teks = (s, x, y, o) => doc.text(typeof s === "string" || Array.isArray(s) ? s : String(s), x, y, o);
+  const warna = (c, mode) => mode === "fill" ? doc.setFillColor(...c) : mode === "draw" ? doc.setDrawColor(...c) : doc.setTextColor(...c);
+  const tahunAjaran = K.tahun || "";
+  const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+  const semua = ev.length ? [ev[0].mn, Math.max(...ev.map(e => e.mx))] : [K.awal, K.akhir];
+  const a0 = dariNomor(isNaN(K.awal) ? semua[0] : K.awal), a1 = dariNomor(isNaN(K.akhir) ? semua[1] : K.akhir);
+  const bulanList = [];
+  for (let y = a0.getUTCFullYear(), m = a0.getUTCMonth(); y * 12 + m <= a1.getUTCFullYear() * 12 + a1.getUTCMonth(); m++) { if (m > 11) { m = 0; y++; } bulanList.push([y, m]); }
+
+  /* ----- kepala halaman: logo besar dan nama sekolah besar ----- */
+  const kepala = (judulHalaman) => {
+    const lh = 27, lw = LOGO ? lh * LOGO.w / LOGO.h : 0, y0 = 10;
+    if (LOGO) doc.addImage(LOGO.data, "PNG", M, y0, lw, lh);
+    const x = M + lw + (LOGO ? 6 : 0), lebar = W - M - x;
+    const tebal = (t, x, y, tb) => { doc.setDrawColor(...HITAM); doc.setLineWidth(tb); teks(t, x, y, { renderingMode: "fillThenStroke" }); };
+    warna(HITAM, "text"); doc.setFont("helvetica", "bold");
+    doc.setFontSize(23); tebal(judulHalaman.toUpperCase(), x, y0 + 9.2, 0.3);
+    doc.setFontSize(15); tebal("SDN PETUKANGAN UTARA 01", x, y0 + 17.2, 0.2);
+    doc.setFontSize(11); tebal("Tahun Ajaran " + tahunAjaran, x, y0 + 24, 0.1);
+    const ly = y0 + lh + 3.4;
+    doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.25); doc.line(M, ly, W - M, ly);
+    warna(BIRU, "fill"); doc.rect(M, ly - 0.55, 26, 1.1, "F");
+    return ly;
+  };
+  const kaki = () => {
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFontSize(7.5); doc.setFont("helvetica", "normal"); warna(ABU, "text");
+      doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
+      teks("Akademik SDN Petukangan Utara 01  |  Dicetak " + tglCetak, M, H - 6.3);
+      teks("Halaman " + i + " dari " + n, W - M, H - 6.3, { align: "right" });
+    }
+  };
+
+  /* ===== Halaman 1 ===== */
+  let yy = kepala("Kalender Sekolah") + 4.5;
+  /* ringkasan semester */
+  const th = a0.getUTCFullYear(), akhirGanjil = Date.UTC(th, 11, 31) / 864e5;
+  const kotak = [["Semester Ganjil", hitungHariPerPekan(K.awal, akhirGanjil)], ["Semester Genap", hitungHariPerPekan(akhirGanjil + 1, K.akhir)], ["Tahun Ajaran", hitungHariPerPekan(K.awal, K.akhir)]].filter(x => x[1]);
+  if (kotak.length) {
+    const g = 4, bw = (W - 2 * M - (kotak.length - 1) * g) / kotak.length, bh = 13.5;
+    kotak.forEach(([nm, r], i) => {
+      const bx = M + i * (bw + g);
+      warna([244, 246, 250], "fill"); doc.roundedRect(bx, yy, bw, bh, 2.4, 2.4, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(7); warna(ABU, "text"); teks(nm.toUpperCase(), bx + 3.5, yy + 4.6);
+      doc.setFontSize(11.5);
+      warna(BIRU, "text"); teks("HE", bx + 3.5, yy + 10.6); teks(String(r.he), bx + 12, yy + 10.6);
+      warna(HIJAU, "text"); teks("HBE", bx + bw / 2 + 1, yy + 10.6); teks(String(r.hbe), bx + bw / 2 + 12.5, yy + 10.6);
+    });
+    yy += bh + 5;
   }
-  $("grid").innerHTML = h;
-  const hr = hitungHari(n1, n1 + jml - 1);
-  const pita = a => [1, 2, 3, 4, 5].map(w => `<span>${a[w]}</span>`).join("");
-  $("hbe").innerHTML = hr == null ? "" :
-    `<div class="lbl he" title="Hari Efektif">HE</div><div class="pita he" role="group" aria-label="Hari Efektif per hari, Senin sampai Jumat">${pita(hr.hw)}</div><div class="tot he" title="Hari Efektif sebulan" aria-label="Hari Efektif sebulan ${hr.he}">${hr.he}</div>
-     <div class="lbl hbe2" title="Hari Belajar Efektif">HBE</div><div class="pita hbe2" role="group" aria-label="Hari Belajar Efektif per hari, Senin sampai Jumat">${pita(hr.bw)}</div><div class="tot hbe2" title="Hari Belajar Efektif sebulan" aria-label="Hari Belajar Efektif sebulan ${hr.hbe}">${hr.hbe}</div>`;
-  gambarSemester(n1);
-  $("btnPrev").disabled = tahun * 12 + bulan <= batas.min;
-  $("btnNext").disabled = tahun * 12 + bulan >= batas.max;
-}
 
-function rentang(e) {
-  const a = dariNomor(e.mn), b = dariNomor(e.mx);
-  if (e.mn === e.mx) return "";
-  const hari = e.mx - e.mn + 1;
-  const sama = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
-  const t = sama ? `${a.getUTCDate()} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`
-                 : `${a.getUTCDate()} ${BLN[a.getUTCMonth()]} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`;
-  return `${t} ${b.getUTCFullYear()} · ${hari} hari`;
-}
+  /* ----- 12 bulan, 3 kolom x 4 baris ----- */
+  const kolom = 3, gx = 6, gy = 3.6, mw = (W - 2 * M - (kolom - 1) * gx) / kolom;
+  const cw = mw / 7, rh = 4.7, bhs = 4.1;
+  const mh = 5.2 + 3.7 + 6 * rh + 1.3 + 2 * bhs + 0.9;
+  const hdrHari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const sel = (x, y, w, h, fillC, drawC) => { warna(fillC, "fill"); if (drawC) { warna(drawC, "draw"); doc.setLineWidth(0.25); doc.roundedRect(x, y, w, h, 1.1, 1.1, "FD"); } else doc.roundedRect(x, y, w, h, 1.1, 1.1, "F"); };
+  bulanList.forEach(([t, b], i) => {
+    const x0 = M + (i % kolom) * (mw + gx), y0 = yy + Math.floor(i / kolom) * (mh + gy);
+    warna(NAVY, "text"); doc.setFont("helvetica", "bold"); doc.setFontSize(9.6); teks(BULAN[b].toUpperCase() + " " + t, x0 + 0.5, y0 + 3.8);
+    warna(BIRU, "fill"); doc.rect(x0 + 0.5, y0 + 4.7, 6.5, 0.5, "F");
+    doc.setFontSize(5.8);
+    hdrHari.forEach((h, c) => {
+      warna(c === 0 ? MERAH : c === 5 ? HIJAU_JUM : c === 6 && K.sabtu ? MERAH : ABU, "text");
+      teks(h, x0 + c * cw + cw / 2, y0 + 5.2 + 2.9, { align: "center" });
+    });
+    const n1 = Date.UTC(t, b, 1) / 864e5, jml = hariBulan(t, b), awalKol = dariNomor(n1).getUTCDay();
+    const gy0 = y0 + 5.2 + 3.7;
+    for (let d = 1; d <= jml; d++) {
+      const n = n1 + d - 1, w = dariNomor(n).getUTCDay(), pos = awalKol + d - 1, c = pos % 7, r = Math.floor(pos / 7);
+      const urut = urutanKategori(ev.filter(e => n >= e.mn && n <= e.mx));
+      const cx = x0 + c * cw, cy = gy0 + r * rh;
+      let nc = ((w === 0) || (w === 6 && K.sabtu)) ? MERAH : (w === 5 ? HIJAU_JUM : HITAM_T), tebal = false;
+      if (urut.length) {
+        const wc = rgb(kat[urut[0].kategori].warna);
+        sel(cx + 0.35, cy + 0.2, cw - 0.7, rh - 0.4, campur(wc, PUTIH, 0.3));
+        nc = campur(wc, HITAM, 0.5); tebal = true;
+        const lain = urut.find(e => e.kategori !== urut[0].kategori);
+        if (lain) { warna(rgb(kat[lain.kategori].warna), "fill"); doc.circle(cx + cw - 1.45, cy + rh - 1.15, 0.6, "F"); }
+      }
+      doc.setFont("helvetica", tebal ? "bold" : "normal"); doc.setFontSize(7.6); warna(nc, "text");
+      teks(d, cx + cw / 2 - (urut.length > 1 ? 0.2 : 0), cy + rh / 2 + 1.05, { align: "center" });
+    }
+    /* HE dan HBE: label di bawah Minggu, angka per hari di bawah Senin-Jumat, total di bawah Sabtu */
+    const hr = hitungHariPerPekan(n1, n1 + jml - 1), sy = gy0 + 6 * rh + 1.3;
+    if (hr) {
+      [["HE", hr.hw, hr.he, BIRU], ["HBE", hr.bw, hr.hbe, HIJAU]].forEach(([nm, arr, total, wc], k) => {
+        const ry = sy + k * (bhs + 0.9);
+        sel(x0 + 0.35, ry, cw - 0.7, bhs, wc); warna(PUTIH, "text"); doc.setFont("helvetica", "bold"); doc.setFontSize(6.2); teks(nm, x0 + cw / 2, ry + 3, { align: "center" });
+        sel(x0 + cw + 0.35, ry, 5 * cw - 0.7, bhs, campur(wc, PUTIH, 0.15));
+        doc.setFontSize(7.4); warna(campur(wc, HITAM, 0.8), "text");
+        for (let q = 1; q <= 5; q++) teks(arr[q], x0 + q * cw + cw / 2, ry + 3.1, { align: "center" });
+        sel(x0 + 6 * cw + 0.35, ry, cw - 0.7, bhs, campur(wc, PUTIH, 0.34), campur(wc, PUTIH, 0.7));
+        doc.setFontSize(8); warna(campur(wc, HITAM, 0.78), "text"); teks(total, x0 + 6 * cw + cw / 2, ry + 3.15, { align: "center" });
+      });
+    }
+  });
 
-function gambarDaftar() {
-  const n1 = Date.UTC(tahun, bulan, 1) / 864e5, n2 = n1 + hariBulan(tahun, bulan) - 1;
-  const bulanIni = ev.filter(e => e.mx >= n1 && e.mn <= n2 && lolosFilter(e));
-  const disorot = e => pilih != null && pilih >= e.mn && pilih <= e.mx;
-  $("daftar").innerHTML = bulanIni.length ? bulanIni.map(e => {
-    const mulaiTampil = Math.max(e.mn, n1), d = dariNomor(mulaiTampil), lanjutan = e.mn < n1;
-    return `<div class="row${disorot(e) ? " sorot" : ""}" data-mn="${e.mn}">
-      <div class="tgl"><b>${d.getUTCDate()}</b><small>${BLN[d.getUTCMonth()]}</small></div>
-      <div class="isi"><b>${esc(e.judul)}</b>
-        ${e.mn !== e.mx ? `<div class="rentang">${rentang(e)}${lanjutan ? " (lanjutan)" : ""}</div>` : ""}
-        ${e.ket ? `<div class="ket">${esc(e.ket)}</div>` : ""}
-        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span>${e.nb ? '<span class="nb">Tanpa pembelajaran normal</span>' : ""}</div></div>`;
-  }).join("") : `<div class="kosong">Tidak ada agenda${filter === "Semua" ? "" : " " + filter.toLowerCase()} di bulan ini.</div>`;
-
-  let info = "Agenda " + BULAN[bulan] + " " + tahun;
-  if (pilih != null) {
-    const d = dariNomor(pilih), jml = ev.filter(e => pilih >= e.mn && pilih <= e.mx && lolosFilter(e)).length;
-    info = `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${jml ? jml + " agenda" : "tidak ada agenda"}`;
+  /* ----- keterangan warna (sembilan kategori) ----- */
+  let ly = yy + 4 * (mh + gy) - gy + 13;
+  doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.25); doc.line(M, ly - 4.6, W - M, ly - 4.6);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks("KETERANGAN", M, ly + 1.2);
+  const kcols = 2, kw = (W - 2 * M) * 0.6 / kcols; ly += 4.6;
+  K.kategori.forEach((c, i) => {
+    const x = M + (i % kcols) * kw, y = ly + Math.floor(i / kcols) * 5.4, wc = rgb(c.warna);
+    sel(x, y, 6.2, 4, campur(wc, PUTIH, 0.34), wc);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8); warna(HITAM, "text"); teks(c.nama, x + 8, y + 3);
+  });
+  /* ----- tanda tangan kepala sekolah (kanan bawah halaman 1) ----- */
+  const tx = W - M - 33, ty = ly - 4.6 + 2.2;
+  warna(HITAM, "text"); doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  teks("Mengetahui,", tx, ty, { align: "center" }); teks("Kepala Sekolah", tx, ty + 4.4, { align: "center" });
+  doc.setFont("helvetica", "bold"); teks(KEPSEK_NAMA, tx, ty + 24, { align: "center" });
+  const lnm = doc.getTextWidth(KEPSEK_NAMA); doc.setDrawColor(...HITAM); doc.setLineWidth(0.25); doc.line(tx - lnm / 2, ty + 24.8, tx + lnm / 2, ty + 24.8);
+  doc.setFont("helvetica", "normal"); teks("NIP " + KEPSEK_NIP, tx, ty + 29, { align: "center" });
+  /* ===== Halaman agenda: dua kolom, usahakan satu halaman ===== */
+  const batasY = H - 14, kolW = (W - 2 * M - 7) / 2;
+  let y = 0, kol = 0, atas = 0;
+  const halamanAgenda = () => { doc.addPage(); atas = kepala("Keterangan Agenda") + 5; y = atas; kol = 0; };
+  const kx = () => M + kol * (kolW + 7);
+  const lanjut = () => { if (kol === 0) { kol = 1; y = atas; } else halamanAgenda(); };
+  const tglTeks = e => {
+    const a = dariNomor(e.mn), b = dariNomor(e.mx), f = d => d.getUTCDate() + " " + BLN[d.getUTCMonth()];
+    if (e.mn === e.mx) return f(a);
+    const beda = a.getUTCFullYear() !== b.getUTCFullYear();
+    return f(a) + (beda ? " " + a.getUTCFullYear() : "") + " - " + f(b) + (beda ? " " + b.getUTCFullYear() : "");
+  };
+  const dW = 27, tgap = 2.2, lebarJudul = kolW - dW - tgap - 1;
+  const gambarAgenda = (sk) => {
+  halamanAgenda();
+  let bulanSkrg = "";
+  ev.forEach(e => {
+    const d = dariNomor(e.mn), kunci = d.getUTCFullYear() + "-" + d.getUTCMonth();
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.8);
+    const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(6.4);
+    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat(e.nb ? ["Tanpa pembelajaran normal"] : []);
+    doc.setFontSize(7);
+    const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
+    const tinggiKiri = (tglBaris.length * 3 + 3.4) * sk + 1.1, tinggiKanan = (judulBaris.length * 3.5 + ketBaris.length * 2.8) * sk + 1;
+    const tinggi = Math.max(tinggiKiri, tinggiKanan) + 0.9 * sk;
+    const butuh = tinggi + (kunci !== bulanSkrg ? 7.4 * sk : 0);
+    if (y + butuh > batasY) lanjut();
+    if (kunci !== bulanSkrg || y === atas) {
+      if (kunci !== bulanSkrg || y === atas) {
+        bulanSkrg = kunci;
+        warna([236, 240, 248], "fill"); doc.roundedRect(kx(), y, kolW, 5.4, 1.3, 1.3, "F");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks(BULAN[d.getUTCMonth()].toUpperCase() + " " + d.getUTCFullYear(), kx() + 2.6, y + 3.8);
+        y += 7 * sk;
+      }
+    }
+    const wc = rgb(kat[e.kategori].warna), x0 = kx();
+    sel(x0, y, dW, tinggiKiri, campur(wc, PUTIH, 0.3));
+    doc.setFont("helvetica", "bold"); doc.setFontSize(7); warna(campur(wc, HITAM, 0.55), "text");
+    teks(tglBaris, x0 + 1.5, y + 3.1 * sk);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(5.8);
+    teks(doc.splitTextToSize(e.kategori, dW - 3)[0], x0 + 1.5, y + (3.1 + (tglBaris.length - 1) * 3 + 3) * sk);
+    const x1 = x0 + dW + tgap;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); warna(HITAM, "text"); teks(judulBaris, x1, y + 3.1 * sk);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(6.4); warna(ABU, "text");
+    ketBaris.forEach((ln, j) => teks(ln, x1, y + (3.1 + (judulBaris.length - 1) * 3.5 + 3 + j * 2.8) * sk));
+    y += tinggi;
+  });
+  };
+  /* coba skala dari longgar ke rapat sampai muat satu halaman */
+  const halDepan = doc.getNumberOfPages();
+  for (const sk of [1, 0.95, 0.9, 0.86, 0.82]) {
+    gambarAgenda(sk);
+    if (doc.getNumberOfPages() === halDepan + 1) break;
+    if (sk === 0.82) break;
+    while (doc.getNumberOfPages() > halDepan) doc.deletePage(doc.getNumberOfPages());
   }
-  $("infoHari").textContent = info;
-}
 
-function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Agenda sekolah"; }
-function geser(delta) {
-  const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan + delta));
-  tahun = Math.floor(m / 12); bulan = m % 12; pilih = null; gambarGrid(); gambarDaftar();
+  kaki();
+  doc.setProperties({ title: "Kalender Sekolah " + tahunAjaran, subject: "SDN Petukangan Utara 01", author: "Akademik SDN Petukangan Utara 01" });
+  return doc;
 }
-function keHariIni() {
-  const d = dariNomor(nomorHariIni()); const m = Math.min(batas.max, Math.max(batas.min, d.getUTCFullYear() * 12 + d.getUTCMonth()));
-  tahun = Math.floor(m / 12); bulan = m % 12;
-  pilih = (d.getUTCFullYear() === tahun && d.getUTCMonth() === bulan) ? nomorHariIni() : null;
-  gambarGrid(); gambarDaftar(); sorotPertama();
-}
-function sorotPertama() { const el = document.querySelector(".row.sorot"); if (el && pilih != null) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+const namaBerkas = () => "Kalender Sekolah " + (K.tahun || "").replace(/[^0-9A-Za-z]+/g, "-") + ".pdf";
 
-$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; gambar(); });
-$("grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-n]"); if (!b) return;
-  const n = +b.dataset.n; pilih = pilih === n ? null : n;
-  gambarGrid(); gambarDaftar(); sorotPertama();
-});
-$("btnPrev").onclick = () => geser(-1);
-$("btnNext").onclick = () => geser(1);
-$("btnHariIni").onclick = keHariIni;
-
-/* Muat: cache/bawaan dulu agar langsung tampil, lalu data terbaru dari spreadsheet */
-function pakai(data, awal) {
-  siapkan(data);
-  if (awal) { const d = dariNomor(nomorHariIni()); const m = Math.min(batas.max, Math.max(batas.min, d.getUTCFullYear() * 12 + d.getUTCMonth())); tahun = Math.floor(m / 12); bulan = m % 12; pilih = (d.getUTCFullYear() === tahun && d.getUTCMonth() === bulan) ? nomorHariIni() : null; }
-  else { const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan)); tahun = Math.floor(m / 12); bulan = m % 12; }
-  gambar();
-}
+/* ---------- Muat data lalu aktifkan tombol ---------- */
 const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.isArray(d.agenda);
+function aktif() {
+  $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Kalender sekolah";
+  $("btnUnduh").disabled = !(window.jspdf && window.jspdf.jsPDF);
+  if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman."; $("pesan").classList.add("salah"); }
+}
+$("btnUnduh").onclick = () => {
+  try {
+    $("btnUnduh").disabled = true; $("pesan").classList.remove("salah"); $("pesan").textContent = "Membuat PDF...";
+    logoSiap.then(() => setTimeout(() => {
+      try { buatPdf().save(namaBerkas()); $("pesan").textContent = "Selesai. File PDF tersimpan di perangkat Bapak/Ibu."; }
+      catch (e) { $("pesan").textContent = "Gagal membuat PDF: " + e.message; $("pesan").classList.add("salah"); }
+      $("btnUnduh").disabled = false;
+    }, 30));
+  } catch (e) { $("pesan").textContent = e.message; }
+};
 (async function mulai() {
+  logoSiap = muatLogo();
   let awal = null;
   try { const c = JSON.parse(localStorage.getItem("kal_cache") || "null"); if (valid(c)) awal = c; } catch (e) {}
   if (!awal && typeof KALENDER_BAWAAN !== "undefined") awal = KALENDER_BAWAAN;
-  if (awal) pakai(awal, true);
-  else { $("sub").textContent = ""; $("pesan").textContent = "File kalender-data.js belum ada di repo GitHub."; }
+  if (awal) { siapkan(awal); aktif(); } else { $("sub").textContent = "File kalender-data.js belum ada di repo GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
   try {
-    const r = await fetch(API_URL + "?aksi=kalender"), j = await r.json();
-    if (j.ok && valid(j.data)) {
-      pakai(j.data, !awal);
-      try { localStorage.setItem("kal_cache", JSON.stringify(j.data)); } catch (e) {}
-    }
-  } catch (e) { if (!awal) $("pesan").textContent = "Gagal memuat kalender. Coba muat ulang halaman."; }
+    const j = await (await fetch(API_URL + "?aksi=kalender")).json();
+    if (j.ok && valid(j.data)) { siapkan(j.data); aktif(); try { localStorage.setItem("kal_cache", JSON.stringify(j.data)); } catch (e) {} }
+  } catch (e) {}
 })();
 </script>
 </body>
