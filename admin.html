@@ -143,7 +143,8 @@
     <div id="tabKalender" hidden>
       <p class="ket">Atur agenda dan kategori kalender akademik. Perubahan baru tampil di halaman Kalender setelah menekan <b>Simpan kalender</b>.</p>
       <div class="kartu">
-        <label class="f">Tahun ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
+        <label class="f">Judul halaman<input id="kalJudul" placeholder="Kalender Sekolah" maxlength="40"></label>
+        <label class="f">Tahun Ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
         <div class="dua">
           <label class="f" style="margin:0">Mulai belajar<input id="kalAwal" type="date"></label>
           <label class="f" style="margin:0">Akhir belajar<input id="kalAkhir" type="date"></label>
@@ -561,7 +562,7 @@ function rentangAg(a) {
 function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Ada perubahan yang belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
 function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
 function gambarKal() {
-  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
+  $("kalJudul").value = kal.judul || "Kalender Sekolah"; $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
   const warna = {}; kal.kategori.forEach(c => warna[c.nama] = c.warna);
   let bulanSkrg = "", h = "";
   kal.agenda.forEach((a, i) => {
@@ -588,6 +589,7 @@ function muatKalender() {
     pesan($("pesanKal"), j.data ? "" : "Kalender belum pernah disimpan dari admin. Ini data bawaan; ubah lalu tekan Simpan kalender.");
   }).catch(e => pesan($("pesanKal"), e.message, true));
 }
+$("kalJudul").addEventListener("input", () => { if (kal) { kal.judul = $("kalJudul").value; tandaiUbah(true); } });
 $("kalTahun").addEventListener("input", () => { if (kal) { kal.tahun = $("kalTahun").value; tandaiUbah(true); } });
 $("kalAwal").addEventListener("change", () => { if (kal) { kal.awal = $("kalAwal").value; tandaiUbah(true); } });
 [["latLibur","Libur"],["latKeg","Kegiatan"],["latUji","Ujian"]].forEach(([id, g]) => $(id).addEventListener("input", () => { if (kal) { kal.latar = kal.latar || {}; kal.latar[g] = $(id).value; tandaiUbah(true); } }));
