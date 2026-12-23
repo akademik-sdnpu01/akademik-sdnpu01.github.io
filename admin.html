@@ -161,7 +161,7 @@
       <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
       <div id="daftarAgenda"></div>
       <p class="sub2">Kategori</p>
-      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem">Centang <b>Libur sekolah</b> bila hari itu siswa tidak belajar (mengurangi hari efektif). Cuti bersama biasanya tidak dicentang.</p>
+      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem">Centang <b>Libur sekolah</b> bila siswa tidak masuk (mengurangi Hari Efektif, termasuk Cuti Bersama). Centang <b>Dihitung Hari Belajar Efektif</b> bila kategori itu tetap hari belajar normal. Ujian dan Kegiatan bisa dicentang bila Bapak ingin menghitungnya sebagai hari belajar.</p>
       <div id="editorKategori"></div>
       <button type="button" class="ik" id="btnTambahKat">+ Tambah kategori</button>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan kalender</button></div>
@@ -241,7 +241,7 @@
     <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Tanggal selesai dikosongkan bila agenda hanya satu hari.</p>
     <label class="f">Kategori<select name="kategori"></select></label>
     <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
-    <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif.</label>
+    <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif, walau kategorinya dihitung.</label>
     <p class="pesan" id="pesanAg" role="status"></p>
     <div class="aksi">
       <button class="abu" type="button" id="btnBatalAg">Batal</button>
@@ -548,6 +548,7 @@ $("btnSimpanMenu").onclick = async () => {
 /* ---------- Kalender akademik ---------- */
 const KAL_ADA = typeof KALENDER_BAWAAN !== "undefined";
 const KELOMPOK = ["Libur", "Ujian", "Kegiatan"];
+const hbeKat = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
 const LATAR_BAWAAN = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -574,7 +575,8 @@ function gambarKal() {
     <div class="kat-baris"><input type="color" data-k="${i}" data-f="warna" value="${esc(c.warna)}" aria-label="Warna">
       <input type="text" data-k="${i}" data-f="nama" data-lama="${esc(c.nama)}" value="${esc(c.nama)}" maxlength="40" placeholder="Nama kategori" aria-label="Nama kategori"></div>
     <select data-k="${i}" data-f="kelompok" aria-label="Kelompok filter">${KELOMPOK.map(k => `<option${k === c.kelompok ? " selected" : ""}>${k}</option>`).join("")}</select>
-    <label class="cb"><input type="checkbox" data-k="${i}" data-f="libur" ${c.libur ? "checked" : ""}> Libur sekolah (mengurangi hari efektif)</label>
+    <label class="cb"><input type="checkbox" data-k="${i}" data-f="libur" ${c.libur ? "checked" : ""}> Libur sekolah (mengurangi Hari Efektif)</label>
+    ${c.kelompok === "Libur" ? "" : `<label class="cb"><input type="checkbox" data-k="${i}" data-f="hbe" ${hbeKat(c) ? "checked" : ""}> Dihitung Hari Belajar Efektif (hilangkan centang bila hari ini bukan untuk belajar normal)</label>`}
     <div class="mi-aksi"><button type="button" class="ik x" data-hapuskat="${i}">Hapus kategori</button></div></div>`).join("");
 }
 function muatKalender() {
@@ -625,8 +627,8 @@ $("editorKategori").addEventListener("change", e => {
     if (!baru || kal.kategori.some((x, j) => j !== +i && x.nama === baru)) { el.value = lama; return pesan($("pesanKal"), baru ? "Nama kategori sudah dipakai." : "Nama kategori tidak boleh kosong.", true); }
     kal.agenda.forEach(a => { if (a.kategori === lama) a.kategori = baru; });
     c.nama = baru; el.dataset.lama = baru; gambarKal();
-  } else if (f === "libur") c.libur = el.checked;
-  else c[f] = el.value;
+  } else if (f === "libur" || f === "hbe") c[f] = el.checked;
+  else { c[f] = el.value; if (f === "kelompok") { c.hbe = hbeKat({ kelompok: c.kelompok }); gambarKal(); } }
   tandaiUbah(true);
 });
 $("editorKategori").addEventListener("input", e => { if (e.target.dataset.f === "warna") { kal.kategori[+e.target.dataset.k].warna = e.target.value; tandaiUbah(true); } });
@@ -640,7 +642,7 @@ $("editorKategori").addEventListener("click", e => {
 });
 $("btnTambahKat").onclick = () => {
   if (!kal) return; let n = 1; while (kal.kategori.some(c => c.nama === "Kategori baru" + (n > 1 ? " " + n : ""))) n++;
-  kal.kategori.push({ nama: "Kategori baru" + (n > 1 ? " " + n : ""), warna: "#0a5bd8", libur: false, kelompok: "Kegiatan" }); gambarKal(); tandaiUbah(true);
+  kal.kategori.push({ nama: "Kategori baru" + (n > 1 ? " " + n : ""), warna: "#0a5bd8", libur: false, kelompok: "Kegiatan", hbe: false }); gambarKal(); tandaiUbah(true);
 };
 $("btnKalBawaan").onclick = () => {
   if (!KAL_ADA || !confirm("Kembalikan ke data bawaan? Perubahan baru berlaku setelah Simpan kalender.")) return;
