@@ -9,55 +9,64 @@ const KALENDER_BAWAAN = {
    "nama": "Libur Nasional",
    "warna": "#d94a42",
    "libur": true,
-   "kelompok": "Libur"
+   "kelompok": "Libur",
+   "hbe": false
   },
   {
    "nama": "Cuti Bersama",
    "warna": "#ee7a6e",
-   "libur": false,
-   "kelompok": "Libur"
+   "libur": true,
+   "kelompok": "Libur",
+   "hbe": false
   },
   {
    "nama": "Libur Sekolah",
    "warna": "#8b7ad9",
    "libur": true,
-   "kelompok": "Libur"
+   "kelompok": "Libur",
+   "hbe": false
   },
   {
    "nama": "Libur Lebaran",
    "warna": "#d9609a",
    "libur": true,
-   "kelompok": "Libur"
+   "kelompok": "Libur",
+   "hbe": false
   },
   {
    "nama": "Ujian",
    "warna": "#d9a31c",
    "libur": false,
-   "kelompok": "Ujian"
+   "kelompok": "Ujian",
+   "hbe": false
   },
   {
    "nama": "Kegiatan",
    "warna": "#4a97e0",
    "libur": false,
-   "kelompok": "Kegiatan"
+   "kelompok": "Kegiatan",
+   "hbe": false
   },
   {
    "nama": "Rapor",
    "warna": "#4fae7b",
    "libur": false,
-   "kelompok": "Kegiatan"
+   "kelompok": "Kegiatan",
+   "hbe": false
   },
   {
    "nama": "Awal Masuk",
    "warna": "#33b5b0",
    "libur": false,
-   "kelompok": "Kegiatan"
+   "kelompok": "Kegiatan",
+   "hbe": true
   },
   {
    "nama": "MPLS",
    "warna": "#86b84a",
    "libur": false,
-   "kelompok": "Kegiatan"
+   "kelompok": "Kegiatan",
+   "hbe": true
   }
  ],
  "agenda": [
@@ -249,7 +258,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-02-05",
    "selesai": "",
    "judul": "Cuti Bersama Tahun Baru Imlek 2578 Kongzili",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -297,7 +306,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-03-09",
    "selesai": "",
    "judul": "Cuti Bersama Idul Fitri 1448 H",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -313,7 +322,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-03-12",
    "selesai": "",
    "judul": "Cuti Bersama Idul Fitri 1448 H",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -321,7 +330,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-03-15",
    "selesai": "",
    "judul": "Cuti Bersama Idul Fitri 1448 H",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -329,7 +338,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-03-25",
    "selesai": "",
    "judul": "Cuti Bersama Wafat Yesus Kristus",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -401,7 +410,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-05-18",
    "selesai": "",
    "judul": "Cuti Bersama Idul Adha 1448 H",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
@@ -409,7 +418,7 @@ const KALENDER_BAWAAN = {
    "mulai": "2027-05-19",
    "selesai": "",
    "judul": "Cuti Bersama Hari Raya Waisak 2571 BE",
-   "ket": "Cuti bersama (SKB 3 Menteri). Bukan hari libur sekolah menurut Kalender Pendidikan DKI.",
+   "ket": "Cuti bersama (SKB 3 Menteri).",
    "kategori": "Cuti Bersama",
    "nb": false
   },
