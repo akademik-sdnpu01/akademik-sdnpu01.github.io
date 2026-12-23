@@ -13,13 +13,13 @@
   :root {
     --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
     --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
-    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --tint:20%;
+    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --tint:34%;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
       --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
-      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --tint:30%;
+      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --tint:38%;
     }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -61,7 +61,7 @@
   tbody th b { display:block; font-size:.78rem; color:var(--teks); font-weight:700; }
   .semua tbody th, .semua thead th:first-child { position:sticky; left:0; background:var(--card); z-index:1; }
   .semua td { min-width:2.7rem; }
-  td.m { background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 70%, var(--teks)); font-weight:700; }
+  td.m { background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 42%, var(--teks)); font-weight:700; }
   td.m small { display:block; font-weight:500; font-size:.62rem; opacity:.85; }
   td.lain { background:var(--card2); color:var(--teks2); font-weight:500; }
   td.kosong { background:transparent; color:var(--teks2); }
@@ -88,7 +88,7 @@
   .brs .i { min-width:0; flex:1; }
   .brs .i b { font-size:1rem; font-weight:500; display:block; }
   .brs .i small { color:var(--teks2); font-size:.82rem; }
-  .brs .k { flex:none; font-size:.76rem; font-weight:700; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 70%, var(--teks)); }
+  .brs .k { flex:none; font-size:.76rem; font-weight:700; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 42%, var(--teks)); }
   .kosongan { text-align:center; color:var(--teks2); padding:1.2rem .5rem; }
   .pesan { text-align:center; color:var(--teks2); font-size:.86rem; min-height:1.2em; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
@@ -135,15 +135,17 @@ function guruDari(r, k) {
   const g = J.guruMapel.find(x => x.kode === k && x.tingkat.indexOf(tingkat(r)) >= 0);
   return g ? g.guru : (m.jenis === "mapel" ? (J.wali[r] || "") : "");
 }
+const paralelDari = k => (J.paralel || []).filter(p => p.kode === k);
+const ajarkah = (r, k, g) => !!k && (guruDari(r, k) === g || paralelDari(k).some(p => p.guru === g));
 const pendek = n => { const a = String(n).split(","); return a[0].trim().split(/\s+/).slice(0, 2).join(" "); };
-const warnaKode = k => { const i = J.mapel.findIndex(m => m.kode === k); const m = mapelDari(k); return m && m.jenis === "lain" ? "" : `--c:hsl(${(i * 47 + 205) % 360} 68% 46%)`; };
+const warnaKode = k => { const i = J.mapel.findIndex(m => m.kode === k); const m = mapelDari(k); if (m && /^#[0-9a-f]{6}$/i.test(m.warna || "")) return `--c:${m.warna}`; return m && m.jenis === "lain" ? "" : `--c:hsl(${(i * 47 + 205) % 360} 68% 46%)`; };
 function sel(h, r, i) { return (J.sel[HARI[h]] && J.sel[HARI[h]][r] && J.sel[HARI[h]][r][i]) || ""; }
 function sel_hari() { const n = sekarang(); return n.w >= 1 && n.w <= 5 ? n.w - 1 : 0; }
 function simpanPilih() { try { localStorage.setItem("jdw_pilih", JSON.stringify({ rombel:S.rombel, guru:S.guru, mode:S.mode, tab:S.tab })); } catch (e) {} }
 
 function daftarGuru() {
   const s = new Set();
-  HARI.forEach((h, hi) => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(hi, r, i), g = guruDari(r, k); if (g) s.add(g); })));
+  HARI.forEach((h, hi) => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(hi, r, i), g = guruDari(r, k); if (g) s.add(g); paralelDari(k).forEach(p => s.add(p.guru)); })));
   return [...s].sort((a, b) => a.localeCompare(b, "id"));
 }
 function pilihan(daftar, nilai, ket) { return `<select id="${ket}" aria-label="Pilih">${daftar.map(d => `<option${d === nilai ? " selected" : ""}>${esc(d)}</option>`).join("")}</select>`; }
@@ -152,7 +154,7 @@ function pilihan(daftar, nilai, ket) { return `<select id="${ket}" aria-label="P
 function selMapel(k, bawah) {
   const m = mapelDari(k);
   if (!k) return `<td class="kosong">-</td>`;
-  if (m && m.jenis === "lain") return `<td class="lain" title="${esc(m.nama)}">${esc(k)}</td>`;
+  if (m && m.jenis === "lain" && !warnaKode(k)) return `<td class="lain" title="${esc(m.nama)}">${esc(k)}</td>`;
   return `<td class="m" style="${warnaKode(k)}" title="${esc(m ? m.nama : k)}">${esc(k)}${bawah ? `<small>${esc(bawah)}</small>` : ""}</td>`;
 }
 function barisJam(fnSel, hariAktif, kolom) {
@@ -184,7 +186,7 @@ function tampilKelas() {
 function tampilGuru() {
   const g = S.guru, cnt = {}; let total = 0;
   const cell = (hi, i) => {
-    const hasil = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => o.k && guruDari(o.r, o.k) === g);
+    const hasil = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => ajarkah(o.r, o.k, g));
     if (!hasil.length) return `<td class="kosong">-</td>`;
     hasil.forEach(o => { cnt[o.k] = (cnt[o.k] || 0) + 1; total++; });
     const k = hasil[0].k;
@@ -227,9 +229,9 @@ function tampilHariIni() {
     if (mode === "kelas") {
       const k = sel(hi, nilai, i), m = mapelDari(k);
       if (!k) return;
-      isi = `<div class="i"><b>${esc(m ? m.nama : k)}</b><small>${esc(guruDari(nilai, k) || "")}</small></div><span class="k" style="${warnaKode(k)}">${esc(k)}</span>`;
+      isi = `<div class="i"><b>${esc(m ? m.nama : k)}</b><small>${esc([guruDari(nilai, k)].concat(paralelDari(k).map(p => p.label + ": " + pendek(p.guru))).filter(Boolean).join(" · "))}</small></div><span class="k" style="${warnaKode(k)}">${esc(k)}</span>`;
     } else {
-      const h = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => o.k && guruDari(o.r, o.k) === nilai);
+      const h = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => ajarkah(o.r, o.k, nilai));
       if (!h.length) return;
       const m = mapelDari(h[0].k);
       isi = `<div class="i"><b>${esc(m ? m.nama : h[0].k)}</b><small>Kelas ${esc(h.map(o => o.r).join(", "))}</small></div><span class="k" style="${warnaKode(h[0].k)}">${esc(h[0].k)}</span>`;
