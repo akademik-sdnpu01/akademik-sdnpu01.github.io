@@ -76,6 +76,16 @@
   dialog h2 { margin:.1rem 0 1rem; font-size:1.2rem; }
   .aksi { display:flex; gap:.6rem; margin-top:.6rem; }
   .aksi .utama { flex:1; }
+  .sub2 { margin:1.2rem .2rem .5rem; font-size:.8rem; font-weight:600; color:var(--teks2); text-transform:uppercase; letter-spacing:.05em; }
+  .dua { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .bln { margin:.9rem .3rem .35rem; font-size:.78rem; font-weight:600; color:var(--teks2); text-transform:uppercase; letter-spacing:.05em; }
+  .ag-t { width:2.1rem; flex:none; height:.7rem; border-radius:99px; height:2.1rem; }
+  .ag-dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .kat-ed { display:grid; gap:.5rem; }
+  .kat-baris { display:grid; grid-template-columns:3rem 1fr; gap:.5rem; align-items:center; }
+  .kat-baris input[type=color] { width:3rem; height:2.6rem; padding:.15rem; margin:0; border-radius:10px; }
+  .kat-baris input[type=text] { margin:0; }
+  .belum-simpan { color:var(--merah); }
   [hidden] { display:none !important; }
   /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
   dialog { scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
@@ -109,6 +119,7 @@
     <div class="tab" role="tablist">
       <button type="button" class="tabbtn" id="tabBtnGuru" role="tab" aria-selected="true">Data Guru</button>
       <button type="button" class="tabbtn" id="tabBtnMenu" role="tab" aria-selected="false">Menu Beranda</button>
+      <button type="button" class="tabbtn" id="tabBtnKalender" role="tab" aria-selected="false">Kalender</button>
     </div>
     <div id="tabGuru">
     <p class="ket">Perubahan di sini langsung tersimpan ke Google Sheets dan tampil di halaman Data Guru.</p>
@@ -125,6 +136,27 @@
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanMenu" type="button">Simpan menu</button></div>
       <p class="pesan" id="pesanMenu" role="status"></p>
       <p style="text-align:center"><button class="bahaya" id="btnMenuBawaan" type="button">Kembalikan ke menu bawaan</button></p>
+    </div>
+    <div id="tabKalender" hidden>
+      <p class="ket">Atur agenda dan kategori kalender akademik. Perubahan baru tampil di halaman Kalender setelah menekan <b>Simpan kalender</b>.</p>
+      <div class="kartu">
+        <label class="f">Tahun ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
+        <div class="dua">
+          <label class="f" style="margin:0">Mulai belajar<input id="kalAwal" type="date"></label>
+          <label class="f" style="margin:0">Akhir belajar<input id="kalAkhir" type="date"></label>
+        </div>
+        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai untuk menghitung hari belajar efektif per bulan (Senin sampai Jumat, tidak termasuk kategori libur sekolah).</p>
+      </div>
+      <p class="sub2">Agenda</p>
+      <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
+      <div id="daftarAgenda"></div>
+      <p class="sub2">Kategori</p>
+      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem">Centang <b>Libur sekolah</b> bila hari itu siswa tidak belajar (mengurangi hari efektif). Cuti bersama biasanya tidak dicentang.</p>
+      <div id="editorKategori"></div>
+      <button type="button" class="ik" id="btnTambahKat">+ Tambah kategori</button>
+      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan kalender</button></div>
+      <p class="pesan" id="pesanKal" role="status"></p>
+      <p style="text-align:center"><button class="bahaya" id="btnKalBawaan" type="button">Kembalikan ke data bawaan</button></p>
     </div>
     <p class="pesan" id="pesanPanel" role="status"></p>
     <p style="text-align:center"><button class="abu kecil" id="btnSandi" type="button">Ganti password</button></p>
@@ -188,8 +220,29 @@
   </form>
 </dialog>
 
+<dialog id="dlgAgenda">
+  <h2 id="agJudul">Tambah Agenda</h2>
+  <form id="formAgenda" autocomplete="off">
+    <label class="f">Judul agenda (wajib)<input name="judul" maxlength="120" required></label>
+    <div class="dua">
+      <label class="f" style="margin:0 0 .8rem">Tanggal mulai<input name="mulai" type="date" required></label>
+      <label class="f" style="margin:0 0 .8rem">Tanggal selesai<input name="selesai" type="date"></label>
+    </div>
+    <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Tanggal selesai dikosongkan bila agenda hanya satu hari.</p>
+    <label class="f">Kategori<select name="kategori"></select></label>
+    <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
+    <p class="pesan" id="pesanAg" role="status"></p>
+    <div class="aksi">
+      <button class="abu" type="button" id="btnBatalAg">Batal</button>
+      <button class="utama" type="submit">Simpan</button>
+    </div>
+    <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapusAg" hidden>Hapus agenda ini</button></p>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
 <script src="menu-data.js"></script>
+<script src="kalender-data.js"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -207,7 +260,7 @@ async function api(aksi, isi) {
     body: JSON.stringify({ token, aksi, data:isi }) });
   const j = await r.json();
   if (!j.ok) {
-    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; menuDimuat = false; tampilkan("masuk"); }
+    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; menuDimuat = false; kalDimuat = false; tampilkan("masuk"); }
     throw new Error(j.error || "Terjadi kesalahan");
   }
   return j;
@@ -339,7 +392,7 @@ $("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id
 /* Keluar: token dihapus di server dan di tab ini. Otomatis keluar setelah 15 menit tanpa aktivitas. */
 async function keluar(alasan) {
   try { if (token) await api("keluar"); } catch (e) {}
-  setToken(""); data = []; akun = {}; $("hasil").innerHTML = ""; menu = []; menuDimuat = false; $("editorMenu").innerHTML = ""; tampilTab("guru");
+  setToken(""); data = []; akun = {}; $("hasil").innerHTML = ""; menu = []; menuDimuat = false; kal = null; kalDimuat = false; $("daftarAgenda").innerHTML = ""; $("editorKategori").innerHTML = ""; $("editorMenu").innerHTML = ""; tampilTab("guru");
   tampilkan("masuk"); pesan($("pesanMasuk"), alasan || "");
 }
 /* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
@@ -438,13 +491,15 @@ async function muatMenuAdmin() {
   } catch (e) { pesan($("pesanMenu"), e.message, true); }
 }
 function tampilTab(nama) {
-  const m = nama === "menu";
-  $("tabGuru").hidden = m; $("tabMenu").hidden = !m;
-  $("tabBtnGuru").setAttribute("aria-selected", String(!m)); $("tabBtnMenu").setAttribute("aria-selected", String(m));
-  if (m && !menuDimuat) muatMenuAdmin();
+  [["guru","Guru"],["menu","Menu"],["kalender","Kalender"]].forEach(([k, n]) => {
+    $("tab" + n).hidden = k !== nama; $("tabBtn" + n).setAttribute("aria-selected", String(k === nama));
+  });
+  if (nama === "menu" && !menuDimuat) muatMenuAdmin();
+  if (nama === "kalender" && !kalDimuat) muatKalender();
 }
 $("tabBtnGuru").onclick = () => tampilTab("guru");
 $("tabBtnMenu").onclick = () => tampilTab("menu");
+$("tabBtnKalender").onclick = () => tampilTab("kalender");
 $("editorMenu").addEventListener("input", e => {
   const el = e.target, p = el.dataset.p, f = el.dataset.f;
   if (p == null || !f) return;
@@ -478,6 +533,116 @@ $("btnSimpanMenu").onclick = async () => {
   } catch (e) { pesan($("pesanMenu"), e.message, true); }
   $("btnSimpanMenu").disabled = false;
 };
+
+/* ---------- Kalender akademik ---------- */
+const KAL_ADA = typeof KALENDER_BAWAAN !== "undefined";
+const KELOMPOK = ["Libur", "Ujian", "Kegiatan"];
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+let kal = null, kalDimuat = false, kalIdx = -1, kalUbah = false;
+const tglPendek = t => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ""); return m ? (+m[3]) + " " + BLN[+m[2] - 1] : ""; };
+function rentangAg(a) {
+  if (!a.selesai || a.selesai === a.mulai) return tglPendek(a.mulai) + " " + a.mulai.slice(0, 4);
+  return tglPendek(a.mulai) + (a.mulai.slice(0, 4) !== a.selesai.slice(0, 4) ? " " + a.mulai.slice(0, 4) : "") + " – " + tglPendek(a.selesai) + " " + a.selesai.slice(0, 4);
+}
+function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Ada perubahan yang belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
+function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
+function gambarKal() {
+  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || "";
+  const warna = {}; kal.kategori.forEach(c => warna[c.nama] = c.warna);
+  let bulanSkrg = "", h = "";
+  kal.agenda.forEach((a, i) => {
+    const b = a.mulai.slice(0, 7);
+    if (b !== bulanSkrg) { if (bulanSkrg) h += "</div>"; bulanSkrg = b; h += `<p class="bln">${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)}</p><div class="daftar">`; }
+    h += `<button type="button" class="row" data-ag="${i}"><span class="ag-dot" style="background:${esc(warna[a.kategori] || "#8e8e93")}"></span>
+      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}</small></span></button>`;
+  });
+  $("daftarAgenda").innerHTML = h ? h + "</div>" : '<div class="kosong">Belum ada agenda.</div>';
+  $("editorKategori").innerHTML = kal.kategori.map((c, i) => `<div class="kartu kat-ed" style="margin-bottom:.6rem">
+    <div class="kat-baris"><input type="color" data-k="${i}" data-f="warna" value="${esc(c.warna)}" aria-label="Warna">
+      <input type="text" data-k="${i}" data-f="nama" data-lama="${esc(c.nama)}" value="${esc(c.nama)}" maxlength="40" placeholder="Nama kategori" aria-label="Nama kategori"></div>
+    <select data-k="${i}" data-f="kelompok" aria-label="Kelompok filter">${KELOMPOK.map(k => `<option${k === c.kelompok ? " selected" : ""}>${k}</option>`).join("")}</select>
+    <label class="cb"><input type="checkbox" data-k="${i}" data-f="libur" ${c.libur ? "checked" : ""}> Libur sekolah (mengurangi hari efektif)</label>
+    <div class="mi-aksi"><button type="button" class="ik x" data-hapuskat="${i}">Hapus kategori</button></div></div>`).join("");
+}
+function muatKalender() {
+  if (!KAL_ADA) return pesan($("pesanKal"), "File kalender-data.js belum ada di repo GitHub. Unggah file itu, lalu muat ulang halaman.", true);
+  pesan($("pesanKal"), "Memuat...");
+  api("kalender").then(j => {
+    kal = j.data && Array.isArray(j.data.kategori) ? j.data : salin(KALENDER_BAWAAN);
+    urutkanKal(); gambarKal(); kalDimuat = true;
+    pesan($("pesanKal"), j.data ? "" : "Kalender belum pernah disimpan dari admin. Ini data bawaan; ubah lalu tekan Simpan kalender.");
+  }).catch(e => pesan($("pesanKal"), e.message, true));
+}
+$("kalTahun").addEventListener("input", () => { if (kal) { kal.tahun = $("kalTahun").value; tandaiUbah(true); } });
+$("kalAwal").addEventListener("change", () => { if (kal) { kal.awal = $("kalAwal").value; tandaiUbah(true); } });
+$("kalAkhir").addEventListener("change", () => { if (kal) { kal.akhir = $("kalAkhir").value; tandaiUbah(true); } });
+
+function bukaAgenda(i) {
+  kalIdx = i; const f = $("formAgenda"), a = i >= 0 ? kal.agenda[i] : { judul: "", mulai: "", selesai: "", kategori: kal.kategori[0].nama, ket: "" };
+  $("agJudul").textContent = i >= 0 ? "Ubah Agenda" : "Tambah Agenda";
+  f.kategori.innerHTML = kal.kategori.map(c => `<option>${esc(c.nama)}</option>`).join("");
+  ["judul", "mulai", "selesai", "ket", "kategori"].forEach(k => f[k].value = a[k] || "");
+  $("btnHapusAg").hidden = i < 0; pesan($("pesanAg"), ""); $("dlgAgenda").showModal();
+}
+$("daftarAgenda").addEventListener("click", e => { const b = e.target.closest("[data-ag]"); if (b) bukaAgenda(+b.dataset.ag); });
+$("btnTambahAgenda").onclick = () => { if (!kal) return; if (!kal.kategori.length) return pesan($("pesanKal"), "Buat kategori dulu.", true); bukaAgenda(-1); };
+$("btnBatalAg").onclick = () => $("dlgAgenda").close();
+$("formAgenda").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target;
+  const a = { judul: f.judul.value.trim(), mulai: f.mulai.value, selesai: f.selesai.value, kategori: f.kategori.value, ket: f.ket.value.trim() };
+  if (!a.judul) return pesan($("pesanAg"), "Judul wajib diisi.", true);
+  if (!a.mulai) return pesan($("pesanAg"), "Tanggal mulai wajib diisi.", true);
+  if (a.selesai && a.selesai < a.mulai) return pesan($("pesanAg"), "Tanggal selesai tidak boleh sebelum tanggal mulai.", true);
+  if (a.selesai === a.mulai) a.selesai = "";
+  if (kalIdx >= 0) kal.agenda[kalIdx] = a; else kal.agenda.push(a);
+  urutkanKal(); gambarKal(); tandaiUbah(true); $("dlgAgenda").close();
+});
+$("btnHapusAg").onclick = () => {
+  if (kalIdx < 0 || !confirm("Hapus agenda ini?")) return;
+  kal.agenda.splice(kalIdx, 1); gambarKal(); tandaiUbah(true); $("dlgAgenda").close();
+};
+
+$("editorKategori").addEventListener("change", e => {
+  const el = e.target, i = el.dataset.k, f = el.dataset.f; if (i == null || !f) return;
+  const c = kal.kategori[+i];
+  if (f === "nama") {
+    const baru = el.value.trim(), lama = el.dataset.lama;
+    if (!baru || kal.kategori.some((x, j) => j !== +i && x.nama === baru)) { el.value = lama; return pesan($("pesanKal"), baru ? "Nama kategori sudah dipakai." : "Nama kategori tidak boleh kosong.", true); }
+    kal.agenda.forEach(a => { if (a.kategori === lama) a.kategori = baru; });
+    c.nama = baru; el.dataset.lama = baru; gambarKal();
+  } else if (f === "libur") c.libur = el.checked;
+  else c[f] = el.value;
+  tandaiUbah(true);
+});
+$("editorKategori").addEventListener("input", e => { if (e.target.dataset.f === "warna") { kal.kategori[+e.target.dataset.k].warna = e.target.value; tandaiUbah(true); } });
+$("editorKategori").addEventListener("click", e => {
+  const b = e.target.closest("[data-hapuskat]"); if (!b) return;
+  const c = kal.kategori[+b.dataset.hapuskat], dipakai = kal.agenda.filter(a => a.kategori === c.nama).length;
+  if (dipakai) return pesan($("pesanKal"), `Kategori "${c.nama}" masih dipakai ${dipakai} agenda. Pindahkan agenda itu dulu.`, true);
+  if (kal.kategori.length <= 1) return pesan($("pesanKal"), "Minimal harus ada satu kategori.", true);
+  if (!confirm(`Hapus kategori "${c.nama}"?`)) return;
+  kal.kategori.splice(+b.dataset.hapuskat, 1); gambarKal(); tandaiUbah(true);
+});
+$("btnTambahKat").onclick = () => {
+  if (!kal) return; let n = 1; while (kal.kategori.some(c => c.nama === "Kategori baru" + (n > 1 ? " " + n : ""))) n++;
+  kal.kategori.push({ nama: "Kategori baru" + (n > 1 ? " " + n : ""), warna: "#0a5bd8", libur: false, kelompok: "Kegiatan" }); gambarKal(); tandaiUbah(true);
+};
+$("btnKalBawaan").onclick = () => {
+  if (!KAL_ADA || !confirm("Kembalikan ke data bawaan? Perubahan baru berlaku setelah Simpan kalender.")) return;
+  kal = salin(KALENDER_BAWAAN); urutkanKal(); gambarKal(); tandaiUbah(true);
+};
+$("btnSimpanKal").onclick = async () => {
+  if (!kal) return;
+  $("btnSimpanKal").disabled = true; pesan($("pesanKal"), "Menyimpan...");
+  try {
+    const j = await api("simpankalender", { kalender: kal });
+    kal = j.data; urutkanKal(); gambarKal(); kalUbah = false;
+    pesan($("pesanKal"), "Tersimpan. Halaman Kalender memakai data ini saat dimuat berikutnya."); $("pesanKal").classList.remove("belum-simpan");
+  } catch (e) { pesan($("pesanKal"), e.message, true); }
+  $("btnSimpanKal").disabled = false;
+};
+window.addEventListener("beforeunload", e => { if (kalUbah) { e.preventDefault(); e.returnValue = ""; } });
 
 mulai();
 </script>

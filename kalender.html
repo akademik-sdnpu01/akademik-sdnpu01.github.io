@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Kalender Akademik | Akademik SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
+    --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
+    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --minggu:#d70015;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
+      --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
+      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --minggu:#ff6961;
+    }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body {
+    background:var(--bg); color:var(--teks); min-height:100vh;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  .kolom { width:min(92%, 34rem); margin:0 auto; }
+  .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none;
+    font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
+  .kembali svg { width:20px; height:20px; }
+  .kembali:focus-visible { outline:2px solid var(--aksen); }
+  h1 { margin:.4rem 0 0; font-size:2.1rem; font-weight:700; letter-spacing:-.02em; }
+  .sub { margin:.2rem 0 1rem; color:var(--teks2); font-size:.95rem; }
+
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:0 0 .9rem; }
+  .chip { flex:1 1 auto; border:0; cursor:pointer; font:inherit; font-size:.86rem; font-weight:500; white-space:nowrap;
+    padding:.45rem .7rem; border-radius:99px; background:var(--card); color:var(--teks); }
+  .chip[aria-pressed="true"] { background:var(--aksen); color:#fff; }
+  .chip:focus-visible, .nav:focus-visible, .hr:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+
+  .kartu { background:var(--card); border-radius:16px; padding:.8rem .7rem .9rem; }
+  .kepala { display:flex; align-items:center; gap:.4rem; padding:0 .2rem .6rem; }
+  .kepala h2 { flex:1; margin:0; font-size:1.2rem; font-weight:650; text-align:center; letter-spacing:-.01em; }
+  .nav { width:38px; height:38px; flex:none; border:0; border-radius:50%; background:var(--aksen-lembut); color:var(--aksen);
+    display:grid; place-items:center; cursor:pointer; padding:0; }
+  .nav svg { width:18px; height:18px; }
+  .nav:disabled { opacity:.35; cursor:default; }
+  .minggu, .grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; }
+  .minggu span { text-align:center; font-size:.72rem; font-weight:600; color:var(--teks2); padding:.2rem 0 .35rem; letter-spacing:.03em; }
+  .minggu span:last-child { color:var(--minggu); }
+  .sel { position:relative; border:0; background:transparent; color:var(--teks); font:inherit; cursor:pointer; padding:0;
+    aspect-ratio:1/1.05; min-width:0; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .sel.kosong { cursor:default; }
+  .sel .n { font-size:.98rem; font-weight:500; line-height:1; font-variant-numeric:tabular-nums; }
+  .sel.mgg .n { color:var(--minggu); }
+  .sel.libur { background:color-mix(in srgb, var(--c) 17%, transparent); }
+  .sel.libur .n { color:var(--c); font-weight:700; }
+  .sel.ini .n { background:var(--aksen); color:#fff; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; }
+  .sel.pilih { box-shadow:inset 0 0 0 2px var(--aksen); }
+  .sel:focus-visible { outline:2px solid var(--aksen); outline-offset:1px; }
+  .titik { display:flex; gap:3px; height:6px; }
+  .titik i { width:6px; height:6px; border-radius:50%; background:var(--c); display:block; }
+
+  .ringkas { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin:.7rem .3rem 0; padding-top:.65rem;
+    border-top:1px solid var(--pisah); font-size:.9rem; color:var(--teks2); }
+  .ringkas b { color:var(--teks); font-weight:650; }
+  .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; padding:.2rem .3rem; border-radius:8px; }
+  .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.8rem .3rem 0; font-size:.78rem; color:var(--teks2); }
+  .legenda span { display:inline-flex; align-items:center; gap:.3rem; }
+  .legenda i { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; }
+
+  .info { margin:1.2rem .3rem .5rem; color:var(--teks2); font-size:.8rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
+  .daftar { background:var(--card); border-radius:14px; overflow:hidden; }
+  .row { position:relative; display:flex; gap:.85rem; padding:.7rem 1rem; align-items:flex-start; transition:background .15s; }
+  .row + .row::before { content:""; position:absolute; left:4.3rem; right:0; top:0; height:1px; background:var(--pisah); }
+  .row.sorot { background:var(--aksen-lembut); }
+  .tgl { width:2.9rem; flex:none; text-align:center; line-height:1.1; padding-top:.1rem; }
+  .tgl b { display:block; font-size:1.25rem; font-weight:650; font-variant-numeric:tabular-nums; }
+  .tgl small { display:block; font-size:.7rem; color:var(--teks2); text-transform:uppercase; letter-spacing:.04em; margin-top:.1rem; }
+  .isi { flex:1; min-width:0; line-height:1.3; }
+  .isi b { font-weight:500; font-size:1rem; overflow-wrap:anywhere; display:block; }
+  .isi .rentang { color:var(--teks2); font-size:.82rem; margin-top:.1rem; }
+  .isi .ket { color:var(--teks2); font-size:.82rem; margin-top:.2rem; }
+  .kat { display:inline-flex; align-items:center; gap:.35rem; margin-top:.35rem; font-size:.74rem; font-weight:600; padding:.15rem .55rem;
+    border-radius:99px; background:color-mix(in srgb, var(--c) 16%, transparent); color:var(--c); }
+  .kat::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--c); }
+  .kosong { text-align:center; color:var(--teks2); padding:1.6rem 1rem; font-size:.95rem; }
+  .pesan { color:var(--teks2); font-size:.85rem; margin:.8rem .3rem 0; text-align:center; }
+  footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion: reduce) { .row { transition:none; } }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Beranda
+  </a>
+  <h1>Kalender Akademik</h1>
+  <p class="sub" id="sub">Memuat...</p>
+
+  <div class="chips" id="chips" role="group" aria-label="Saring agenda"></div>
+
+  <section class="kartu" aria-label="Kalender bulanan">
+    <div class="kepala">
+      <button class="nav" id="btnPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="judulBulan" aria-live="polite"></h2>
+      <button class="nav" id="btnNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="minggu" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="ringkas"><span id="hbe"></span><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
+    <div class="legenda" id="legenda"></div>
+  </section>
+
+  <p class="info" id="infoHari"></p>
+  <div class="daftar" id="daftar"></div>
+  <p class="pesan" id="pesan" role="status"></p>
+
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.001</footer>
+</div>
+
+<script src="config.js"></script>
+<script src="kalender-data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const WARNA_CADANGAN = "#8e8e93";
+
+/* Tanggal disimpan sebagai nomor hari (UTC) supaya aman dari zona waktu */
+const nomor = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
+const dariNomor = n => new Date(n * 864e5);
+const nomorHariIni = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+const iso = n => dariNomor(n).toISOString().slice(0, 10);
+
+let K = null;            // data kalender aktif
+let kat = {};            // nama -> kategori
+let ev = [];             // agenda dengan mn/mx
+let filter = "Semua";
+let tahun, bulan;        // bulan yang ditampilkan (bulan 0-11)
+let pilih = null;        // nomor hari terpilih
+let batas = { min: 0, max: 0 };
+
+function siapkan(data) {
+  const k = { tahun: String(data.tahun || ""), awal: nomor(data.awal), akhir: nomor(data.akhir), kategori: [], agenda: [] };
+  (data.kategori || []).forEach(c => {
+    if (!c || !c.nama) return;
+    k.kategori.push({ nama: String(c.nama), warna: /^#[0-9a-f]{6}$/i.test(c.warna) ? c.warna : WARNA_CADANGAN, libur: c.libur === true, kelompok: c.kelompok });
+  });
+  kat = {}; k.kategori.forEach(c => kat[c.nama] = c);
+  (data.agenda || []).forEach(a => {
+    const mn = nomor(a.mulai); if (isNaN(mn) || !a.judul || !kat[a.kategori]) return;
+    let mx = nomor(a.selesai); if (isNaN(mx) || mx < mn) mx = mn;
+    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori });
+  });
+  k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
+  K = k; ev = k.agenda;
+  const semua = ev.length ? [ev[0].mn, Math.max(...ev.map(e => e.mx))] : [nomorHariIni(), nomorHariIni()];
+  const a = dariNomor(semua[0]), b = dariNomor(semua[1]);
+  batas = { min: a.getUTCFullYear() * 12 + a.getUTCMonth(), max: b.getUTCFullYear() * 12 + b.getUTCMonth() };
+}
+
+const lolosFilter = e => filter === "Semua" || (kat[e.kategori] && kat[e.kategori].kelompok === filter);
+const warna = e => kat[e.kategori].warna;
+const hariBulan = (t, b) => new Date(Date.UTC(t, b + 1, 0)).getUTCDate();
+
+function gambarChip() {
+  const daftar = ["Semua", "Libur", "Ujian", "Kegiatan"];
+  $("chips").innerHTML = daftar.map(n => `<button class="chip" type="button" data-f="${n}" aria-pressed="${n === filter}">${n}</button>`).join("");
+}
+function gambarLegenda() {
+  const tampil = K.kategori.filter(c => ev.some(e => e.kategori === c.nama) && (filter === "Semua" || c.kelompok === filter));
+  $("legenda").innerHTML = tampil.map(c => `<span style="--c:${c.warna}"><i></i>${esc(c.nama)}</span>`).join("");
+}
+
+function hitungHBE(t, b) {
+  if (isNaN(K.awal) || isNaN(K.akhir)) return null;
+  const n1 = Date.UTC(t, b, 1) / 864e5, n2 = n1 + hariBulan(t, b) - 1;
+  if (n2 < K.awal || n1 > K.akhir) return null;
+  const libur = ev.filter(e => kat[e.kategori].libur);
+  let jml = 0;
+  for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
+    const w = dariNomor(n).getUTCDay();
+    if (w === 0 || w === 6) continue;
+    if (!libur.some(e => n >= e.mn && n <= e.mx)) jml++;
+  }
+  return jml;
+}
+
+function gambarGrid() {
+  $("judulBulan").textContent = BULAN[bulan] + " " + tahun;
+  const ini = nomorHariIni(), n1 = Date.UTC(tahun, bulan, 1) / 864e5, jml = hariBulan(tahun, bulan);
+  const awalKolom = (dariNomor(n1).getUTCDay() + 6) % 7;
+  let h = "";
+  for (let i = 0; i < awalKolom; i++) h += '<div class="sel kosong" aria-hidden="true"></div>';
+  for (let d = 1; d <= jml; d++) {
+    const n = n1 + d - 1, w = dariNomor(n).getUTCDay();
+    const semuaHari = ev.filter(e => n >= e.mn && n <= e.mx);
+    const libur = semuaHari.filter(e => kat[e.kategori].libur).sort((a, b) => (a.mx - a.mn) - (b.mx - b.mn))[0];   // yang paling spesifik (rentang terpendek) menentukan warna
+    const tampil = semuaHari.filter(lolosFilter);
+    const warnaTitik = [...new Set(tampil.map(warna))].slice(0, 3);
+    const cls = ["sel"]; if (w === 0) cls.push("mgg"); if (libur) cls.push("libur"); if (n === ini) cls.push("ini"); if (n === pilih) cls.push("pilih");
+    const label = `${HARI[w]}, ${d} ${BULAN[bulan]} ${tahun}` + (semuaHari.length ? ": " + semuaHari.map(e => e.judul).join("; ") : "");
+    h += `<button type="button" class="${cls.join(" ")}" data-n="${n}" aria-label="${esc(label)}" aria-pressed="${n === pilih}"${libur ? ` style="--c:${kat[libur.kategori].warna}"` : ""}>
+      <span class="n">${d}</span><span class="titik">${warnaTitik.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`;
+  }
+  $("grid").innerHTML = h;
+  const hbe = hitungHBE(tahun, bulan);
+  $("hbe").innerHTML = hbe == null ? "" : `Hari belajar efektif: <b>${hbe} hari</b>`;
+  $("btnPrev").disabled = tahun * 12 + bulan <= batas.min;
+  $("btnNext").disabled = tahun * 12 + bulan >= batas.max;
+}
+
+function rentang(e) {
+  const a = dariNomor(e.mn), b = dariNomor(e.mx);
+  if (e.mn === e.mx) return "";
+  const hari = e.mx - e.mn + 1;
+  const sama = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
+  const t = sama ? `${a.getUTCDate()} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`
+                 : `${a.getUTCDate()} ${BLN[a.getUTCMonth()]} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`;
+  return `${t} ${b.getUTCFullYear()} · ${hari} hari`;
+}
+
+function gambarDaftar() {
+  const n1 = Date.UTC(tahun, bulan, 1) / 864e5, n2 = n1 + hariBulan(tahun, bulan) - 1;
+  const bulanIni = ev.filter(e => e.mx >= n1 && e.mn <= n2 && lolosFilter(e));
+  const disorot = e => pilih != null && pilih >= e.mn && pilih <= e.mx;
+  $("daftar").innerHTML = bulanIni.length ? bulanIni.map(e => {
+    const mulaiTampil = Math.max(e.mn, n1), d = dariNomor(mulaiTampil), lanjutan = e.mn < n1;
+    return `<div class="row${disorot(e) ? " sorot" : ""}" data-mn="${e.mn}">
+      <div class="tgl"><b>${d.getUTCDate()}</b><small>${BLN[d.getUTCMonth()]}</small></div>
+      <div class="isi"><b>${esc(e.judul)}</b>
+        ${e.mn !== e.mx ? `<div class="rentang">${rentang(e)}${lanjutan ? " (lanjutan)" : ""}</div>` : ""}
+        ${e.ket ? `<div class="ket">${esc(e.ket)}</div>` : ""}
+        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span></div></div>`;
+  }).join("") : `<div class="kosong">Tidak ada agenda${filter === "Semua" ? "" : " " + filter.toLowerCase()} di bulan ini.</div>`;
+
+  let info = "Agenda " + BULAN[bulan] + " " + tahun;
+  if (pilih != null) {
+    const d = dariNomor(pilih), jml = ev.filter(e => pilih >= e.mn && pilih <= e.mx && lolosFilter(e)).length;
+    info = `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${jml ? jml + " agenda" : "tidak ada agenda"}`;
+  }
+  $("infoHari").textContent = info;
+}
+
+function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Agenda sekolah"; }
+function geser(delta) {
+  const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan + delta));
+  tahun = Math.floor(m / 12); bulan = m % 12; pilih = null; gambarGrid(); gambarDaftar();
+}
+function keHariIni() {
+  const d = dariNomor(nomorHariIni()); const m = Math.min(batas.max, Math.max(batas.min, d.getUTCFullYear() * 12 + d.getUTCMonth()));
+  tahun = Math.floor(m / 12); bulan = m % 12;
+  pilih = (d.getUTCFullYear() === tahun && d.getUTCMonth() === bulan) ? nomorHariIni() : null;
+  gambarGrid(); gambarDaftar(); sorotPertama();
+}
+function sorotPertama() { const el = document.querySelector(".row.sorot"); if (el && pilih != null) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; gambar(); });
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-n]"); if (!b) return;
+  const n = +b.dataset.n; pilih = pilih === n ? null : n;
+  gambarGrid(); gambarDaftar(); sorotPertama();
+});
+$("btnPrev").onclick = () => geser(-1);
+$("btnNext").onclick = () => geser(1);
+$("btnHariIni").onclick = keHariIni;
+
+/* Muat: cache/bawaan dulu agar langsung tampil, lalu data terbaru dari spreadsheet */
+function pakai(data, awal) {
+  siapkan(data);
+  if (awal) { const d = dariNomor(nomorHariIni()); const m = Math.min(batas.max, Math.max(batas.min, d.getUTCFullYear() * 12 + d.getUTCMonth())); tahun = Math.floor(m / 12); bulan = m % 12; pilih = (d.getUTCFullYear() === tahun && d.getUTCMonth() === bulan) ? nomorHariIni() : null; }
+  else { const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan)); tahun = Math.floor(m / 12); bulan = m % 12; }
+  gambar();
+}
+const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.isArray(d.agenda);
+(async function mulai() {
+  let awal = null;
+  try { const c = JSON.parse(localStorage.getItem("kal_cache") || "null"); if (valid(c)) awal = c; } catch (e) {}
+  if (!awal && typeof KALENDER_BAWAAN !== "undefined") awal = KALENDER_BAWAAN;
+  if (awal) pakai(awal, true);
+  else { $("sub").textContent = ""; $("pesan").textContent = "File kalender-data.js belum ada di repo GitHub."; }
+  if (typeof API_URL === "undefined" || !API_URL) return;
+  try {
+    const r = await fetch(API_URL + "?aksi=kalender"), j = await r.json();
+    if (j.ok && valid(j.data)) {
+      pakai(j.data, !awal);
+      try { localStorage.setItem("kal_cache", JSON.stringify(j.data)); } catch (e) {}
+    }
+  } catch (e) { if (!awal) $("pesan").textContent = "Gagal memuat kalender. Coba muat ulang halaman."; }
+})();
+</script>
+</body>
+</html>
