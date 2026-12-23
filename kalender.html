@@ -14,14 +14,14 @@
     --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
     --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
     --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --minggu:#d70015;
-    --gLibur:#e2574c; --gKeg:#4a97e0; --gUji:#f0b429; --tint:20%; --campur:#000; --hijau:#1b8a4b; --hijauBg:rgba(40,160,90,.13);
+    --heA:#4f8df0; --heB:#2f6fe0; --heT:#1d56bf; --hbA:#35b574; --hbB:#1f9a5a; --hbT:#147a45; --gLibur:#e2574c; --gKeg:#4a97e0; --gUji:#f0b429; --tint:20%; --campur:#000; --hijau:#1b8a4b; --hijauBg:rgba(40,160,90,.13);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
       --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
       --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --minggu:#ff6961;
-      --tint:27%; --campur:#fff; --hijau:#4cd37b; --hijauBg:rgba(76,211,123,.16);
+      --tint:27%; --campur:#fff; --heA:#5fa0ff; --heB:#3b82f6; --heT:#8dbbff; --hbA:#46c585; --hbB:#2fae6b; --hbT:#6fdba0; --hijau:#4cd37b; --hijauBg:rgba(76,211,123,.16);
     }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -84,13 +84,18 @@
   .titik { display:flex; gap:3px; height:6px; }
   .titik i { width:6px; height:6px; border-radius:50%; background:var(--c); display:block; }
 
-  .hbe { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:.8rem .1rem 0; }
-  .hit { border-radius:12px; padding:.55rem .8rem .6rem; line-height:1.15; }
-  .hit span { display:block; font-size:.74rem; font-weight:500; }
-  .hit b { display:block; margin-top:.2rem; font-size:1.55rem; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
-  .hit b small { font-size:.74rem; font-weight:500; margin-left:.2rem; letter-spacing:0; }
-  .hit.he { background:var(--aksen-lembut); color:var(--aksen); }
-  .hit.hbe2 { background:var(--hijauBg); color:var(--hijau); }
+  .hbe { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px 3px; margin:.7rem 0 0; }
+  .hbe:empty { display:none; }
+  .lbl { grid-column:1; display:grid; place-items:center; border-radius:10px; font-size:.72rem; font-weight:800; letter-spacing:.04em; color:#fff; min-height:2.2rem; }
+  .lbl.he { background:linear-gradient(145deg, var(--heA), var(--heB)); }
+  .lbl.hbe2 { background:linear-gradient(145deg, var(--hbA), var(--hbB)); }
+  .pita { grid-column:2 / 7; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:3px; border-radius:10px; min-height:2.2rem; align-items:center; }
+  .pita span, .tot { text-align:center; font-variant-numeric:tabular-nums; font-weight:700; font-size:1rem; }
+  .pita.he { background:color-mix(in srgb, var(--heB) 13%, transparent); color:var(--heT); }
+  .pita.hbe2 { background:color-mix(in srgb, var(--hbB) 14%, transparent); color:var(--hbT); }
+  .tot { grid-column:7; display:grid; place-items:center; border-radius:10px; min-height:2.2rem; font-size:1.1rem; font-weight:800; }
+  .tot.he { background:color-mix(in srgb, var(--heB) 26%, transparent); color:var(--heT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--heB) 40%, transparent); }
+  .tot.hbe2 { background:color-mix(in srgb, var(--hbB) 27%, transparent); color:var(--hbT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--hbB) 42%, transparent); }
   .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; padding:.1rem .4rem; border-radius:8px; }
   .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.9rem .3rem 0; font-size:.78rem; color:var(--teks2); }
   .legenda span { display:inline-flex; align-items:center; gap:.3rem; }
@@ -138,7 +143,7 @@
       <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
       <button class="nav" id="btnNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="minggu" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span><span class="merah">Min</span></div>
+    <div class="minggu" aria-hidden="true"><span class="merah">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span></div>
     <div class="grid" id="grid"></div>
     <div class="hbe" id="hbe"></div>
     <div class="legenda" id="legenda"></div>
@@ -148,7 +153,7 @@
   <div class="daftar" id="daftar"></div>
   <p class="pesan" id="pesan" role="status"></p>
 
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.004</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.005</footer>
 </div>
 
 <script src="config.js"></script>
@@ -217,13 +222,14 @@ function hitungHari(n1, n2) {
   if (isNaN(K.awal) || isNaN(K.akhir)) return null;
   if (n2 < K.awal || n1 > K.akhir) return null;
   const libur = ev.filter(e => kat[e.kategori].libur), tanpa = ev.filter(e => e.nb);
-  let he = 0, hbe = 0;
+  const hw = [0, 0, 0, 0, 0, 0, 0], bw = [0, 0, 0, 0, 0, 0, 0];   // per hari dalam pekan (0 = Minggu)
   for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
     const w = dariNomor(n).getUTCDay();
     if (w === 0 || (w === 6 && K.sabtu) || libur.some(e => n >= e.mn && n <= e.mx)) continue;
-    he++; if (!tanpa.some(e => n >= e.mn && n <= e.mx)) hbe++;
+    hw[w]++; if (!tanpa.some(e => n >= e.mn && n <= e.mx)) bw[w]++;
   }
-  return { he, hbe };
+  const jml = a => a.reduce((x, y) => x + y, 0);
+  return { he: jml(hw), hbe: jml(bw), hw, bw };
 }
 
 /* Hari Efektif dan Hari Belajar Efektif untuk semester dari bulan yang sedang dilihat (Ganjil Juli-Desember, Genap Januari-Juni) */
@@ -240,7 +246,7 @@ function gambarSemester(n1) {
 function gambarGrid() {
   $("judulBulan").textContent = BULAN[bulan] + " " + tahun; $("hSab").classList.toggle("merah", K.sabtu);
   const ini = nomorHariIni(), n1 = Date.UTC(tahun, bulan, 1) / 864e5, jml = hariBulan(tahun, bulan);
-  const awalKolom = (dariNomor(n1).getUTCDay() + 6) % 7;
+  const awalKolom = dariNomor(n1).getUTCDay();
   let h = "";
   for (let i = 0; i < awalKolom; i++) h += '<div class="sel kosong" aria-hidden="true"></div>';
   for (let d = 1; d <= jml; d++) {
@@ -258,7 +264,10 @@ function gambarGrid() {
   }
   $("grid").innerHTML = h;
   const hr = hitungHari(n1, n1 + jml - 1);
-  $("hbe").innerHTML = hr == null ? "" : `<div class="hit he"><span>Hari Efektif</span><b>${hr.he}<small>hari</small></b></div><div class="hit hbe2"><span>Hari Belajar Efektif</span><b>${hr.hbe}<small>hari</small></b></div>`;
+  const pita = a => [1, 2, 3, 4, 5].map(w => `<span>${a[w]}</span>`).join("");
+  $("hbe").innerHTML = hr == null ? "" :
+    `<div class="lbl he" title="Hari Efektif">HE</div><div class="pita he" role="group" aria-label="Hari Efektif per hari, Senin sampai Jumat">${pita(hr.hw)}</div><div class="tot he" title="Hari Efektif sebulan" aria-label="Hari Efektif sebulan ${hr.he}">${hr.he}</div>
+     <div class="lbl hbe2" title="Hari Belajar Efektif">HBE</div><div class="pita hbe2" role="group" aria-label="Hari Belajar Efektif per hari, Senin sampai Jumat">${pita(hr.bw)}</div><div class="tot hbe2" title="Hari Belajar Efektif sebulan" aria-label="Hari Belajar Efektif sebulan ${hr.hbe}">${hr.hbe}</div>`;
   gambarSemester(n1);
   $("btnPrev").disabled = tahun * 12 + bulan <= batas.min;
   $("btnNext").disabled = tahun * 12 + bulan >= batas.max;
