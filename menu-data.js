@@ -2,33 +2,33 @@
    MENU_BAWAAN dipakai bila menu dari server belum ada. Menu sebenarnya diatur lewat halaman Admin (tab Menu Beranda). */
 const MENU_BAWAAN = [
   { grup:"Perencanaan Akademik", buka:true, item:[
-    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, dan agenda", anak:[
-      { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, agenda, dan hari efektif", url:"kalender" },
-      { ikon:"berkas",    judul:"Download Kalender Sekolah", ket:"Unduh dalam bentuk PDF",         url:"kalender-pdf" },
+    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, agenda", anak:[
+      { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, agenda, hari efektif", url:"kalender" },
+      { ikon:"berkas",    judul:"Download Kalender Sekolah", ket:"Unduh PDF",         url:"kalender-pdf" },
     ]},
-    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Jadwal per kelas dan per guru",   url:"#" },
-    { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan tahun ajaran",   url:"#" },
+    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Per kelas dan guru",   url:"#" },
+    { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan",   url:"#" },
   ]},
   { grup:"Guru dan Siswa", buka:true, item:[
-    { ikon:"guru",   judul:"Data Guru",         ket:"Daftar guru dan tenaga pendidik", url:"data-guru" },
-    { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas 1 sampai 6 dan wali kelas", url:"#" },
+    { ikon:"guru",   judul:"Data Guru",         ket:"Guru dan tenaga pendidik", url:"data-guru" },
+    { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas dan wali kelas", url:"#" },
     { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa dan guru",         url:"#" },
     { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
   ]},
   { grup:"Dokumen", buka:true, item:[
-    { ikon:"lapisan", judul:"Perangkat Pembelajaran", ket:"Ketuk untuk melihat isinya", anak:[
-      { ikon:"kompas",   judul:"Capaian Pembelajaran (CP)",      ket:"Per fase dan per mata pelajaran",    url:"#" },
-      { ikon:"target",   judul:"Tujuan Pembelajaran (TP)",       ket:"Rumusan tujuan per kelas",           url:"#" },
-      { ikon:"peta",     judul:"Alur Tujuan Pembelajaran (ATP)", ket:"Urutan tujuan dalam satu fase",      url:"#" },
-      { ikon:"kalender2",judul:"Program Tahunan (Prota)",        ket:"Alokasi waktu satu tahun ajaran",    url:"#" },
-      { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian pekan efektif per semester", url:"#" },
+    { ikon:"lapisan", judul:"Perangkat Pembelajaran", ket:"CP, TP, ATP, Prota, Promes, RPM", anak:[
+      { ikon:"kompas",   judul:"Capaian Pembelajaran (CP)",      ket:"Per fase dan mapel",    url:"#" },
+      { ikon:"target",   judul:"Tujuan Pembelajaran (TP)",       ket:"Per kelas",           url:"#" },
+      { ikon:"peta",     judul:"Alur Tujuan Pembelajaran (ATP)", ket:"Urutan TP per fase",      url:"#" },
+      { ikon:"kalender2",judul:"Program Tahunan (Prota)",        ket:"Alokasi waktu setahun",    url:"#" },
+      { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian per semester", url:"#" },
       { ikon:"lampu",    judul:"RPM",                            ket:"Rencana Pembelajaran Mendalam",      url:"#" },
     ]},
     { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Materi, soal, dan rubrik", url:"#" },
     { ikon:"berkas",judul:"SK dan Laporan",         ket:"Arsip dokumen akademik",   url:"#" },
   ]},
   { grup:"Hubungi", item:[
-    { ikon:"pesan", judul:"WhatsApp", ket:"Tanya jawab seputar akademik", url:"#" },
+    { ikon:"pesan", judul:"WhatsApp", ket:"Tanya jawab akademik", url:"#" },
   ]},
 ];
 
