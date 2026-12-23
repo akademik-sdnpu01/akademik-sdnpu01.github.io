@@ -145,7 +145,8 @@
           <label class="f" style="margin:0">Mulai belajar<input id="kalAwal" type="date"></label>
           <label class="f" style="margin:0">Akhir belajar<input id="kalAkhir" type="date"></label>
         </div>
-        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai untuk menghitung hari belajar efektif per bulan (Senin sampai Jumat, tidak termasuk kategori libur sekolah).</p>
+        <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah per pekan). Tanggal Sabtu tampil merah seperti Minggu.</label>
+        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif (Senin sampai Jumat, atau sampai Sabtu bila Sabtu tidak libur, dan bukan libur sekolah) dan Hari Belajar Efektif (Hari Efektif dikurangi agenda yang ditandai tanpa pembelajaran normal).</p>
       </div>
       <p class="sub2">Agenda</p>
       <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
@@ -231,6 +232,7 @@
     <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Tanggal selesai dikosongkan bila agenda hanya satu hari.</p>
     <label class="f">Kategori<select name="kategori"></select></label>
     <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
+    <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif.</label>
     <p class="pesan" id="pesanAg" role="status"></p>
     <div class="aksi">
       <button class="abu" type="button" id="btnBatalAg">Batal</button>
@@ -548,14 +550,14 @@ function rentangAg(a) {
 function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Ada perubahan yang belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
 function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
 function gambarKal() {
-  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || "";
+  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false;
   const warna = {}; kal.kategori.forEach(c => warna[c.nama] = c.warna);
   let bulanSkrg = "", h = "";
   kal.agenda.forEach((a, i) => {
     const b = a.mulai.slice(0, 7);
     if (b !== bulanSkrg) { if (bulanSkrg) h += "</div>"; bulanSkrg = b; h += `<p class="bln">${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)}</p><div class="daftar">`; }
     h += `<button type="button" class="row" data-ag="${i}"><span class="ag-dot" style="background:${esc(warna[a.kategori] || "#8e8e93")}"></span>
-      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}</small></span></button>`;
+      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · tanpa pembelajaran normal" : ""}</small></span></button>`;
   });
   $("daftarAgenda").innerHTML = h ? h + "</div>" : '<div class="kosong">Belum ada agenda.</div>';
   $("editorKategori").innerHTML = kal.kategori.map((c, i) => `<div class="kartu kat-ed" style="margin-bottom:.6rem">
@@ -576,13 +578,14 @@ function muatKalender() {
 }
 $("kalTahun").addEventListener("input", () => { if (kal) { kal.tahun = $("kalTahun").value; tandaiUbah(true); } });
 $("kalAwal").addEventListener("change", () => { if (kal) { kal.awal = $("kalAwal").value; tandaiUbah(true); } });
+$("kalSabtu").addEventListener("change", () => { if (kal) { kal.sabtu = $("kalSabtu").checked; tandaiUbah(true); } });
 $("kalAkhir").addEventListener("change", () => { if (kal) { kal.akhir = $("kalAkhir").value; tandaiUbah(true); } });
 
 function bukaAgenda(i) {
-  kalIdx = i; const f = $("formAgenda"), a = i >= 0 ? kal.agenda[i] : { judul: "", mulai: "", selesai: "", kategori: kal.kategori[0].nama, ket: "" };
+  kalIdx = i; const f = $("formAgenda"), a = i >= 0 ? kal.agenda[i] : { judul: "", mulai: "", selesai: "", kategori: kal.kategori[0].nama, ket: "", nb: false };
   $("agJudul").textContent = i >= 0 ? "Ubah Agenda" : "Tambah Agenda";
   f.kategori.innerHTML = kal.kategori.map(c => `<option>${esc(c.nama)}</option>`).join("");
-  ["judul", "mulai", "selesai", "ket", "kategori"].forEach(k => f[k].value = a[k] || "");
+  ["judul", "mulai", "selesai", "ket", "kategori"].forEach(k => f[k].value = a[k] || ""); f.nb.checked = a.nb === true;
   $("btnHapusAg").hidden = i < 0; pesan($("pesanAg"), ""); $("dlgAgenda").showModal();
 }
 $("daftarAgenda").addEventListener("click", e => { const b = e.target.closest("[data-ag]"); if (b) bukaAgenda(+b.dataset.ag); });
@@ -590,7 +593,7 @@ $("btnTambahAgenda").onclick = () => { if (!kal) return; if (!kal.kategori.lengt
 $("btnBatalAg").onclick = () => $("dlgAgenda").close();
 $("formAgenda").addEventListener("submit", e => {
   e.preventDefault(); const f = e.target;
-  const a = { judul: f.judul.value.trim(), mulai: f.mulai.value, selesai: f.selesai.value, kategori: f.kategori.value, ket: f.ket.value.trim() };
+  const a = { judul: f.judul.value.trim(), mulai: f.mulai.value, selesai: f.selesai.value, kategori: f.kategori.value, ket: f.ket.value.trim(), nb: f.nb.checked };
   if (!a.judul) return pesan($("pesanAg"), "Judul wajib diisi.", true);
   if (!a.mulai) return pesan($("pesanAg"), "Tanggal mulai wajib diisi.", true);
   if (a.selesai && a.selesai < a.mulai) return pesan($("pesanAg"), "Tanggal selesai tidak boleh sebelum tanggal mulai.", true);
