@@ -8,14 +8,14 @@
 <title>Unduh Kalender Sekolah | Akademik SDN Petukangan Utara 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#f2f2f7; --card:#fff; --teks:#000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18); --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --merah:#d70015; }
   @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --teks:#fff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16); --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --merah:#ff453a; } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; }
   body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
-    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
   .kolom { width:min(92%, 34rem); margin:0 auto; }
   .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none; font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
@@ -62,6 +62,7 @@
 
 <script src="config.js"></script>
 <script src="kalender-data.js"></script>
+<script src="font-roboto.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -141,6 +142,16 @@ function buatPdf() {
   const { jsPDF } = window.jspdf;
   const W = 215.9, H = 330.2, M = 11;
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: [W, H] });
+  /* Roboto: normal 400, bold 700, dan Black 900 (dipasang di slot "italic" khusus untuk judul) */
+  let FP = "helvetica", FJ = "helvetica";
+  try {
+    if (typeof FONT_ROBOTO_400 !== "undefined") {
+      doc.addFileToVFS("Roboto-400.ttf", FONT_ROBOTO_400); doc.addFont("Roboto-400.ttf", "Roboto", "normal");
+      doc.addFileToVFS("Roboto-700.ttf", FONT_ROBOTO_700); doc.addFont("Roboto-700.ttf", "Roboto", "bold");
+      doc.addFileToVFS("Roboto-900.ttf", FONT_ROBOTO_900); doc.addFont("Roboto-900.ttf", "Roboto", "italic");
+      FP = "Roboto"; FJ = "Roboto";
+    }
+  } catch (e) { FP = "helvetica"; FJ = "helvetica"; }
   const NAVY = [22, 28, 46], ABU = [112, 114, 122], BIRU = [47, 111, 224], HIJAU = [31, 154, 90], MERAH = [215, 40, 50], HIJAU_JUM = [27, 138, 75];
   const teks = (s, x, y, o) => doc.text(typeof s === "string" || Array.isArray(s) ? s : String(s), x, y, o);
   const warna = (c, mode) => mode === "fill" ? doc.setFillColor(...c) : mode === "draw" ? doc.setDrawColor(...c) : doc.setTextColor(...c);
@@ -157,11 +168,11 @@ function buatPdf() {
     const lh = 27, lw = LOGO ? lh * LOGO.w / LOGO.h : 0, y0 = 10;
     if (LOGO) doc.addImage(LOGO.data, "PNG", M, y0, lw, lh);
     const x = M + lw + (LOGO ? 6 : 0), lebar = W - M - x;
-    const tebal = (t, x, y, tb) => { doc.setDrawColor(...HITAM); doc.setLineWidth(tb); teks(t, x, y, { renderingMode: "fillThenStroke" }); };
-    warna(HITAM, "text"); doc.setFont("helvetica", "bold");
-    doc.setFontSize(23); tebal(judulHalaman.toUpperCase(), x, y0 + 9.2, 0.3);
-    doc.setFontSize(15); tebal("SDN PETUKANGAN UTARA 01", x, y0 + 17.2, 0.2);
-    doc.setFontSize(11); tebal("Tahun Ajaran " + tahunAjaran, x, y0 + 24, 0.1);
+    const judulFont = FJ === "Roboto" ? "italic" : "bold";   // Roboto Black untuk judul
+    warna(HITAM, "text");
+    doc.setFont(FJ, judulFont); doc.setFontSize(23); teks(judulHalaman.toUpperCase(), x, y0 + 9.2);
+    doc.setFont(FJ, judulFont); doc.setFontSize(15); teks("SDN PETUKANGAN UTARA 01", x, y0 + 17.2);
+    doc.setFont(FJ, "bold"); doc.setFontSize(11); teks("Tahun Ajaran " + tahunAjaran, x, y0 + 24);
     const ly = y0 + lh + 3.4;
     doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.25); doc.line(M, ly, W - M, ly);
     warna(BIRU, "fill"); doc.rect(M, ly - 0.55, 26, 1.1, "F");
@@ -170,7 +181,7 @@ function buatPdf() {
   const kaki = () => {
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
-      doc.setPage(i); doc.setFontSize(7.5); doc.setFont("helvetica", "normal"); warna(ABU, "text");
+      doc.setPage(i); doc.setFontSize(7.5); doc.setFont(FP, "normal"); warna(ABU, "text");
       doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
       teks("Akademik SDN Petukangan Utara 01  |  Dicetak " + tglCetak, M, H - 6.3);
       teks("Halaman " + i + " dari " + n, W - M, H - 6.3, { align: "right" });
@@ -187,7 +198,7 @@ function buatPdf() {
     kotak.forEach(([nm, r], i) => {
       const bx = M + i * (bw + g);
       warna([244, 246, 250], "fill"); doc.roundedRect(bx, yy, bw, bh, 2.4, 2.4, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(7); warna(ABU, "text"); teks(nm.toUpperCase(), bx + 3.5, yy + 4.6);
+      doc.setFont(FP, "bold"); doc.setFontSize(7); warna(ABU, "text"); teks(nm.toUpperCase(), bx + 3.5, yy + 4.6);
       doc.setFontSize(11.5);
       warna(BIRU, "text"); teks("HE", bx + 3.5, yy + 10.6); teks(String(r.he), bx + 12, yy + 10.6);
       warna(HIJAU, "text"); teks("HBE", bx + bw / 2 + 1, yy + 10.6); teks(String(r.hbe), bx + bw / 2 + 12.5, yy + 10.6);
@@ -203,7 +214,7 @@ function buatPdf() {
   const sel = (x, y, w, h, fillC, drawC) => { warna(fillC, "fill"); if (drawC) { warna(drawC, "draw"); doc.setLineWidth(0.25); doc.roundedRect(x, y, w, h, 1.1, 1.1, "FD"); } else doc.roundedRect(x, y, w, h, 1.1, 1.1, "F"); };
   bulanList.forEach(([t, b], i) => {
     const x0 = M + (i % kolom) * (mw + gx), y0 = yy + Math.floor(i / kolom) * (mh + gy);
-    warna(NAVY, "text"); doc.setFont("helvetica", "bold"); doc.setFontSize(9.6); teks(BULAN[b].toUpperCase() + " " + t, x0 + 0.5, y0 + 3.8);
+    warna(NAVY, "text"); doc.setFont(FP, "bold"); doc.setFontSize(9.6); teks(BULAN[b].toUpperCase() + " " + t, x0 + 0.5, y0 + 3.8);
     warna(BIRU, "fill"); doc.rect(x0 + 0.5, y0 + 4.7, 6.5, 0.5, "F");
     doc.setFontSize(5.8);
     hdrHari.forEach((h, c) => {
@@ -224,7 +235,7 @@ function buatPdf() {
         const lain = urut.find(e => e.kategori !== urut[0].kategori);
         if (lain) { warna(rgb(kat[lain.kategori].warna), "fill"); doc.circle(cx + cw - 1.45, cy + rh - 1.15, 0.6, "F"); }
       }
-      doc.setFont("helvetica", tebal ? "bold" : "normal"); doc.setFontSize(7.6); warna(nc, "text");
+      doc.setFont(FP, tebal ? "bold" : "normal"); doc.setFontSize(7.6); warna(nc, "text");
       teks(d, cx + cw / 2 - (urut.length > 1 ? 0.2 : 0), cy + rh / 2 + 1.05, { align: "center" });
     }
     /* HE dan HBE: label di bawah Minggu, angka per hari di bawah Senin-Jumat, total di bawah Sabtu */
@@ -232,7 +243,7 @@ function buatPdf() {
     if (hr) {
       [["HE", hr.hw, hr.he, BIRU], ["HBE", hr.bw, hr.hbe, HIJAU]].forEach(([nm, arr, total, wc], k) => {
         const ry = sy + k * (bhs + 0.9);
-        sel(x0 + 0.35, ry, cw - 0.7, bhs, wc); warna(PUTIH, "text"); doc.setFont("helvetica", "bold"); doc.setFontSize(6.2); teks(nm, x0 + cw / 2, ry + 3, { align: "center" });
+        sel(x0 + 0.35, ry, cw - 0.7, bhs, wc); warna(PUTIH, "text"); doc.setFont(FP, "bold"); doc.setFontSize(6.2); teks(nm, x0 + cw / 2, ry + 3, { align: "center" });
         sel(x0 + cw + 0.35, ry, 5 * cw - 0.7, bhs, campur(wc, PUTIH, 0.15));
         doc.setFontSize(7.4); warna(campur(wc, HITAM, 0.8), "text");
         for (let q = 1; q <= 5; q++) teks(arr[q], x0 + q * cw + cw / 2, ry + 3.1, { align: "center" });
@@ -245,20 +256,20 @@ function buatPdf() {
   /* ----- keterangan warna (sembilan kategori) ----- */
   let ly = yy + 4 * (mh + gy) - gy + 13;
   doc.setDrawColor(222, 224, 230); doc.setLineWidth(0.25); doc.line(M, ly - 4.6, W - M, ly - 4.6);
-  doc.setFont("helvetica", "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks("KETERANGAN", M, ly + 1.2);
+  doc.setFont(FP, "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks("KETERANGAN", M, ly + 1.2);
   const kcols = 2, kw = (W - 2 * M) * 0.6 / kcols; ly += 4.6;
   K.kategori.forEach((c, i) => {
     const x = M + (i % kcols) * kw, y = ly + Math.floor(i / kcols) * 5.4, wc = rgb(c.warna);
     sel(x, y, 6.2, 4, campur(wc, PUTIH, 0.34), wc);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); warna(HITAM, "text"); teks(c.nama, x + 8, y + 3);
+    doc.setFont(FP, "normal"); doc.setFontSize(8); warna(HITAM, "text"); teks(c.nama, x + 8, y + 3);
   });
   /* ----- tanda tangan kepala sekolah (kanan bawah halaman 1) ----- */
   const tx = W - M - 33, ty = ly - 4.6 + 2.2;
-  warna(HITAM, "text"); doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  warna(HITAM, "text"); doc.setFont(FP, "normal"); doc.setFontSize(9);
   teks("Mengetahui,", tx, ty, { align: "center" }); teks("Kepala Sekolah", tx, ty + 4.4, { align: "center" });
-  doc.setFont("helvetica", "bold"); teks(KEPSEK_NAMA, tx, ty + 24, { align: "center" });
+  doc.setFont(FP, "bold"); teks(KEPSEK_NAMA, tx, ty + 24, { align: "center" });
   const lnm = doc.getTextWidth(KEPSEK_NAMA); doc.setDrawColor(...HITAM); doc.setLineWidth(0.25); doc.line(tx - lnm / 2, ty + 24.8, tx + lnm / 2, ty + 24.8);
-  doc.setFont("helvetica", "normal"); teks("NIP " + KEPSEK_NIP, tx, ty + 29, { align: "center" });
+  doc.setFont(FP, "normal"); teks("NIP " + KEPSEK_NIP, tx, ty + 29, { align: "center" });
   /* ===== Halaman agenda: dua kolom, usahakan satu halaman ===== */
   const batasY = H - 14, kolW = (W - 2 * M - 7) / 2;
   let y = 0, kol = 0, atas = 0;
@@ -277,9 +288,9 @@ function buatPdf() {
   let bulanSkrg = "";
   ev.forEach(e => {
     const d = dariNomor(e.mn), kunci = d.getUTCFullYear() + "-" + d.getUTCMonth();
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.8);
+    doc.setFont(FP, "normal"); doc.setFontSize(7.8);
     const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(6.4);
+    doc.setFont(FP, "normal"); doc.setFontSize(6.4);
     const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat(e.nb ? ["Tanpa pembelajaran normal"] : []);
     doc.setFontSize(7);
     const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
@@ -291,19 +302,19 @@ function buatPdf() {
       if (kunci !== bulanSkrg || y === atas) {
         bulanSkrg = kunci;
         warna([236, 240, 248], "fill"); doc.roundedRect(kx(), y, kolW, 5.4, 1.3, 1.3, "F");
-        doc.setFont("helvetica", "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks(BULAN[d.getUTCMonth()].toUpperCase() + " " + d.getUTCFullYear(), kx() + 2.6, y + 3.8);
+        doc.setFont(FP, "bold"); doc.setFontSize(8); warna(NAVY, "text"); teks(BULAN[d.getUTCMonth()].toUpperCase() + " " + d.getUTCFullYear(), kx() + 2.6, y + 3.8);
         y += 7 * sk;
       }
     }
     const wc = rgb(kat[e.kategori].warna), x0 = kx();
     sel(x0, y, dW, tinggiKiri, campur(wc, PUTIH, 0.3));
-    doc.setFont("helvetica", "bold"); doc.setFontSize(7); warna(campur(wc, HITAM, 0.55), "text");
+    doc.setFont(FP, "bold"); doc.setFontSize(7); warna(campur(wc, HITAM, 0.55), "text");
     teks(tglBaris, x0 + 1.5, y + 3.1 * sk);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(5.8);
+    doc.setFont(FP, "normal"); doc.setFontSize(5.8);
     teks(doc.splitTextToSize(e.kategori, dW - 3)[0], x0 + 1.5, y + (3.1 + (tglBaris.length - 1) * 3 + 3) * sk);
     const x1 = x0 + dW + tgap;
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); warna(HITAM, "text"); teks(judulBaris, x1, y + 3.1 * sk);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(6.4); warna(ABU, "text");
+    doc.setFont(FP, "normal"); doc.setFontSize(7.8); warna(HITAM, "text"); teks(judulBaris, x1, y + 3.1 * sk);
+    doc.setFont(FP, "normal"); doc.setFontSize(6.4); warna(ABU, "text");
     ketBaris.forEach((ln, j) => teks(ln, x1, y + (3.1 + (judulBaris.length - 1) * 3.5 + 3 + j * 2.8) * sk));
     y += tinggi;
   });
