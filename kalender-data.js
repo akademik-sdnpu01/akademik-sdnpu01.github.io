@@ -7,63 +7,63 @@ const KALENDER_BAWAAN = {
  "kategori": [
   {
    "nama": "Libur Nasional",
-   "warna": "#d94a42",
+   "warna": "#dc4a40",
    "libur": true,
    "kelompok": "Libur",
    "hbe": false
   },
   {
    "nama": "Cuti Bersama",
-   "warna": "#ee7a6e",
+   "warna": "#ee6f8b",
    "libur": true,
    "kelompok": "Libur",
    "hbe": false
   },
   {
    "nama": "Libur Sekolah",
-   "warna": "#8b7ad9",
+   "warna": "#7a6ee0",
    "libur": true,
    "kelompok": "Libur",
    "hbe": false
   },
   {
    "nama": "Libur Lebaran",
-   "warna": "#d9609a",
+   "warna": "#c15bb5",
    "libur": true,
    "kelompok": "Libur",
    "hbe": false
   },
   {
    "nama": "Ujian",
-   "warna": "#d9a31c",
+   "warna": "#eab42e",
    "libur": false,
    "kelompok": "Ujian",
    "hbe": false
   },
   {
    "nama": "Kegiatan",
-   "warna": "#4a97e0",
+   "warna": "#3d95e8",
    "libur": false,
    "kelompok": "Kegiatan",
    "hbe": false
   },
   {
    "nama": "Rapor",
-   "warna": "#4fae7b",
+   "warna": "#4cb06a",
    "libur": false,
    "kelompok": "Kegiatan",
    "hbe": false
   },
   {
    "nama": "Awal Masuk",
-   "warna": "#33b5b0",
+   "warna": "#2bb5b0",
    "libur": false,
    "kelompok": "Kegiatan",
    "hbe": true
   },
   {
    "nama": "MPLS",
-   "warna": "#86b84a",
+   "warna": "#9bbb3a",
    "libur": false,
    "kelompok": "Kegiatan",
    "hbe": true
