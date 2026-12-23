@@ -326,7 +326,7 @@ const namaBerkas = () => "Kalender Sekolah " + (K.tahun || "").replace(/[^0-9A-Z
 /* ---------- Muat data lalu aktifkan tombol ---------- */
 const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.isArray(d.agenda);
 function aktif() {
-  $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Kalender sekolah";
+  $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Kalender sekolah";
   $("btnUnduh").disabled = !(window.jspdf && window.jspdf.jsPDF);
   if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman."; $("pesan").classList.add("salah"); }
 }
