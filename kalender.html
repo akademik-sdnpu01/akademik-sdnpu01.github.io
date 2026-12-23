@@ -346,7 +346,7 @@ const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.
   try { const c = JSON.parse(localStorage.getItem("kal_cache") || "null"); if (valid(c)) awal = c; } catch (e) {}
   if (!awal && typeof KALENDER_BAWAAN !== "undefined") awal = KALENDER_BAWAAN;
   if (awal) pakai(awal, true);
-  else { $("sub").textContent = ""; $("pesan").textContent = "File kalender-data.js belum ada di repo GitHub."; }
+  else { $("sub").textContent = ""; $("pesan").textContent = "File kalender-data.js belum ada di GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
   try {
     const r = await fetch(API_URL + "?aksi=kalender"), j = await r.json();
@@ -354,7 +354,7 @@ const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.
       pakai(j.data, !awal);
       try { localStorage.setItem("kal_cache", JSON.stringify(j.data)); } catch (e) {}
     }
-  } catch (e) { if (!awal) $("pesan").textContent = "Gagal memuat kalender. Coba muat ulang halaman."; }
+  } catch (e) { if (!awal) $("pesan").textContent = "Gagal memuat kalender. Muat ulang."; }
 })();
 </script>
 </body>
