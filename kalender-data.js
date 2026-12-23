@@ -7,13 +7,13 @@ const KALENDER_BAWAAN = {
  "kategori": [
   {
    "nama": "Libur Nasional",
-   "warna": "#e2574c",
+   "warna": "#d94a42",
    "libur": true,
    "kelompok": "Libur"
   },
   {
    "nama": "Cuti Bersama",
-   "warna": "#f2a33a",
+   "warna": "#ee7a6e",
    "libur": false,
    "kelompok": "Libur"
   },
@@ -486,5 +486,10 @@ const KALENDER_BAWAAN = {
    "nb": false
   }
  ],
- "sabtu": true
+ "sabtu": true,
+ "latar": {
+  "Libur": "#e2574c",
+  "Kegiatan": "#4a97e0",
+  "Ujian": "#f0b429"
+ }
 };

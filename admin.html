@@ -85,6 +85,8 @@
   .kat-baris { display:grid; grid-template-columns:3rem 1fr; gap:.5rem; align-items:center; }
   .kat-baris input[type=color] { width:3rem; height:2.6rem; padding:.15rem; margin:0; border-radius:10px; }
   .kat-baris input[type=text] { margin:0; }
+  .latar-ed { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  .latar-ed input[type=color] { height:2.6rem; padding:.15rem; }
   .belum-simpan { color:var(--merah); }
   [hidden] { display:none !important; }
   /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
@@ -144,6 +146,12 @@
         <div class="dua">
           <label class="f" style="margin:0">Mulai belajar<input id="kalAwal" type="date"></label>
           <label class="f" style="margin:0">Akhir belajar<input id="kalAkhir" type="date"></label>
+        </div>
+        <p class="sub2" style="margin:.9rem 0 .3rem">Warna latar tanggal</p>
+        <div class="latar-ed">
+          <label class="f" style="margin:0">Libur<input type="color" id="latLibur"></label>
+          <label class="f" style="margin:0">Kegiatan<input type="color" id="latKeg"></label>
+          <label class="f" style="margin:0">Ujian<input type="color" id="latUji"></label>
         </div>
         <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah per pekan). Tanggal Sabtu tampil merah seperti Minggu.</label>
         <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif (Senin sampai Jumat, atau sampai Sabtu bila Sabtu tidak libur, dan bukan libur sekolah) dan Hari Belajar Efektif (Hari Efektif dikurangi agenda yang ditandai tanpa pembelajaran normal).</p>
@@ -539,6 +547,7 @@ $("btnSimpanMenu").onclick = async () => {
 /* ---------- Kalender akademik ---------- */
 const KAL_ADA = typeof KALENDER_BAWAAN !== "undefined";
 const KELOMPOK = ["Libur", "Ujian", "Kegiatan"];
+const LATAR_BAWAAN = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 let kal = null, kalDimuat = false, kalIdx = -1, kalUbah = false;
@@ -550,7 +559,7 @@ function rentangAg(a) {
 function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Ada perubahan yang belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
 function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
 function gambarKal() {
-  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false;
+  $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
   const warna = {}; kal.kategori.forEach(c => warna[c.nama] = c.warna);
   let bulanSkrg = "", h = "";
   kal.agenda.forEach((a, i) => {
@@ -578,6 +587,7 @@ function muatKalender() {
 }
 $("kalTahun").addEventListener("input", () => { if (kal) { kal.tahun = $("kalTahun").value; tandaiUbah(true); } });
 $("kalAwal").addEventListener("change", () => { if (kal) { kal.awal = $("kalAwal").value; tandaiUbah(true); } });
+[["latLibur","Libur"],["latKeg","Kegiatan"],["latUji","Ujian"]].forEach(([id, g]) => $(id).addEventListener("input", () => { if (kal) { kal.latar = kal.latar || {}; kal.latar[g] = $(id).value; tandaiUbah(true); } }));
 $("kalSabtu").addEventListener("change", () => { if (kal) { kal.sabtu = $("kalSabtu").checked; tandaiUbah(true); } });
 $("kalAkhir").addEventListener("change", () => { if (kal) { kal.akhir = $("kalAkhir").value; tandaiUbah(true); } });
 

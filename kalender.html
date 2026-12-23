@@ -14,14 +14,14 @@
     --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
     --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
     --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --minggu:#d70015;
-    --kegBg:rgba(76,160,240,.17); --kegTx:#1d68b5; --ujBg:rgba(244,190,40,.30); --ujTx:#8a6100; --campur:#000;
+    --gLibur:#e2574c; --gKeg:#4a97e0; --gUji:#f0b429; --tint:20%; --campur:#000; --hijau:#1b8a4b; --hijauBg:rgba(40,160,90,.13);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
       --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
       --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --minggu:#ff6961;
-      --kegBg:rgba(90,170,255,.22); --kegTx:#86c3ff; --ujBg:rgba(255,205,60,.20); --ujTx:#ffd666; --campur:#fff;
+      --tint:27%; --campur:#fff; --hijau:#4cd37b; --hijauBg:rgba(76,211,123,.16);
     }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -37,8 +37,16 @@
     font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
   .kembali svg { width:20px; height:20px; }
   .kembali:focus-visible { outline:2px solid var(--aksen); }
-  h1 { margin:.4rem 0 0; font-size:2.1rem; font-weight:700; letter-spacing:-.02em; }
-  .sub { margin:.2rem 0 1rem; color:var(--teks2); font-size:.95rem; }
+  .judul { display:flex; align-items:center; justify-content:space-between; gap:.8rem; margin:.4rem 0 1rem; }
+  .jl { min-width:0; }
+  h1 { margin:0; font-size:clamp(1.4rem, 7vw, 1.85rem); line-height:1.1; font-weight:700; letter-spacing:-.02em; }
+  .sub { margin:.3rem 0 0; color:var(--teks2); font-size:.9rem; }
+  .smt { flex:none; background:var(--card); border-radius:14px; padding:.5rem .65rem .55rem; display:grid; gap:.3rem; box-shadow:0 1px 0 var(--pisah); }
+  .smt .nm { font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--teks2); }
+  .smt .br { display:flex; align-items:center; justify-content:space-between; gap:.6rem; font-size:.72rem; color:var(--teks2); }
+  .smt .br b { min-width:2rem; text-align:center; font-size:.82rem; font-weight:700; padding:.08rem .4rem; border-radius:99px; font-variant-numeric:tabular-nums; }
+  .smt .he b { background:var(--aksen-lembut); color:var(--aksen); }
+  .smt .hbe2 b { background:var(--hijauBg); color:var(--hijau); }
 
   .chips { display:flex; flex-wrap:wrap; gap:.4rem; padding:0 0 .9rem; }
   .chip { flex:1 1 auto; border:0; cursor:pointer; font:inherit; font-size:.86rem; font-weight:500; white-space:nowrap;
@@ -48,7 +56,8 @@
 
   .kartu { background:var(--card); border-radius:16px; padding:.8rem .7rem .9rem; }
   .kepala { display:flex; align-items:center; gap:.4rem; padding:0 .2rem .6rem; }
-  .kepala h2 { flex:1; margin:0; font-size:1.2rem; font-weight:650; text-align:center; letter-spacing:-.01em; }
+  .tengah { flex:1; text-align:center; display:grid; justify-items:center; }
+  .kepala h2 { margin:0; font-size:1.2rem; font-weight:650; letter-spacing:-.01em; }
   .nav { width:38px; height:38px; flex:none; border:0; border-radius:50%; background:var(--aksen-lembut); color:var(--aksen);
     display:grid; place-items:center; cursor:pointer; padding:0; }
   .nav svg { width:18px; height:18px; }
@@ -56,36 +65,35 @@
   .minggu, .grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; }
   .minggu span { text-align:center; font-size:.72rem; font-weight:600; color:var(--teks2); padding:.2rem 0 .35rem; letter-spacing:.03em; }
   .minggu span.merah { color:var(--minggu); }
+  .minggu span.hijau { color:var(--hijau); }
   .sel { position:relative; border:0; background:transparent; color:var(--teks); font:inherit; cursor:pointer; padding:0;
     aspect-ratio:1/1.05; min-width:0; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
   .sel.kosong { cursor:default; }
   .sel .n { font-size:.98rem; font-weight:500; line-height:1; font-variant-numeric:tabular-nums; }
   .sel.mgg .n { color:var(--minggu); }
-  .sel.keg { background:var(--kegBg); } .sel.keg .n { color:var(--kegTx); font-weight:600; }
-  .sel.uji { background:var(--ujBg); } .sel.uji .n { color:var(--ujTx); font-weight:600; }
-  .sel.libur { background:color-mix(in srgb, var(--c) 20%, transparent); }
-  .sel.libur .n { color:color-mix(in srgb, var(--c) 78%, var(--campur)); font-weight:700; }
-  .kat { --ct:color-mix(in srgb, var(--c) 72%, var(--campur)); }
+  .sel.jum .n { color:var(--hijau); }
+  .sel.keg { background:color-mix(in srgb, var(--gKeg) var(--tint), transparent); }
+  .sel.uji { background:color-mix(in srgb, var(--gUji) var(--tint), transparent); }
+  .sel.libur { background:color-mix(in srgb, var(--gLibur) var(--tint), transparent); }
+  .sel.keg .n { color:color-mix(in srgb, var(--gKeg) 70%, var(--campur)); font-weight:600; }
+  .sel.uji .n { color:color-mix(in srgb, var(--gUji) 62%, var(--campur)); font-weight:600; }
+  .sel.libur .n { color:color-mix(in srgb, var(--gLibur) 78%, var(--campur)); font-weight:700; }
   .sel.ini .n { background:var(--aksen); color:#fff; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center; }
   .sel.pilih { box-shadow:inset 0 0 0 2px var(--aksen); }
   .sel:focus-visible { outline:2px solid var(--aksen); outline-offset:1px; }
   .titik { display:flex; gap:3px; height:6px; }
   .titik i { width:6px; height:6px; border-radius:50%; background:var(--c); display:block; }
 
-  .ringkas { display:flex; justify-content:space-between; align-items:flex-end; gap:.5rem; margin:.7rem .3rem 0; padding-top:.65rem;
-    border-top:1px solid var(--pisah); font-size:.9rem; color:var(--teks2); }
-  .ringkas b { color:var(--teks); font-weight:650; }
-  .hbe { display:flex; gap:1.4rem; flex-wrap:wrap; }
-  .hit span { display:block; font-size:.74rem; color:var(--teks2); }
-  .hit b { font-size:1.35rem; font-weight:700; color:var(--teks); font-variant-numeric:tabular-nums; }
-  .catatan { margin:.55rem .3rem 0; font-size:.76rem; line-height:1.4; color:var(--teks2); }
-  .catatan b { color:var(--teks); font-weight:600; }
-  .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; padding:.2rem .3rem; border-radius:8px; }
-  .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.8rem .3rem 0; font-size:.78rem; color:var(--teks2); }
+  .hbe { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:.8rem .1rem 0; }
+  .hit { border-radius:12px; padding:.55rem .8rem .6rem; line-height:1.15; }
+  .hit span { display:block; font-size:.74rem; font-weight:500; }
+  .hit b { display:block; margin-top:.2rem; font-size:1.55rem; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .hit b small { font-size:.74rem; font-weight:500; margin-left:.2rem; letter-spacing:0; }
+  .hit.he { background:var(--aksen-lembut); color:var(--aksen); }
+  .hit.hbe2 { background:var(--hijauBg); color:var(--hijau); }
+  .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; padding:.1rem .4rem; border-radius:8px; }
+  .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.9rem .3rem 0; font-size:.78rem; color:var(--teks2); }
   .legenda span { display:inline-flex; align-items:center; gap:.3rem; }
-  .latar { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.8rem .3rem 0; font-size:.78rem; color:var(--teks2); }
-  .latar span { display:inline-flex; align-items:center; gap:.35rem; }
-  .latar i { width:14px; height:14px; border-radius:4px; display:inline-block; }
   .legenda i { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; }
 
   .info { margin:1.2rem .3rem .5rem; color:var(--teks2); font-size:.8rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; }
@@ -117,23 +125,22 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     Beranda
   </a>
-  <h1>Kalender Akademik</h1>
-  <p class="sub" id="sub">Memuat...</p>
+  <div class="judul">
+    <div class="jl"><h1>Kalender Akademik</h1><p class="sub" id="sub">Memuat...</p></div>
+    <div class="smt" id="smt" hidden></div>
+  </div>
 
   <div class="chips" id="chips" role="group" aria-label="Saring agenda"></div>
 
   <section class="kartu" aria-label="Kalender bulanan">
     <div class="kepala">
       <button class="nav" id="btnPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2 id="judulBulan" aria-live="polite"></h2>
+      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
       <button class="nav" id="btnNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="minggu" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span id="hSab">Sab</span><span class="merah">Min</span></div>
+    <div class="minggu" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span><span class="merah">Min</span></div>
     <div class="grid" id="grid"></div>
-    <div class="ringkas"><div class="hbe" id="hbe"></div><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
-    <p class="catatan" id="total"></p>
-    <p class="catatan"><b>Hari Efektif</b>: hari siswa masuk sekolah, bisa belajar atau ada kegiatan. <b>Hari Belajar Efektif</b>: Hari Efektif untuk belajar biasa, tidak termasuk ujian, class meeting, dan pembagian rapor.<span id="infoSabtu"></span></p>
-    <div class="latar" aria-label="Arti warna latar tanggal"><span><i style="background:color-mix(in srgb, #8b7ad9 24%, transparent)"></i>Libur</span><span><i style="background:var(--kegBg)"></i>Kegiatan</span><span><i style="background:var(--ujBg)"></i>Ujian</span></div>
+    <div class="hbe" id="hbe"></div>
     <div class="legenda" id="legenda"></div>
   </section>
 
@@ -141,7 +148,7 @@
   <div class="daftar" id="daftar"></div>
   <p class="pesan" id="pesan" role="status"></p>
 
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.003</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.004</footer>
 </div>
 
 <script src="config.js"></script>
@@ -169,7 +176,7 @@ let pilih = null;        // nomor hari terpilih
 let batas = { min: 0, max: 0 };
 
 function siapkan(data) {
-  const k = { sabtu: data.sabtu !== false, tahun: String(data.tahun || ""), awal: nomor(data.awal), akhir: nomor(data.akhir), kategori: [], agenda: [] };
+  const k = { sabtu: data.sabtu !== false, latar: data.latar || {}, tahun: String(data.tahun || ""), awal: nomor(data.awal), akhir: nomor(data.akhir), kategori: [], agenda: [] };
   (data.kategori || []).forEach(c => {
     if (!c || !c.nama) return;
     k.kategori.push({ nama: String(c.nama), warna: /^#[0-9a-f]{6}$/i.test(c.warna) ? c.warna : WARNA_CADANGAN, libur: c.libur === true, kelompok: c.kelompok });
@@ -182,6 +189,9 @@ function siapkan(data) {
   });
   k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
   K = k; ev = k.agenda;
+  const R = document.documentElement.style, def = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
+  const w = g => /^#[0-9a-f]{6}$/i.test((k.latar || {})[g]) ? k.latar[g] : def[g];
+  R.setProperty("--gLibur", w("Libur")); R.setProperty("--gKeg", w("Kegiatan")); R.setProperty("--gUji", w("Ujian"));
   const semua = ev.length ? [ev[0].mn, Math.max(...ev.map(e => e.mx))] : [nomorHariIni(), nomorHariIni()];
   const a = dariNomor(semua[0]), b = dariNomor(semua[1]);
   batas = { min: a.getUTCFullYear() * 12 + a.getUTCMonth(), max: b.getUTCFullYear() * 12 + b.getUTCMonth() };
@@ -216,6 +226,17 @@ function hitungHari(n1, n2) {
   return { he, hbe };
 }
 
+/* Hari Efektif dan Hari Belajar Efektif untuk semester dari bulan yang sedang dilihat (Ganjil Juli-Desember, Genap Januari-Juni) */
+function gambarSemester(n1) {
+  const el = $("smt");
+  if (isNaN(K.awal) || isNaN(K.akhir)) { el.hidden = true; return; }
+  const th = dariNomor(K.awal).getUTCFullYear(), akhirGanjil = Date.UTC(th, 11, 31) / 864e5;
+  const ganjil = n1 <= akhirGanjil;
+  const r = ganjil ? hitungHari(K.awal, akhirGanjil) : hitungHari(akhirGanjil + 1, K.akhir);
+  if (!r) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="nm">Semester ${ganjil ? "Ganjil" : "Genap"}</div><div class="br he"><span>Hari Efektif</span><b>${r.he}</b></div><div class="br hbe2"><span>Hari Belajar Efektif</span><b>${r.hbe}</b></div>`;
+}
 function gambarGrid() {
   $("judulBulan").textContent = BULAN[bulan] + " " + tahun; $("hSab").classList.toggle("merah", K.sabtu);
   const ini = nomorHariIni(), n1 = Date.UTC(tahun, bulan, 1) / 864e5, jml = hariBulan(tahun, bulan);
@@ -226,20 +247,19 @@ function gambarGrid() {
     const n = n1 + d - 1, w = dariNomor(n).getUTCDay();
     const semuaHari = ev.filter(e => n >= e.mn && n <= e.mx);
     /* Latar tanggal: Libur (warna kategori) > Ujian (kuning) > Kegiatan (biru muda). Yang libur sekolah didahulukan, lalu rentang terpendek. */
-    const libur = semuaHari.filter(e => kat[e.kategori].kelompok === "Libur").sort((a, b) => (kat[b.kategori].libur - kat[a.kategori].libur) || (a.mx - a.mn) - (b.mx - b.mn))[0];
+    const libur = semuaHari.some(e => kat[e.kategori].kelompok === "Libur");
     const adaUji = tampil_(semuaHari, "Ujian"), adaKeg = tampil_(semuaHari, "Kegiatan");
     const tampil = semuaHari.filter(lolosFilter);
     const warnaTitik = [...new Set(tampil.map(warna))].slice(0, 3);
-    const cls = ["sel"]; if (w === 0 || (w === 6 && K.sabtu)) cls.push("mgg"); if (libur) cls.push("libur"); else if (adaUji) cls.push("uji"); else if (adaKeg) cls.push("keg"); if (n === ini) cls.push("ini"); if (n === pilih) cls.push("pilih");
+    const cls = ["sel"]; if (w === 0 || (w === 6 && K.sabtu)) cls.push("mgg"); else if (w === 5) cls.push("jum"); if (libur) cls.push("libur"); else if (adaUji) cls.push("uji"); else if (adaKeg) cls.push("keg"); if (n === ini) cls.push("ini"); if (n === pilih) cls.push("pilih");
     const label = `${HARI[w]}, ${d} ${BULAN[bulan]} ${tahun}` + (semuaHari.length ? ": " + semuaHari.map(e => e.judul).join("; ") : "");
-    h += `<button type="button" class="${cls.join(" ")}" data-n="${n}" aria-label="${esc(label)}" aria-pressed="${n === pilih}"${libur ? ` style="--c:${kat[libur.kategori].warna}"` : ""}>
+    h += `<button type="button" class="${cls.join(" ")}" data-n="${n}" aria-label="${esc(label)}" aria-pressed="${n === pilih}">
       <span class="n">${d}</span><span class="titik">${warnaTitik.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`;
   }
   $("grid").innerHTML = h;
   const hr = hitungHari(n1, n1 + jml - 1);
-  $("hbe").innerHTML = hr == null ? "" : `<div class="hit"><span>Hari Efektif</span><b>${hr.he}</b></div><div class="hit"><span>Hari Belajar Efektif</span><b>${hr.hbe}</b></div>`;
-  const t = hitungHari(K.awal, K.akhir);
-  $("total").textContent = t == null ? "" : `Satu tahun ajaran: ${t.he} Hari Efektif dan ${t.hbe} Hari Belajar Efektif.`;
+  $("hbe").innerHTML = hr == null ? "" : `<div class="hit he"><span>Hari Efektif</span><b>${hr.he}<small>hari</small></b></div><div class="hit hbe2"><span>Hari Belajar Efektif</span><b>${hr.hbe}<small>hari</small></b></div>`;
+  gambarSemester(n1);
   $("btnPrev").disabled = tahun * 12 + bulan <= batas.min;
   $("btnNext").disabled = tahun * 12 + bulan >= batas.max;
 }
@@ -276,7 +296,7 @@ function gambarDaftar() {
   $("infoHari").textContent = info;
 }
 
-function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("infoSabtu").textContent = K.sabtu ? " Sabtu dan Minggu libur." : " Sabtu masuk sekolah, hanya Minggu libur."; $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Agenda sekolah"; }
+function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("sub").textContent = K.tahun ? "Tahun ajaran " + K.tahun : "Agenda sekolah"; }
 function geser(delta) {
   const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan + delta));
   tahun = Math.floor(m / 12); bulan = m % 12; pilih = null; gambarGrid(); gambarDaftar();
