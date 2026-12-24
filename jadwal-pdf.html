@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Unduh Jadwal Pelajaran | Akademik SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --teks:#000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18); --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --merah:#d70015; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --teks:#fff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16); --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --merah:#ff453a; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 34rem); margin:0 auto; }
+  .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none; font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
+  .kembali svg { width:20px; height:20px; }
+  h1 { margin:.4rem 0 .2rem; font-size:clamp(1.5rem, 7vw, 2rem); font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+  .sub { margin:0 0 1.2rem; color:var(--teks2); font-size:.95rem; }
+  .kartu { background:var(--card); border-radius:16px; padding:1.1rem; }
+  .ikon { width:52px; height:52px; border-radius:14px; background:var(--aksen-lembut); color:var(--aksen); display:grid; place-items:center; margin-bottom:.8rem; }
+  .ikon svg { width:28px; height:28px; }
+  .kartu h2 { margin:0 0 .5rem; font-size:1.15rem; }
+  ul { margin:0 0 1rem; padding-left:1.1rem; color:var(--teks2); font-size:.93rem; line-height:1.55; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.85rem 1.1rem; font-weight:600; width:100%; background:var(--aksen); color:#fff; font-size:1.02rem; }
+  button:disabled { opacity:.5; cursor:default; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .pesan { margin:.8rem 0 0; font-size:.92rem; min-height:1.3em; color:var(--teks2); text-align:center; }
+  .pesan.salah { color:var(--merah); }
+  .lain { display:block; text-align:center; margin-top:1rem; color:var(--aksen); text-decoration:none; font-weight:500; }
+  .kartu + .kartu { margin-top:.8rem; }
+  .kartu h2 { display:flex; align-items:center; gap:.6rem; }
+  .kartu p.ket { margin:0 0 .8rem; color:var(--teks2); font-size:.9rem; }
+  select { width:100%; font:inherit; font-size:1rem; padding:.7rem .8rem; margin:0 0 .7rem; border-radius:11px; border:0; background:var(--bg); color:var(--teks); }
+  footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Beranda
+  </a>
+  <h1>Download Jadwal Pelajaran</h1>
+  <p class="sub" id="sub">Menyiapkan data...</p>
+
+  <div class="kartu">
+    <h2>Per Kelas</h2>
+    <p class="ket">Satu kelas satu halaman, ada tanda tangan wali kelas.</p>
+    <select id="pilKelas" aria-label="Kelas"></select>
+    <button id="btnKelas" type="button" disabled>Unduh PDF</button>
+  </div>
+  <div class="kartu">
+    <h2>Per Guru</h2>
+    <p class="ket">Satu guru satu halaman, lengkap dengan kelas yang diajar.</p>
+    <select id="pilGuru" aria-label="Guru"></select>
+    <button id="btnGuru" type="button" disabled>Unduh PDF</button>
+  </div>
+  <div class="kartu">
+    <h2>Semua Kelas</h2>
+    <p class="ket">Satu halaman landscape, format seperti spreadsheet.</p>
+    <button id="btnSemua" type="button" disabled>Unduh PDF</button>
+  </div>
+  <p class="pesan" id="pesan" role="status"></p>
+  <a class="lain" href="jadwal">Lihat jadwal di layar</a>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.24.004</footer>
+</div>
+
+<script src="config.js"></script>
+<script src="jadwal-data.js"></script>
+<script src="font-roboto.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const HARI = ["Senin","Selasa","Rabu","Kamis","Jumat"];
+const ROM = { I:1, II:2, III:3, IV:4, V:5, VI:6 }, ROMAWI = ["", "I", "II", "III", "IV", "V", "VI"];
+const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.", KEPSEK_NIP = "197212302008012017";   // ubah di sini bila kepala sekolah berganti
+let J = null, LOGO = null, logoSiap = Promise.resolve(), nipSiap = Promise.resolve(), NIP = {};
+
+/* ---------- Data (aturan sama dengan halaman Jadwal) ---------- */
+const jp = () => J.jam.filter(x => x.jenis === "jp");
+const tingkat = r => ROM[String(r).split("-")[0]] || 0;
+const mapelDari = k => J.mapel.find(m => m.kode === k);
+function guruDari(r, k) {
+  const m = mapelDari(k); if (!m || !k) return "";
+  const g = J.guruMapel.find(x => x.kode === k && x.tingkat.indexOf(tingkat(r)) >= 0);
+  return g ? g.guru : (m.jenis === "mapel" ? (J.wali[r] || "") : "");
+}
+const paralelDari = k => (J.paralel || []).filter(p => p.kode === k);
+const ajarkah = (r, k, g) => !!k && (guruDari(r, k) === g || paralelDari(k).some(p => p.guru === g));
+const pendek = n => String(n).split(",")[0].trim().split(/\s+/).slice(0, 2).join(" ");
+const sel = (h, r, i) => (J.sel[h] && J.sel[h][r] && J.sel[h][r][i]) || "";
+const kosong = k => !k || k === "PLG";
+const guruTeks = (r, k) => { const g = guruDari(r, k), pr = paralelDari(k); return pr.length ? ["Islam: " + pendek(g)].concat(pr.map(p => p.label + ": " + pendek(p.guru))).join(" · ") : pendek(g); };
+const namaTabel = k => k === "PA" ? "Pendidikan Agama" : (["PJOK", "PLBJ", "IPAS"].indexOf(k) >= 0 ? k : namaMapel(k));
+const namaMapel = k => { const m = mapelDari(k); return m ? m.nama : k; };
+function daftarGuru() {
+  const s = new Set();
+  HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i), g = guruDari(r, k); if (g) s.add(g); paralelDari(k).forEach(p => s.add(p.guru)); })));
+  return [...s].sort((a, b) => a.localeCompare(b, "id"));
+}
+const kapital = n => { const t = String(n || ""), i = t.indexOf(","); return i < 0 ? t.toUpperCase() : t.slice(0, i).toUpperCase() + t.slice(i); };
+const kunci = n => String(n).split(",")[0].toLowerCase().replace(/[^a-z]/g, "");
+const nipDari = n => { const k = kunci(n); if (NIP[k]) return NIP[k]; const a = Object.keys(NIP).filter(x => x.startsWith(k) || k.startsWith(x)); return a.length === 1 ? NIP[a[0]] : ""; };
+const teksNip = n => "NIP " + (nipDari(n) || "...............................");
+const daftarTk = a => { const t = [...a].sort((x, y) => x - y).map(n => ROMAWI[n]); if (t.length >= 4 && a.length === a[a.length - 1] - a[0] + 1) return t[0] + " sampai " + t[t.length - 1]; return t.length > 1 ? t.slice(0, -1).join(", ") + " dan " + t[t.length - 1] : t[0] || ""; };
+function norm(d) { d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
+const valid = d => d && Array.isArray(d.rombel) && d.rombel.length && Array.isArray(d.jam) && d.sel;
+const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ""); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; };
+const campur = (c, a) => c.map(v => Math.round(v * a + 255 * (1 - a)));
+const gelap = c => c.map(v => Math.round(v * .42));
+function muatLogo() {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0); LOGO = { data: c.toDataURL("image/png"), w: img.naturalWidth, h: img.naturalHeight }; } catch (e) {} res(); };
+    img.onerror = () => res(); img.src = "logo.png";
+  });
+}
+
+/* ---------- Pembuat PDF (Folio 8,5 x 13 inci) ---------- */
+const ABU = [112, 114, 122], HITAM = [0, 0, 0], GARIS = [255, 255, 255], KOSONG = [244, 244, 247];
+function mulaiPdf(landscape, M) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: landscape ? "landscape" : "portrait", unit: "mm", format: [215.9, 330.2] });
+  let FP = "helvetica", judulFont = "bold";
+  try {
+    if (typeof FONT_ROBOTO_400 !== "undefined") {
+      doc.addFileToVFS("Roboto-400.ttf", FONT_ROBOTO_400); doc.addFont("Roboto-400.ttf", "Roboto", "normal");
+      doc.addFileToVFS("Roboto-700.ttf", FONT_ROBOTO_700); doc.addFont("Roboto-700.ttf", "Roboto", "bold");
+      doc.addFileToVFS("Roboto-900.ttf", FONT_ROBOTO_900); doc.addFont("Roboto-900.ttf", "Roboto", "italic");
+      FP = "Roboto"; judulFont = "italic";
+    }
+  } catch (e) { FP = "helvetica"; judulFont = "bold"; }
+  return { doc, FP, judulFont, W: landscape ? 330.2 : 215.9, H: landscape ? 215.9 : 330.2, M: M || 11, y: 0 };
+}
+function kepala(P) {
+  const { doc, FP, judulFont, M, W } = P, lh = 18, y0 = 7;
+  const lw = LOGO ? lh * LOGO.w / LOGO.h : 0;
+  if (LOGO) doc.addImage(LOGO.data, "PNG", M, y0, lw, lh);
+  const x = W / 2, ctr = { align: "center" };
+  doc.setTextColor(...HITAM);
+  doc.setFont(FP, judulFont); doc.setFontSize(19); doc.text("JADWAL PELAJARAN", x, y0 + 7, ctr);
+  doc.setFont(FP, judulFont); doc.setFontSize(12); doc.text("SDN PETUKANGAN UTARA 01", x, y0 + 12.8, ctr);
+  doc.setFont(FP, "bold"); doc.setFontSize(10); doc.text("Tahun Ajaran " + (J.tahun || ""), x, y0 + 17.6, ctr);
+  doc.setDrawColor(...HITAM); doc.setLineWidth(.5); doc.line(M, y0 + 21, W - M, y0 + 21);
+  P.y = y0 + 25;
+}
+function tandaTangan(P, kanan) {   // kiri: Kepala Sekolah; kanan: { judul, nama }
+  const { doc, FP, W, H } = P, lebar = 80, M = P.tx || P.M, Mk = (P.tx || P.M) + (P.tw || (W - 2 * P.M));
+  const blok = (x, l1, l2, nama, nip) => {
+    doc.setTextColor(...HITAM); doc.setFont(FP, "normal"); doc.setFontSize(10);
+    if (l1) doc.text(l1, x, H - 38); if (l2) doc.text(l2, x, H - 33.5);
+    doc.setFont(FP, "bold"); doc.text(nama, x, H - 17);
+    doc.setLineWidth(.25); doc.setDrawColor(...HITAM); doc.line(x, H - 16, x + doc.getTextWidth(nama), H - 16);
+    doc.setFont(FP, "normal"); doc.text(nip, x, H - 11.5);
+  };
+  blok(M, "Mengetahui,", "Kepala Sekolah", KEPSEK_NAMA, "NIP " + KEPSEK_NIP);
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  doc.setFont(FP, "normal"); doc.setFontSize(10); doc.setTextColor(...HITAM); doc.text("Jakarta, " + tgl, Mk - lebar, H - 38);
+  blok(Mk - lebar, "", kanan.judul, kapital(kanan.nama) || "........................................", teksNip(kanan.nama || ""));
+}
+
+/* Grid halaman landscape: kolom JAM KE, WAKTU, lalu 5 hari. Sel: { nama, warna } */
+const FS = 10;   // ukuran teks isi seragam
+function grid(P, x, y, w, baris) {
+  const { doc, FP } = P, kw = 12, ww = 31, n = HARI.length, cw = 45, hK = 8;
+  w = kw + ww + cw * n; x = (P.W - w) / 2; P.tx = x; P.tw = w;
+  const kotak = (xx, yy, ww2, hh, fill) => { doc.setLineWidth(.3); doc.setDrawColor(40, 40, 40); if (fill) { doc.setFillColor(...fill); doc.rect(xx, yy, ww2, hh, "FD"); } else doc.rect(xx, yy, ww2, hh, "S"); };
+  const tengah = (t, xx, yy, ww2, hh, uk, tebal, warna) => { doc.setFont(FP, tebal ? "bold" : "normal"); doc.setFontSize(uk); doc.setTextColor(...(warna || HITAM)); doc.text(t, xx + ww2 / 2, yy + hh / 2 + uk * .13, { align: "center" }); };
+  kotak(x, y, kw, hK, [255, 255, 255]); kotak(x + kw, y, ww, hK, [255, 255, 255]);
+  tengah("JAM KE", x, y, kw, hK, 8.5, true); tengah("WAKTU", x + kw, y, ww, hK, FS + 2, true);
+  HARI.forEach((h, i) => { kotak(x + kw + ww + cw * i, y, cw, hK, [255, 255, 255]); tengah(h.toUpperCase(), x + kw + ww + cw * i, y, cw, hK, FS + 1, true); });
+  y += hK;
+  baris.forEach(b => {
+    const f = b.t === "ist" ? [189, 215, 238] : [255, 255, 255];
+    kotak(x, y, kw, b.h, f); kotak(x + kw, y, ww, b.h, f);
+    if (b.t !== "ist") tengah(b.label[0], x, y, kw, b.h, FS + 2, true);
+    tengah(b.label[1], x + kw, y, ww, b.h, FS + 2, false);
+    if (b.t === "ist") { kotak(x + kw + ww, y, w - kw - ww, b.h, f); tengah("ISTIRAHAT", x + kw + ww, y, w - kw - ww, b.h, FS, true); y += b.h; return; }
+    b.sel.forEach((c, i) => {
+      const cx = x + kw + ww + cw * i;
+      if (!c) { kotak(cx, y, cw, b.h, [255, 255, 255]); return; }
+      if (b.t === "pagi") { kotak(cx, y, cw, b.h, [255, 255, 255]); let u = FS; doc.setFont(FP, "normal"); doc.setFontSize(u); const L = doc.splitTextToSize(c.nama, cw - 2).slice(0, 2), lh = u * .42; L.forEach((t, j) => doc.text(t, cx + cw / 2, y + b.h / 2 - (L.length - 1) * lh / 2 + j * lh + u * .13, { align: "center" })); return; }
+      const w0 = hex(c.warna);
+      kotak(cx, y, cw, b.h, w0 ? campur(w0, .45) : [255, 255, 255]);
+      let ns = FS, N;
+      for (;;) { doc.setFont(FP, "bold"); doc.setFontSize(ns); N = doc.splitTextToSize(c.nama, cw - 3).slice(0, 4); if (N.length * ns * .43 <= b.h - 2 || ns <= 7.5) break; ns -= .5; }
+      const lh = ns * .43; let yy = y + (b.h - N.length * lh) / 2 + ns * .31;
+      doc.setTextColor(...(w0 ? gelap(w0) : HITAM));
+      N.forEach(t => { doc.text(t, cx + cw / 2, yy, { align: "center" }); yy += lh; });
+    });
+    y += b.h;
+  });
+  return y;
+}
+const labelJam = x => [String(x.ke), x.mulai + "-" + x.selesai];
+function barisDasar(isiJp) {
+  return J.jam.map(x => x.jenis === "istirahat" ? { t: "ist", h: 12.3, label: ["", x.mulai + "-" + x.selesai] }
+    : x.jenis === "pagi" ? { t: "pagi", h: 12.3, label: [String(x.ke), x.mulai + "-" + x.selesai], sel: HARI.map(h => ({ nama: J.pagi[h] || "" })) }
+    : { t: "jp", h: 12.3, label: labelJam(x), sel: isiJp(jp().indexOf(x)) });
+}
+function judulBlok(P, kiri) {
+  const { doc, FP, W } = P;
+  doc.setTextColor(...HITAM); doc.setFont(FP, "bold"); doc.setFontSize(14); doc.text(kiri, W / 2, P.y + 4, { align: "center", maxWidth: W - 30 });
+  P.y += 7;
+}
+function halamanKelas(P, r, awal) {
+  if (!awal) { P.doc.addPage(); kepala(P); }
+  const baris = barisDasar(i => HARI.map(h => { const k = sel(h, r, i); if (kosong(k)) return null; const m = mapelDari(k); return { nama: namaTabel(k), warna: m && m.warna }; }));
+  judulBlok(P, "KELAS " + r);
+  grid(P, P.M, P.y, P.W - 2 * P.M, baris);
+  tandaTangan(P, { judul: "Wali Kelas,", nama: J.wali[r] || "" });
+}
+function halamanGuru(P, g, awal) {
+  if (!awal) { P.doc.addPage(); kepala(P); }
+  const wali = J.rombel.filter(r => J.wali[r] === g);
+  const baris = barisDasar(i => HARI.map(h => {
+    const a = J.rombel.filter(r => ajarkah(r, sel(h, r, i), g)); if (!a.length) return null;
+    const own = a.filter(r => wali.indexOf(r) >= 0), pakai = own.length ? own : a;
+    const kd = sel(h, pakai[0], i), m = mapelDari(kd);
+    if (wali.length && own.length) return { nama: [...new Set(own.map(r => namaTabel(sel(h, r, i))))].join(" / "), warna: m && m.warna };   // guru kelas: hanya mapel
+    return { nama: "Kelas " + a.join(", "), warna: m && m.warna };                                                                  // guru mapel: hanya kelas
+  }));
+  const mp = new Set(); HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i); if (ajarkah(r, k, g)) mp.add(k); })));
+  const namaPel = [...mp].map(k => { const pr = paralelDari(k).filter(q => q.guru === g)[0]; return k === "PA" ? "Pendidikan Agama " + (pr ? pr.label : "Islam") + " dan Budi Pekerti" : namaMapel(k); }).join(", ");
+  judulBlok(P, wali.length ? kapital(g) : "Mata Pelajaran: " + namaPel);
+  grid(P, P.M, P.y, P.W - 2 * P.M, baris);
+  tandaTangan(P, { judul: wali.length ? "Guru Kelas," : "Guru Mata Pelajaran,", nama: g });
+}
+function kakiHal(P, teks) {
+  const { doc, FP, M, H } = P, n = doc.getNumberOfPages();
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont(FP, "normal"); doc.setFontSize(8); doc.setTextColor(...ABU); doc.text("Dicetak " + tgl + "   |   Hal. " + p + "/" + n, M, H - 5); }
+}
+function selesai(P, judul) { kakiHal(P); P.doc.setProperties({ title: judul + " " + (J.tahun || ""), subject: "SDN Petukangan Utara 01", author: "Akademik SDN Petukangan Utara 01" }); return P.doc; }
+const aman = s => String(s).replace(/[^0-9A-Za-z]+/g, "-").replace(/^-|-$/g, "");
+function pdfKelas(r) { const P = mulaiPdf(true, 11); kepala(P); (r ? [r] : J.rombel).forEach((x, i) => halamanKelas(P, x, i === 0)); return [selesai(P, "Jadwal Kelas"), "Jadwal Kelas " + (r || "Semua") + ".pdf"]; }
+function pdfGuru(g) { const P = mulaiPdf(true, 11); kepala(P); (g ? [g] : daftarGuru()).forEach((x, i) => halamanGuru(P, x, i === 0)); return [selesai(P, "Jadwal Guru"), "Jadwal Guru " + (g ? aman(pendek(g)) : "Semua") + ".pdf"]; }
+
+/* ---------- Semua kelas: satu halaman landscape, format spreadsheet ---------- */
+const WARNA_TK = { 1: [255, 192, 0], 2: [255, 192, 0], 3: [146, 208, 80], 4: [146, 208, 80], 5: [0, 176, 240], 6: [0, 176, 240] };
+function pdfSemua() {
+  const P = mulaiPdf(true, 8), { doc, FP, judulFont, W, M } = P;
+  const n = J.rombel.length, tw = 27, kw = 7, cw = (W - 2 * M - tw) / (3 * n), hD = 4.8, hJ = 5.9, hP = 5.2, hKepala = 14.4;
+  const hBlok = hKepala + hP + hJ * jp().length + (J.jam.some(x => x.jenis === "istirahat") ? hP : 0);
+  const lineRect = (x, y, w, h, fill) => { doc.setLineWidth(.25); doc.setDrawColor(30, 30, 30); if (fill) { doc.setFillColor(...fill); doc.rect(x, y, w, h, "FD"); } else doc.rect(x, y, w, h, "S"); };
+  const tengah = (t, x, y, w, h, uk, tebal, warna) => { doc.setFont(FP, tebal ? "bold" : "normal"); doc.setFontSize(uk); doc.setTextColor(...(warna || HITAM)); doc.text(t, x + w / 2, y + h / 2 + uk * .15, { align: "center" }); };
+  /* kop tengah */
+  const lh = 17, lw = LOGO ? lh * LOGO.w / LOGO.h : 0;
+  if (LOGO) doc.addImage(LOGO.data, "PNG", M, 5, lw, lh);
+  doc.setTextColor(...HITAM); doc.setFont(FP, judulFont); doc.setFontSize(15); doc.text("SDN PETUKANGAN UTARA 01", W / 2, 11, { align: "center" });
+  doc.setFont(FP, "bold"); doc.setFontSize(10.5); doc.text("JADWAL PELAJARAN  |  TAHUN PELAJARAN " + (J.tahun || ""), W / 2, 17.5, { align: "center" });
+  const waktu = (y) => {   // kolom JAM KE dan WAKTU
+    lineRect(M, y, kw, hKepala, [255, 255, 255]); lineRect(M + kw, y, tw - kw, hKepala, [255, 255, 255]);
+    tengah("JAM", M, y + 2.6, kw, 3.5, 5.6, true); tengah("KE", M, y + 7, kw, 3.5, 5.6, true); tengah("WAKTU", M + kw, y, tw - kw, hKepala, 7.5, true);
+    let yy = y + hKepala;
+    J.jam.forEach(x => {
+      const h = x.jenis === "jp" ? hJ : hP, f = x.jenis === "istirahat" ? [189, 215, 238] : null;
+      lineRect(M, yy, kw, h, f || [255, 255, 255]); lineRect(M + kw, yy, tw - kw, h, f || [255, 255, 255]);
+      if (x.jenis !== "istirahat") tengah(String(x.ke), M, yy, kw, h, 7.5, false);
+      tengah(x.mulai + "-" + x.selesai, M + kw, yy, tw - kw, h, 7.5, false); yy += h;
+    });
+  };
+  const hari = (h, x0, y0) => {
+    const bw = n * cw;
+    lineRect(x0, y0, bw, hD, [255, 255, 255]); tengah(h.toUpperCase(), x0, y0, bw, hD, 9, true);
+    let i = 0;
+    while (i < n) {   // baris tingkat
+      let j = i; const t = tingkat(J.rombel[i]); while (j + 1 < n && tingkat(J.rombel[j + 1]) === t) j++;
+      lineRect(x0 + i * cw, y0 + hD, (j - i + 1) * cw, hD, WARNA_TK[t] || [220, 220, 220]); tengah(ROMAWI[t] || "", x0 + i * cw, y0 + hD, (j - i + 1) * cw, hD, 8, true); i = j + 1;
+    }
+    J.rombel.forEach((r, k) => { lineRect(x0 + k * cw, y0 + 2 * hD, cw, hD, [255, 255, 255]); tengah(String(r).split("-")[1] || "", x0 + k * cw, y0 + 2 * hD, cw, hD, 7, false); });
+    let yy = y0 + hKepala;
+    J.jam.forEach(x => {
+      if (x.jenis === "istirahat") { lineRect(x0, yy, bw, hP, [189, 215, 238]); yy += hP; return; }
+      if (x.jenis === "pagi") { lineRect(x0, yy, bw, hP, [255, 255, 255]); tengah((J.pagi[h] || "").toUpperCase(), x0, yy, bw, hP, 7.5, true); yy += hP; return; }
+      const ix = jp().indexOf(x);
+      J.rombel.forEach((r, k) => {
+        const kd = sel(h, r, ix), m = mapelDari(kd), w0 = m && hex(m.warna);
+        if (kosong(kd)) { lineRect(x0 + k * cw, yy, cw, hJ, null); return; }
+        lineRect(x0 + k * cw, yy, cw, hJ, w0 || [225, 225, 225]);
+        let uk = 7; doc.setFont(FP, "normal"); doc.setFontSize(uk); while (uk > 4.5 && doc.getTextWidth(kd) > cw - .7) { uk -= .2; doc.setFontSize(uk); }
+        tengah(kd, x0 + k * cw, yy, cw, hJ, uk, false);
+      });
+      yy += hJ;
+    });
+  };
+  const y1 = 25, y2 = y1 + hBlok + 4;
+  waktu(y1); ["Senin", "Selasa", "Rabu"].forEach((h, i) => hari(h, M + tw + i * n * cw, y1));
+  waktu(y2); ["Kamis", "Jumat"].forEach((h, i) => hari(h, M + tw + i * n * cw, y2));
+
+  /* keterangan di sebelah kanan Jumat: kode mapel dan pembiasaan pagi */
+  const lx = M + tw + 2 * n * cw + 4, lw2 = W - M - lx, kol = lw2 / 2 - 1;
+  doc.setTextColor(...HITAM); doc.setFont(FP, "bold"); doc.setFontSize(7.5); doc.text("Kode Mata Pelajaran", lx, y2 + 3.5);
+  const mp = J.mapel.filter(m => m.kode !== "PLG" && (m.jenis === "mapel" || m.warna)), per = Math.ceil(mp.length / 2);
+  mp.forEach((m, i) => {
+    const cx = lx + Math.floor(i / per) * (kol + 2), cy = y2 + 6.5 + (i % per) * 6.4, w0 = hex(m.warna);
+    lineRect(cx, cy, 8, 3.8, w0 || [225, 225, 225]); tengah(m.kode, cx, cy, 8, 3.8, 5.2, true);
+    doc.setFont(FP, "normal"); doc.setFontSize(7); doc.setTextColor(...HITAM);
+    doc.splitTextToSize(m.nama, kol - 10).slice(0, 2).forEach((t, j) => doc.text(t, cx + 9.5, cy + 2.2 + j * 2.7));
+  });
+  const yp = y2 + 6.5 + per * 6.4 + 3.5;
+  doc.setFont(FP, "bold"); doc.setFontSize(7.5); doc.text("Pembiasaan Pagi", lx, yp);
+  doc.setFont(FP, "normal"); doc.setFontSize(7.5);
+  HARI.forEach((h, i) => { const cx = lx + (i > 2 ? kol + 2 : 0), cy = yp + 4 + (i % 3) * 3.8; const t = h + " = " + (J.pagi[h] || ""); doc.text(doc.splitTextToSize(t, kol)[0], cx, cy); });
+
+  /* bawah: guru kelas, guru mapel, tanda tangan */
+  const yb = y2 + hBlok + 5;
+  doc.setFont(FP, "bold"); doc.setFontSize(7.5); doc.setTextColor(...HITAM); doc.text("Guru Kelas", M, yb);
+  const pk = Math.ceil(n / 3);
+  doc.setFont(FP, "normal"); doc.setFontSize(7.5);
+  J.rombel.forEach((r, i) => { doc.text(r + " = " + (kapital(J.wali[r]) || "-"), M + Math.floor(i / pk) * 47, yb + 4.8 + (i % pk) * 4.1); });
+  const gx = M + 148;
+  doc.setFont(FP, "bold"); doc.setFontSize(7.5); doc.text("Guru Mata Pelajaran", gx, yb);
+  const baris = [];
+  J.guruMapel.forEach(g => baris.push({ kode: g.kode, teks: (g.kode === "PA" && paralelDari("PA").length ? "Islam: " : "") + kapital(g.guru), kls: "Kelas " + daftarTk(g.tingkat) }));
+  (J.paralel || []).forEach(p => baris.push({ kode: p.kode, teks: p.label + ": " + kapital(p.guru), kls: "Kelas I sampai VI" }));
+  baris.forEach((b, i) => {
+    const cy = yb + 2.5 + i * 5, m = mapelDari(b.kode), w0 = m && hex(m.warna);
+    lineRect(gx, cy, 8, 3.8, w0 || [225, 225, 225]); tengah(b.kode, gx, cy, 8, 3.8, 5.2, true);
+    doc.setFont(FP, "normal"); doc.setFontSize(7.5); doc.setTextColor(...HITAM); doc.text(b.teks, gx + 10, cy + 2.8); doc.text(b.kls, gx + 70, cy + 2.8);
+  });
+  const sx = W - M - 70;
+  doc.setFont(FP, "normal"); doc.setFontSize(9); doc.setTextColor(...HITAM);
+  doc.text("Mengetahui,", sx, yb); doc.text("Kepala SDN Petukangan Utara 01", sx, yb + 4.4);
+  doc.setFont(FP, "bold"); doc.text(KEPSEK_NAMA, sx, yb + 24); doc.setLineWidth(.25); doc.setDrawColor(...HITAM); doc.line(sx, yb + 24.8, sx + doc.getTextWidth(KEPSEK_NAMA), yb + 24.8);
+  doc.setFont(FP, "normal"); doc.setFontSize(8.5); doc.text("NIP " + KEPSEK_NIP, sx, yb + 28.6);
+  return [selesai(P, "Jadwal Semua Kelas"), "Jadwal Semua Kelas " + aman(J.tahun || "") + ".pdf"];
+}
+
+/* ---------- Tombol dan data ---------- */
+function unduh(btn, buat) {
+  try {
+    btn.disabled = true; $("pesan").classList.remove("salah"); $("pesan").textContent = "Membuat PDF...";
+    Promise.all([logoSiap, nipSiap]).then(() => setTimeout(() => {
+      try { const [d, nama] = buat(); d.save(nama); $("pesan").textContent = "Selesai. PDF tersimpan di perangkat."; }
+      catch (e) { $("pesan").textContent = "Gagal membuat PDF: " + e.message; $("pesan").classList.add("salah"); }
+      btn.disabled = false;
+    }, 30));
+  } catch (e) { $("pesan").textContent = e.message; }
+}
+$("btnKelas").onclick = () => unduh($("btnKelas"), () => pdfKelas($("pilKelas").value));
+$("btnGuru").onclick = () => unduh($("btnGuru"), () => pdfGuru($("pilGuru").value));
+$("btnSemua").onclick = () => unduh($("btnSemua"), () => pdfSemua());
+function aktif() {
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  $("sub").textContent = J.tahun ? "Tahun Ajaran " + J.tahun : "Jadwal pelajaran";
+  const k0 = $("pilKelas").value, g0 = $("pilGuru").value;
+  $("pilKelas").innerHTML = `<option value="">Semua kelas</option>` + J.rombel.map(r => `<option>${esc(r)}</option>`).join("");
+  $("pilGuru").innerHTML = `<option value="">Semua guru</option>` + daftarGuru().map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+  try { $("pilKelas").value = k0; $("pilGuru").value = g0; } catch (e) {}
+  const ok = !!(window.jspdf && window.jspdf.jsPDF);
+  ["btnKelas", "btnGuru", "btnSemua"].forEach(i => $(i).disabled = !ok);
+  if (!ok) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
+}
+(async function mulai() {
+  logoSiap = muatLogo();
+  let awal = null;
+  try { const c = JSON.parse(localStorage.getItem("jdw_cache") || "null"); if (valid(c)) awal = c; } catch (e) {}
+  if (!awal && typeof JADWAL_BAWAAN !== "undefined") awal = JADWAL_BAWAAN;
+  if (awal) { J = norm(awal); aktif(); } else { $("sub").textContent = "File jadwal-data.js belum ada di GitHub."; }
+  if (typeof API_URL === "undefined" || !API_URL) return;
+  nipSiap = (async () => {   // NIP guru dari Data Guru (data publik)
+    try { const g = await (await fetch(API_URL)).json(); if (g.ok && Array.isArray(g.data)) g.data.forEach(o => { if (o.nama && o.nip) NIP[kunci(o.nama)] = String(o.nip).replace(/\s+/g, ""); }); } catch (e) {}
+  })();
+  try {
+    const j = await (await fetch(API_URL + "?aksi=jadwal")).json();
+    if (j.ok && valid(j.data)) { J = norm(j.data); aktif(); try { localStorage.setItem("jdw_cache", JSON.stringify(j.data)); } catch (e) {} }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
