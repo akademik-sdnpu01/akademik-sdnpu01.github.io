@@ -33,6 +33,7 @@
   input:focus { outline:2px solid var(--aksen); }
   input[readonly] { opacity:.7; }
   button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.8rem 1.1rem; font-weight:600; }
+  .kartu a { color:var(--aksen); text-decoration:none; font-weight:500; }
   .utama { background:var(--aksen); color:#fff; width:100%; }
   .abu { background:var(--isian); color:var(--teks); }
   .teks-btn { background:transparent; color:var(--aksen); padding:.5rem; }
@@ -71,11 +72,28 @@
   <!-- Masuk -->
   <div id="masuk" hidden>
     <div class="kartu">
-      <label class="f">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">NIP atau username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
       <label class="f">Password<div class="sandi"><input id="sandi" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
       <button class="utama" id="btnMasuk" type="button">Masuk ke Ruang Guru</button>
       <p class="pesan" id="pesanMasuk" role="status"></p>
-      <p class="ket" style="text-align:center;margin:.2rem 0 0">Lupa password? Hubungi Wakil Kepala Sekolah Bidang Akademik untuk reset.</p>
+      <p class="ket" style="text-align:center;margin:.4rem 0 0"><a href="#" id="bukaPulih">Aktivasi akun / Lupa password</a></p>
+    </div>
+    <div class="kartu" id="pulih" hidden>
+      <h2 style="margin:0 0 .2rem">Aktivasi akun / Lupa password</h2>
+      <div id="pulih1">
+        <p class="ket" style="margin:0 0 .6rem">Kode verifikasi dikirim ke email yang terdaftar.</p>
+        <label class="f">NIP<input id="pNip" inputmode="numeric" autocomplete="username" maxlength="25" placeholder="18 angka"></label>
+        <button class="utama" id="btnKode" type="button">Kirim kode</button>
+      </div>
+      <div id="pulih2" hidden>
+        <p class="ket" style="margin:0 0 .6rem" id="infoKode"></p>
+        <label class="f">Kode 6 angka<input id="pKode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <label class="f">Password baru (minimal 8 karakter)<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Ulangi password<div class="sandi"><input id="pSandi2" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <button class="utama" id="btnPakaiKode" type="button">Simpan password dan masuk</button>
+      </div>
+      <p class="pesan" id="pesanPulih" role="status"></p>
+      <p class="ket" style="text-align:center;margin:.2rem 0 0"><a href="#" id="tutupPulih">Kembali ke halaman masuk</a></p>
     </div>
   </div>
 
@@ -161,6 +179,30 @@ async function masuk() {
   $("btnMasuk").disabled = false;
 }
 $("btnMasuk").onclick = masuk;
+/* Aktivasi akun dan lupa password lewat kode email */
+function bukaPulih(b) { $("pulih").hidden = !b; document.querySelector("#masuk .kartu").hidden = b; pesan("pesanPulih", ""); if (b) { $("pulih1").hidden = false; $("pulih2").hidden = true; $("pNip").value = $("user").value.replace(/\D/g, ""); } }
+$("bukaPulih").onclick = e => { e.preventDefault(); bukaPulih(true); };
+$("tutupPulih").onclick = e => { e.preventDefault(); bukaPulih(false); };
+$("btnKode").onclick = async () => {
+  const nip = $("pNip").value.replace(/\D/g, "");
+  if (nip.length < 10) return pesan("pesanPulih", "Isi NIP dengan benar.", "salah");
+  $("btnKode").disabled = true; pesan("pesanPulih", "Mengirim kode...");
+  try {
+    token = ""; const j = await api("mintakode", { nip });
+    $("infoKode").textContent = "Kode dikirim ke " + j.email + ". Berlaku 15 menit.";
+    $("pulih1").hidden = true; $("pulih2").hidden = false; pesan("pesanPulih", ""); $("pKode").focus();
+  } catch (e) { pesan("pesanPulih", e.message, "salah"); }
+  $("btnKode").disabled = false;
+};
+$("btnPakaiKode").onclick = async () => {
+  if ($("pSandi").value !== $("pSandi2").value) return pesan("pesanPulih", "Password tidak sama.", "salah");
+  $("btnPakaiKode").disabled = true; pesan("pesanPulih", "Menyimpan...");
+  try {
+    token = ""; const j = await api("pakaikode", { nip: $("pNip").value.replace(/\D/g, ""), kode: $("pKode").value, sandi: $("pSandi").value });
+    setToken(j.token); ["pKode", "pSandi", "pSandi2"].forEach(i => $(i).value = ""); bukaPulih(false); await muatProfil();
+  } catch (e) { pesan("pesanPulih", e.message, "salah"); }
+  $("btnPakaiKode").disabled = false;
+};
 $("sandi").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
 
 $("form").addEventListener("submit", async ev => {
