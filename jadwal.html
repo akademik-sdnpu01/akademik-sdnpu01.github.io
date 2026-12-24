@@ -112,7 +112,8 @@
   <div id="isi"></div>
   <p class="pesan" id="pesan" role="status"></p>
 
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.001</footer>
+  <p style="text-align:center;margin:1rem 0 0"><a href="jadwal-pdf" style="color:var(--aksen);text-decoration:none;font-weight:500">Unduh PDF</a></p>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.24.001</footer>
 </div>
 
 <script src="config.js"></script>
@@ -137,6 +138,7 @@ function guruDari(r, k) {
 }
 const paralelDari = k => (J.paralel || []).filter(p => p.kode === k);
 const ajarkah = (r, k, g) => !!k && (guruDari(r, k) === g || paralelDari(k).some(p => p.guru === g));
+const guruTeks = (r, k) => { const g = guruDari(r, k), pr = paralelDari(k); return pr.length ? ["Islam: " + pendek(g)].concat(pr.map(p => p.label + ": " + pendek(p.guru))).join(" · ") : g; };
 const pendek = n => { const a = String(n).split(","); return a[0].trim().split(/\s+/).slice(0, 2).join(" "); };
 const warnaKode = k => { const i = J.mapel.findIndex(m => m.kode === k); const m = mapelDari(k); if (m && /^#[0-9a-f]{6}$/i.test(m.warna || "")) return `--c:${m.warna}`; return m && m.jenis === "lain" ? "" : `--c:hsl(${(i * 47 + 205) % 360} 68% 46%)`; };
 function sel(h, r, i) { return (J.sel[HARI[h]] && J.sel[HARI[h]][r] && J.sel[HARI[h]][r][i]) || ""; }
@@ -180,7 +182,7 @@ function tampilKelas() {
   const rk = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
   return `<div class="alat">${pilihan(J.rombel.map(x => x), r, "pilR")}</div>
   <div class="kartu"><table>${kepalaHari()}<tbody>${barisJam(i => HARI.map((h, hi) => selMapel(sel(hi, r, i))).join(""), null, 5)}</tbody></table></div>
-  <p class="jml">Wali kelas: <b>${esc(J.wali[r] || "-")}</b> &middot; <b>${total}</b> JP per pekan</p>
+  <p class="jml">Wali kelas: <b>${esc(J.wali[r] || "-")}</b><br>Total <b>${total}</b> JP per pekan</p>
   <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(k)}" title="${esc(mapelDari(k).nama)}">${esc(k)} <b>${cnt[k]}</b></span>`).join("")}</div>`;
 }
 function tampilGuru() {
@@ -229,7 +231,7 @@ function tampilHariIni() {
     if (mode === "kelas") {
       const k = sel(hi, nilai, i), m = mapelDari(k);
       if (!k) return;
-      isi = `<div class="i"><b>${esc(m ? m.nama : k)}</b><small>${esc([guruDari(nilai, k)].concat(paralelDari(k).map(p => p.label + ": " + pendek(p.guru))).filter(Boolean).join(" · "))}</small></div><span class="k" style="${warnaKode(k)}">${esc(k)}</span>`;
+      isi = `<div class="i"><b>${esc(m ? m.nama : k)}</b><small>${esc(guruTeks(nilai, k))}</small></div><span class="k" style="${warnaKode(k)}">${esc(k)}</span>`;
     } else {
       const h = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => ajarkah(o.r, o.k, nilai));
       if (!h.length) return;
@@ -264,7 +266,8 @@ $("isi").addEventListener("change", e => {
 });
 
 const valid = d => d && Array.isArray(d.rombel) && d.rombel.length && Array.isArray(d.jam) && d.sel;
-function pakai(d) { J = d; gambar(); }
+function norm(d) { d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
+function pakai(d) { J = norm(d); gambar(); }
 (async function mulai() {
   try { const p = JSON.parse(localStorage.getItem("jdw_pilih") || "null"); if (p) { S.rombel = p.rombel || ""; S.guru = p.guru || ""; S.mode = p.mode || "kelas"; if (p.tab) S.tab = p.tab; } } catch (e) {}
   let awal = null;
