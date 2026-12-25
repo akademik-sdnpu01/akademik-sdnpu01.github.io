@@ -26,6 +26,13 @@
   .baris { display:flex; align-items:center; gap:.8rem; padding:.7rem .9rem; }
   .baris + .baris { border-top:1px solid var(--pisah); }
   .lencana { flex:none; min-width:3rem; text-align:center; font-weight:700; font-size:.9rem; color:var(--aksen); background:var(--aksen-lembut); border-radius:10px; padding:.4rem .3rem; }
+  button.baris { width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  button.baris:focus-visible { outline:2px solid var(--aksen); outline-offset:-2px; }
+  .panah { margin-left:auto; flex:none; width:18px; height:18px; color:var(--teks2); transition:transform .2s; }
+  .buka .panah { transform:rotate(90deg); }
+  .nama { margin:0; padding:.2rem .9rem .8rem 4.7rem; list-style:decimal inside; font-size:.92rem; line-height:1.7; display:none; border-top:1px solid var(--pisah); }
+  .nama + .baris, .nama + button.baris { border-top:1px solid var(--pisah); }
+  .buka + .nama { display:block; padding-top:.6rem; }
   .wali b { display:block; font-weight:500; font-size:1rem; line-height:1.25; }
   .wali small { color:var(--teks2); font-size:.8rem; }
   .kosong { color:var(--teks2); text-align:center; padding:2rem 0; }
@@ -66,7 +73,10 @@ async function muat() {
     const per = {}; rombel.forEach(r => (per[tk(r)] = per[tk(r)] || []).push(r));
     $("sub").textContent = (jd && jd.tahun ? "Tahun Ajaran " + jd.tahun + " · " : "") + rombel.length + " rombel";
     $("hasil").innerHTML = Object.keys(per).map(t => `<h2>Kelas ${t}</h2><div class="kartu">` + per[t].map(r =>
-      `<div class="baris"><span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas${jml[r] ? " · " + jml[r].n + " siswa (L " + jml[r].L + ", P " + jml[r].P + ")" : ""}</small></div></div>`).join("") + "</div>").join("") + '<p class="sub" style="margin:1rem .3rem 0">Daftar nama siswa hanya untuk wali kelas (Ruang Guru) dan admin.</p>';
+      (() => { const j = jml[r], ada = j && j.nama && j.nama.length;
+      const isi = `<span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas${j ? " · " + j.n + " siswa (L " + j.L + ", P " + j.P + ")" : ""}</small></div>`;
+      return ada ? `<button type="button" class="baris" aria-expanded="false">${isi}<svg class="panah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><ol class="nama">${j.nama.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<div class="baris">${isi}</div>`; })()).join("") + "</div>").join("") + '<p class="sub" style="margin:1rem .3rem 0">Ketuk kelas untuk melihat nama peserta didik.</p>';
+    $("hasil").querySelectorAll("button.baris").forEach(b => b.addEventListener("click", () => { const o = b.classList.toggle("buka"); b.setAttribute("aria-expanded", o); }));
   } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; }
 }
 muat();
