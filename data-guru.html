@@ -169,7 +169,7 @@ const URUTAN_PIMPINAN = ["kesiswaan", "akademik"];   // urutan Wakasek setelah K
 const URUTAN_MAPEL = ["pai", "pak", "pjok"];          // urutan mata pelajaran di filter Guru Mata Pelajaran
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 /* Rombel per tingkat. Ubah di sini bila jumlah rombel berubah. */
-const ROMBEL = { I:["A","B"], II:["A","B"], III:["A","B","C","D"], IV:["A","B"], V:["A","B","C","D"], VI:["A","B"] };
+let ROMBEL = { I:["A","B"], II:["A","B"], III:["A","B","C","D"], IV:["A","B"], V:["A","B","C","D"], VI:["A","B"] };
 
 const GURU_CONTOH = [
   { nama:"Nama Kepala Sekolah", kelompok:"Pimpinan", peran:"Kepala Sekolah" },
@@ -250,12 +250,31 @@ function kelasDariTeks(t) {
     if (/^[A-D]$/.test(b)) hasil.add(a + "-" + b);
     else {
       const i = ROMAN.indexOf(a), j = ROMAN.indexOf(b);
-      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) ROMBEL[ROMAN[k]].forEach(l => hasil.add(ROMAN[k] + "-" + l));
+      for (let k = Math.min(i, j); k <= Math.max(i, j); k++) (ROMBEL[ROMAN[k]] || []).forEach(l => hasil.add(ROMAN[k] + "-" + l));
     }
   }
   return [...hasil].sort((x, y) => urutKelas(x) - urutKelas(y));
 }
-const kelasDiajar = g => kelasDariTeks(bagian(g).filter(p => !adaStruktural(p)).join(" "));
+let PAK_KELAS = [];   // dari jadwal: { guru, kelas:[...] } untuk PAK yang kelasnya dipilih
+const kunciNama = x => String(x || "").split(",")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+const kelasDiajar = g => {
+  const h = new Set();
+  bagian(g).filter(p => !adaStruktural(p)).forEach(p => {
+    const pk = /^guru\s+pak\b/i.test(p) && PAK_KELAS.find(x => kunciNama(x.guru) === kunciNama(g.nama));
+    (pk ? pk.kelas : kelasDariTeks(p)).forEach(k => h.add(k));
+  });
+  return [...h].sort((x, y) => urutKelas(x) - urutKelas(y));
+};
+async function sinkronJadwal() {   // rombel dan kelas PAK mengikuti data Jadwal
+  if (!API_URL) return;
+  try {
+    const j = (await (await fetch(API_URL + "?aksi=jadwal")).json()).data;
+    if (j && Array.isArray(j.rombel) && j.rombel.length) {
+      const R = {}; j.rombel.forEach(x => { const m = /^(VI|IV|V|III|II|I)-([A-Z])$/.exec(x); if (m) (R[m[1]] = R[m[1]] || []).push(m[2]); }); ROMBEL = R;
+    }
+    PAK_KELAS = ((j && j.paralel) || []).filter(p => Array.isArray(p.kelas)).map(p => ({ guru: p.guru, kelas: p.kelas }));
+  } catch (e) {}
+}
 const kunciKelas = g => { const k = kelasDariTeks(bagian(g).filter(adaKelas).join(" ")); return k.length ? urutKelas(k[0]) : 999; };
 const kunciMapel = g => {
   const p = bagian(g).find(adaMapel) || "", s = URUTAN_MAPEL.findIndex(x => p.toLowerCase().includes(x)), k = kelasDariTeks(p);
@@ -412,6 +431,7 @@ async function muat() {
       }
     }
   }
+  await sinkronJadwal();
   buatChips();
   tampil();
 }

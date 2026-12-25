@@ -405,16 +405,21 @@ function pdfSemua() {
   J.rombel.forEach((r, i) => { doc.text(r + " = " + (kapital(J.wali[r]) || "-"), M + Math.floor(i / pk) * 47, yb + 4.8 + (i % pk) * 4.1); });
   const gx = M + 148;
   doc.setFont(FP, "bold"); doc.setFontSize(7.5); doc.text("Guru Mata Pelajaran", gx, yb);
-  const baris = [], KLS = [];
-  J.guruMapel.forEach(g => baris.push({ kode: g.kode, teks: (g.kode === "PA" && paralelDari("PA").length ? "Islam: " : "") + kapital(g.guru), kls: "Kelas " + daftarTk(g.tingkat) }));
-  (J.paralel || []).forEach(p => baris.push({ kode: p.kode, teks: p.label + ": " + kapital(p.guru), kls: Array.isArray(p.kelas) && p.kelas.length < n ? "Kelas " + (p.kelas.join(", ") || "-") : "Kelas I sampai VI" }));
-  doc.setFont(FP, "normal"); doc.setFontSize(7.5);
-  const kx = gx + 10 + Math.max(...baris.map(b => doc.getTextWidth(b.teks))) + 5, kmax = W - M - 72 - kx;
+  const rentangTk = a => { const t = [...a].sort((x, y) => x - y); return t.length > 1 && t.length === t[t.length - 1] - t[0] + 1 ? ROMAWI[t[0]] + "-" + ROMAWI[t[t.length - 1]] : t.map(x => ROMAWI[x]).join(", "); };
+  const baris = [], ROM = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
+  const ringkas = ls => {   // I-A, III-D, IV-A&B
+    const g = {}; ls.slice().sort((a, b) => ROM[a.split("-")[0]] - ROM[b.split("-")[0]] || a.localeCompare(b)).forEach(k => { const [t, r] = k.split("-"); (g[t] = g[t] || []).push(r); });
+    return Object.keys(g).map(t => t + "-" + g[t].join("&")).join(", ");
+  };
+  J.guruMapel.forEach(g => baris.push({ kode: g.kode, teks: (g.kode === "PA" ? "PAI" : g.kode) + ": " + kapital(g.guru) + " (Kelas " + rentangTk(g.tingkat) + ")" }));
+  (J.paralel || []).forEach(p => baris.push({ kode: p.kode, teks: (/kristen/i.test(p.label) ? "PAK" : p.label) + ": " + kapital(p.guru) + " (Kelas " + (Array.isArray(p.kelas) && p.kelas.length < n ? (ringkas(p.kelas) || "-") : "I-VI") + ")" }));
+  const lebar = sx0 => sx0 - (gx + 10) - 3;
   baris.forEach((b, i) => {
     const cy = yb + 2.5 + i * 5.6, m = mapelDari(b.kode), w0 = m && hex(m.warna);
     lineRect(gx, cy, 8, 4.7, w0 || [225, 225, 225]); tengah(b.kode, gx, cy, 8, 4.7, 5.2, true);
-    doc.setFont(FP, "normal"); doc.setFontSize(7.5); doc.setTextColor(...HITAM); doc.text(b.teks, gx + 10, cy + 3.2);
-    doc.splitTextToSize(b.kls, kmax).slice(0, 2).forEach((t, j) => doc.text(t, kx, cy + 3.2 - (j ? 0 : 0) + j * 3));
+    doc.setFont(FP, "normal"); doc.setFontSize(7.5); doc.setTextColor(...HITAM);
+    const L = doc.splitTextToSize(b.teks, lebar(W - M - 72)).slice(0, 2);
+    L.forEach((t, j) => doc.text(t, gx + 10, cy + 2.35 + 1.0 - (L.length - 1) * 1.35 + j * 2.7));
   });
   const sx = W - M - 70;
   doc.setFont(FP, "normal"); doc.setFontSize(9); doc.setTextColor(...HITAM);

@@ -917,6 +917,14 @@ function gambarSiswa() {
   const L = a.filter(o => o.jk === "L").length, ag = {}; a.forEach(o => { if (o.agama) ag[o.agama] = (ag[o.agama] || 0) + 1; });
   $("ringkasSiswa").textContent = siswa.length ? `${a.length} siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") : "";
   if (!siswa.length) { $("hasilSiswa").innerHTML = '<div class="kosong">Belum ada data siswa. Tekan Impor Excel.</div>'; return; }
+  if (!k && !q) {   // rekap per rombel; ketuk untuk membuka daftar siswa
+    const wali = {}; (data || []).forEach(g => String(g.peran || "").split(/\s*;\s*/).forEach(p => { const m = /^guru\s+kelas\s+((?:VI|IV|V|III|II|I)-[A-Z])\b/i.exec(p); if (m) wali[m[1].toUpperCase()] = g.nama.split(",")[0]; }));
+    const per = {}; siswa.forEach(o => { const x = per[o.rombel] = per[o.rombel] || { n: 0, L: 0, K: 0 }; x.n++; if (o.jk === "L") x.L++; if (o.agama === "Kristen") x.K++; });
+    const urut = Object.keys(per).sort((x, y) => (ROM_URUT.indexOf(x) < 0 ? 99 : ROM_URUT.indexOf(x)) - (ROM_URUT.indexOf(y) < 0 ? 99 : ROM_URUT.indexOf(y)));
+    $("hasilSiswa").innerHTML = '<div class="daftar">' + urut.map(r => { const x = per[r];
+      return `<button class="row" type="button" data-r="${esc(r)}"><span class="av" style="font-size:.78rem">${esc(r)}</span><span class="t"><b>${x.n} siswa</b><small>L ${x.L}, P ${x.n - x.L}${x.K ? " · Kristen " + x.K : ""} · Wali: ${esc(wali[r] || "-")}</small></span></button>`; }).join("") + "</div>";
+    return;
+  }
   const tampil = a.slice(0, 200);
   $("hasilSiswa").innerHTML = '<div class="daftar">' + tampil.map(o =>
     `<button class="row" type="button" data-k="${esc(kunciSis(o))}"><span class="av" style="font-size:.78rem">${esc(o.rombel)}</span>
@@ -936,6 +944,7 @@ function bukaSiswa(o) {
 }
 $("btnTambahSiswa").onclick = () => bukaSiswa(null);
 $("btnBatalSiswa").onclick = () => $("dlgSiswa").close();
+$("hasilSiswa").addEventListener("click", e => { const rb = e.target.closest("[data-r]"); if (rb) { $("pilKelasSiswa").value = rb.dataset.r; gambarSiswa(); } });
 $("hasilSiswa").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) bukaSiswa(siswa.find(o => kunciSis(o) === b.dataset.k)); });
 $("formSiswa").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, d = {}; ["nama","nisn","nipd","rombel","jk","tempat","tgl","agama","ortu","hp","catatan"].forEach(n => d[n] = f.elements[n].value); d.lama = siswaLama;
