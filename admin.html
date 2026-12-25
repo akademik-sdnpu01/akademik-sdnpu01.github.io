@@ -224,7 +224,7 @@
     <div id="tabKelas" hidden>
       <p class="ket">Nama siswa tampil di Data Rombel. Data lainnya hanya untuk admin dan wali kelas.</p>
       <div class="bar"><input id="cariSiswa" type="search" placeholder="Cari nama atau NISN" aria-label="Cari siswa"><select id="pilKelasSiswa" aria-label="Kelas" style="width:auto;margin:0"></select></div>
-      <div class="aksi" style="margin:.2rem 0 .6rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah kelas ini</button><button class="abu kecil" type="button" id="btnLihatWali">Lihat sebagai wali</button></div>
+      <div class="aksi" style="margin:.2rem 0 .6rem;display:grid;grid-template-columns:1fr 1fr;gap:.5rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnUnduhSiswa">Unduh Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah kelas ini</button><button class="abu kecil" type="button" id="btnLihatWali">Lihat sebagai wali</button></div>
       <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .6rem"></p>
       <div id="hasilSiswa"></div>
     </div>
@@ -1045,6 +1045,24 @@ function muatXlsx() {
     s.onload = ok; s.onerror = () => gagal(new Error("Pustaka Excel gagal dimuat. Periksa internet.")); document.head.appendChild(s);
   });
 }
+$("btnUnduhSiswa").onclick = async () => {   // data terbaru dari server; mengikuti pilihan kelas
+  const tombol = $("btnUnduhSiswa"); tombol.disabled = true; pesan($("pesanPanel"), "Menyiapkan Excel...");
+  try {
+    await muatXlsx(); await ambilSiswa();
+    const k = $("pilKelasSiswa").value, a = siswa.filter(o => !k || o.rombel === k).sort((x, y) => urutRombel(x.rombel, y.rombel) || x.nama.localeCompare(y.nama, "id"));
+    if (!a.length) throw new Error("Belum ada data siswa.");
+    const judul = ["No","Kelas","Nama","JK","NISN","No. Induk","Tempat Lahir","Tanggal Lahir","Agama","Nama Orang Tua","No HP","ABK","Perlu Pendampingan","Catatan"];
+    const isi = a.map((o, i) => [i + 1, o.rombel, o.nama, o.jk, o.nisn, o.nipd, o.tempat, tglId(o.tgl), o.agama, o.ortu, o.hp, o.abk ? "Ya" : "", o.perhatian ? "Ya" : "", o.catatan].map(v => v == null ? "" : v));
+    const ws = XLSX.utils.aoa_to_sheet([judul].concat(isi));
+    ws["!cols"] = [5,7,34,4,13,11,14,13,10,24,15,6,18,30].map(w => ({ wch: w }));
+    ws["!autofilter"] = { ref: ws["!ref"] };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data Siswa");
+    const d = new Date(), tgl = [d.getDate(), d.getMonth() + 1].map(n => String(n).padStart(2, "0")).join("-") + "-" + d.getFullYear();
+    XLSX.writeFile(wb, "Data Siswa " + (k ? k + " " : "") + tgl + ".xlsx");
+    pesan($("pesanPanel"), a.length + " siswa diunduh.");
+  } catch (e) { pesan($("pesanPanel"), e.message, true); }
+  tombol.disabled = false;
+};
 function selTeks(v) {
   if (v instanceof Date) { const t = new Date(v.getTime() + 12 * 3600 * 1000); return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0"); }
   return v == null ? "" : String(v).trim();
