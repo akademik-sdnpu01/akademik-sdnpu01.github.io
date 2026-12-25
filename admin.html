@@ -109,6 +109,9 @@
   .jk { flex:none; width:1.15rem; height:1.15rem; border-radius:50%; margin:0 .25rem; }
   .jk.L { background:#2f7df6; }
   .jk.P { background:#f0589b; }
+  .td { font-style:normal; font-size:.7rem; margin-left:.3rem; vertical-align:.1em; }
+  .td.a { color:#8b5cf6; }
+  .td.p { color:#f08c00; }
   .sis { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
   .sis b { font-weight:600; }
   .sis small { display:block; color:var(--teks2, #6c6c70); font-size:.85rem; }
@@ -324,6 +327,8 @@
     <label class="f">Agama<select name="agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option></select></label>
     <label class="f">Nama orang tua atau wali<input name="ortu" maxlength="80"></label>
     <label class="f">No HP orang tua<input name="hp" inputmode="tel" maxlength="20"></label>
+    <label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .6rem"><input name="abk" type="checkbox" style="width:auto;margin:0"><span><i class="td a" style="margin:0">&#9733;</i> ABK</span></label>
+    <label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem"><input name="perhatian" type="checkbox" style="width:auto;margin:0"><span><i class="td p" style="margin:0">&#9670;</i> Perlu pendampingan</span></label>
     <label class="f">Catatan<input name="catatan" maxlength="200"></label>
     <p class="pesan" id="pesanSiswa" role="status"></p>
     <div class="aksi"><button class="abu" type="button" id="btnBatalSiswa">Batal</button><button class="utama" type="submit">Simpan</button></div>
@@ -397,6 +402,7 @@
 
 <script>
 window.addEventListener("error", function (e) {
+  if (e.target && e.target.tagName === "LINK") return;   // font gagal dimuat bukan galat
   var d = document.getElementById("galat");
   if (!d) { d = document.createElement("pre"); d.id = "galat"; d.style.cssText = "white-space:pre-wrap;color:#d70015;font-size:.8rem;padding:.6rem;margin:1rem;background:#fff;border-radius:10px"; document.body.appendChild(d); }
   d.textContent += "Galat: " + (e.message || (e.target && e.target.src ? "gagal memuat " + e.target.src : "tak dikenal")) + "\n";
@@ -900,6 +906,8 @@ function gambarJad() {
 /* ---------- Data siswa (Siswa) ---------- */
 let siswa = [], sisDimuat = false;
 const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
+const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu pendampingan" aria-label="Perlu pendampingan">\u25c6</i>' : "");
+const ketTanda = a => { const x = a.filter(o => o.abk).length, y = a.filter(o => o.perhatian).length; return (x ? " \u00b7 \u2605 ABK " + x : "") + (y ? " \u00b7 \u25c6 Pendampingan " + y : ""); };
 const kunciSis = o => o.nisn || ("n" + o.nipd);
 const tglId = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : (t || "");
 const urutRombel = (a, b) => (jadTk(a) - jadTk(b)) || a.localeCompare(b);
@@ -926,7 +934,7 @@ function gambarSiswa() {
   const q = $("cariSiswa").value.trim().toLowerCase();
   const a = siswa.filter(o => (!k || o.rombel === k) && (!q || (o.nama + " " + o.nisn + " " + o.nipd).toLowerCase().indexOf(q) >= 0));
   const L = a.filter(o => o.jk === "L").length, ag = {}; a.forEach(o => { if (o.agama) ag[o.agama] = (ag[o.agama] || 0) + 1; });
-  $("ringkasSiswa").textContent = siswa.length ? `${a.length} siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") : "";
+  $("ringkasSiswa").textContent = siswa.length ? `${a.length} siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") + ketTanda(a) : "";
   if (!siswa.length) { $("hasilSiswa").innerHTML = '<div class="kosong">Belum ada data siswa. Tekan Impor Excel.</div>'; return; }
   if (!k && !q) {   // rekap per rombel; ketuk untuk membuka daftar siswa
     const wali = petaWali(data);
@@ -938,7 +946,7 @@ function gambarSiswa() {
   const tampil = a.slice(0, 200);
   $("hasilSiswa").innerHTML = '<div class="daftar">' + tampil.map(o =>
     `<button class="row" type="button" data-k="${esc(kunciSis(o))}">${jkIkon(o.jk)}
-      <span class="t"><b>${esc(o.nama)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " · NISN " + (o.nisn || "-"))}</small><small>${esc([k ? "" : o.rombel, tglId(o.tgl), o.agama].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>"
+      <span class="t"><b>${esc(o.nama)}${tanda(o)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " · NISN " + (o.nisn || "-"))}</small><small>${esc([k ? "" : o.rombel, tglId(o.tgl), o.agama].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>"
     + (a.length > tampil.length ? `<p class="ket" style="text-align:center">Tampil ${tampil.length} dari ${a.length}. Pilih kelas atau ketik nama.</p>` : "");
 }
 $("cariSiswa").addEventListener("input", gambarSiswa);
@@ -954,8 +962,8 @@ $("btnSimpanKelas").onclick = () => { const dari = $("pilKelasSiswa").value, ke 
 $("btnHapusKelas").onclick = () => { const k = $("pilKelasSiswa").value, n = siswa.filter(o => o.rombel === k).length; kerjaKelas({ dari: k, hapus: true }, "Hapus " + n + " siswa kelas " + k + "? Tidak bisa dibatalkan."); };
 function gambarWali() {
   const r = $("pilWali").value, a = siswa.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
-  $("ringkasWali").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` : "Belum ada data siswa untuk kelas ini.";
-  $("daftarWali").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tglId(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
+  $("ringkasWali").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
+  $("daftarWali").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tglId(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
     + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${esc(o.hp || "")}</small>` : "") + "</div></div>").join("");
 }
 $("btnLihatWali").onclick = () => {
@@ -972,6 +980,7 @@ function bukaSiswa(o) {
   siswaLama = o ? kunciSis(o) : "";
   $("judulSiswa").textContent = o ? "Ubah siswa" : "Tambah siswa";
   ["nama","nisn","nipd","rombel","jk","tempat","tgl","agama","ortu","hp","catatan"].forEach(n => { if (f.elements[n]) f.elements[n].value = o ? (o[n] || "") : ""; });
+  f.elements.abk.checked = !!(o && o.abk); f.elements.perhatian.checked = !!(o && o.perhatian);
   if (!o && $("pilKelasSiswa").value) f.elements.rombel.value = $("pilKelasSiswa").value;
   $("btnHapusSiswa").hidden = !o; $("dlgSiswa").showModal();
 }
@@ -980,7 +989,7 @@ $("btnBatalSiswa").onclick = () => $("dlgSiswa").close();
 $("hasilSiswa").addEventListener("click", e => { const rb = e.target.closest("[data-r]"); if (rb) { $("pilKelasSiswa").value = rb.dataset.r; gambarSiswa(); } });
 $("hasilSiswa").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) bukaSiswa(siswa.find(o => kunciSis(o) === b.dataset.k)); });
 $("formSiswa").addEventListener("submit", async e => {
-  e.preventDefault(); const f = e.target, d = {}; ["nama","nisn","nipd","rombel","jk","tempat","tgl","agama","ortu","hp","catatan"].forEach(n => d[n] = f.elements[n].value); d.lama = siswaLama;
+  e.preventDefault(); const f = e.target, d = {}; ["nama","nisn","nipd","rombel","jk","tempat","tgl","agama","ortu","hp","catatan"].forEach(n => d[n] = f.elements[n].value); d.lama = siswaLama; d.abk = f.elements.abk.checked; d.perhatian = f.elements.perhatian.checked;
   pesan($("pesanSiswa"), "Menyimpan...");
   try { await api("simpansiswa", d); $("dlgSiswa").close(); await muatSiswa(); } catch (err) { pesan($("pesanSiswa"), err.message, true); }
 });

@@ -36,6 +36,9 @@
   .jk { flex:none; width:1.15rem; height:1.15rem; border-radius:50%; margin:0 .25rem; }
   .jk.L { background:#2f7df6; }
   .jk.P { background:#f0589b; }
+  .td { font-style:normal; font-size:.7rem; margin-left:.3rem; vertical-align:.1em; }
+  .td.a { color:#8b5cf6; }
+  .td.p { color:#f08c00; }
   .sis { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
   .sis b { font-weight:600; }
   .sis small { display:block; color:var(--teks2); font-size:.85rem; }
@@ -176,6 +179,8 @@ async function muatProfil() {
   muatSiswaKelas();
 }
 const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
+const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu pendampingan" aria-label="Perlu pendampingan">\u25c6</i>' : "");
+const ketTanda = a => { const x = a.filter(o => o.abk).length, y = a.filter(o => o.perhatian).length; return (x ? " \u00b7 \u2605 ABK " + x : "") + (y ? " \u00b7 \u25c6 Pendampingan " + y : ""); };
 let siswaKelas = [];
 function kosongkanSiswa() { siswaKelas = []; $("daftarSiswa").innerHTML = ""; $("ringkasSiswa").textContent = ""; $("pilSiswaKelas").innerHTML = ""; $("kartuSiswa").hidden = true; }
 async function muatSiswaKelas() {
@@ -188,9 +193,9 @@ async function muatSiswaKelas() {
 }
 function gambarSiswaKelas() {
   const r = $("pilSiswaKelas").value, a = siswaKelas.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
-  $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` : "Belum ada data siswa untuk kelas ini.";
+  $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
   const tgl = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : t;
-  $("daftarSiswa").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tgl(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
+  $("daftarSiswa").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tgl(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
     + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${o.hp ? `<a href="https://wa.me/${esc(o.hp)}">${esc(o.hp)}</a>` : ""}</small>` : "") + "</div></div>").join("");
 }
 $("pilSiswaKelas").addEventListener("change", gambarSiswaKelas);
