@@ -141,6 +141,7 @@
     <p class="ket">Perubahan langsung tersimpan di Google Sheets dan tampil di Data Guru.</p>
     <div class="bar">
       <input id="cari" type="search" placeholder="Cari nama atau jabatan" aria-label="Cari">
+      <button class="abu kecil" id="btnKontak" type="button">Impor kontak</button>
       <button class="utama kecil" id="btnTambah" type="button">Tambah</button>
     </div>
     <div id="hasil"></div>
@@ -256,6 +257,15 @@
   </form>
 </dialog>
 
+<dialog id="dlgKontak">
+  <h2>Impor email dan HP guru</h2>
+  <p class="ket" style="margin:0 0 .6rem">Pilih satu atau beberapa berkas Excel. Kolom dikenali dari judulnya (Nama, Email, HP). Guru dicocokkan lewat nama.</p>
+  <input id="berkasKontak" type="file" accept=".xlsx,.xls,.csv" multiple style="margin-bottom:.6rem">
+  <div id="pratinjauKontak" class="ket" style="margin:.4rem 0;line-height:1.5"></div>
+  <label style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0"><input type="checkbox" id="timpaKontak"> <span class="ket" style="margin:0">Timpa data yang sudah terisi</span></label>
+  <p class="pesan" id="pesanKontak" role="status"></p>
+  <div class="aksi"><button class="abu" type="button" id="btnBatalKontak">Tutup</button><button class="utama" type="button" id="btnJalankanKontak" disabled>Impor</button></div>
+</dialog>
 <dialog id="dlgImpor">
   <h2>Impor data siswa</h2>
   <p class="ket" style="margin:0 0 .6rem">Berkas Excel atau CSV. Kolom dikenali dari judulnya: Nama, NISN, NIPD, JK, Tempat Lahir, Tanggal Lahir, Rombel Saat Ini.</p>
@@ -935,6 +945,44 @@ $("formSiswa").addEventListener("submit", async e => {
 $("btnHapusSiswa").onclick = async () => {
   const o = siswa.find(x => kunciSis(x) === siswaLama); if (!o || !confirm("Hapus " + o.nama + "?")) return;
   try { await api("hapussiswa", { kunci: siswaLama }); $("dlgSiswa").close(); await muatSiswa(); } catch (err) { pesan($("pesanSiswa"), err.message, true); }
+};
+
+/* Impor kontak guru */
+let kontakBaris = [];
+function bacaKontak(wb) {
+  const out = [];
+  wb.SheetNames.forEach(n => {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: "" });
+    for (let i = 0; i < Math.min(rows.length, 20); i++) {
+      const h = rows[i].map(c => String(c).trim().toLowerCase()), f = re => h.findIndex(x => re.test(x));
+      const cn = f(/^nama/), ce = f(/e-?mail/), ch = f(/^(no\.? ?)?(hp|telepon|telp|wa|whatsapp)\b/);
+      if (cn >= 0 && (ce >= 0 || ch >= 0)) { rows.slice(i + 1).forEach(r => { const o = { nama: String(r[cn]).trim(), email: ce >= 0 ? String(r[ce]).trim() : "", hp: ch >= 0 ? String(r[ch]).replace(/\D/g, "") : "" }; if (o.nama && (o.email || o.hp)) out.push(o); }); break; }
+    }
+  });
+  return out;
+}
+$("btnKontak").onclick = () => { $("berkasKontak").value = ""; $("pratinjauKontak").textContent = ""; $("timpaKontak").checked = false; $("btnJalankanKontak").disabled = true; pesan($("pesanKontak"), ""); kontakBaris = []; $("dlgKontak").showModal(); };
+$("btnBatalKontak").onclick = () => $("dlgKontak").close();
+$("berkasKontak").addEventListener("change", async e => {
+  pesan($("pesanKontak"), "Membaca berkas..."); kontakBaris = [];
+  try {
+    await muatXlsx();
+    for (const f of e.target.files) kontakBaris = kontakBaris.concat(bacaKontak(XLSX.read(await f.arrayBuffer(), { type: "array" })));
+    const em = kontakBaris.filter(o => o.email).length, hp = kontakBaris.filter(o => o.hp).length;
+    if (!kontakBaris.length) throw new Error("Kolom Nama dan Email atau HP tidak ditemukan.");
+    $("pratinjauKontak").innerHTML = `Terbaca <b>${em}</b> email dan <b>${hp}</b> nomor HP.`; $("btnJalankanKontak").disabled = false; pesan($("pesanKontak"), "");
+  } catch (err) { pesan($("pesanKontak"), err.message, true); $("btnJalankanKontak").disabled = true; }
+});
+$("btnJalankanKontak").onclick = async () => {
+  $("btnJalankanKontak").disabled = true; pesan($("pesanKontak"), "Mengimpor...");
+  try {
+    const j = await api("impkontak", { baris: kontakBaris, timpa: $("timpaKontak").checked });
+    let t = `Selesai: ${j.email} email dan ${j.wa} HP terisi.`;
+    if (j.tidak.length) t += " Tidak cocok: " + j.tidak.join(", ") + ".";
+    if (j.ambigu.length) t += " Nama ganda: " + j.ambigu.join(", ") + ".";
+    pesan($("pesanKontak"), t); muat();
+  } catch (err) { pesan($("pesanKontak"), err.message, true); }
+  $("btnJalankanKontak").disabled = false;
 };
 
 /* Impor Excel / CSV */
