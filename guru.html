@@ -33,6 +33,9 @@
   input:focus { outline:2px solid var(--aksen); }
   input[readonly] { opacity:.7; }
   button { font:inherit; cursor:pointer; border:0; border-radius:12px; padding:.8rem 1.1rem; font-weight:600; }
+  .sis { padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
+  .sis b { font-weight:600; }
+  .sis small { display:block; color:var(--teks2); font-size:.85rem; }
   .kartu a { color:var(--aksen); text-decoration:none; font-weight:500; }
   .utama { background:var(--aksen); color:#fff; width:100%; }
   .abu { background:var(--isian); color:var(--teks); }
@@ -120,6 +123,13 @@
       </form>
     </div>
 
+    <div class="kartu" id="kartuSiswa" hidden>
+      <h2>Siswa Kelas Saya</h2>
+      <select id="pilSiswaKelas" aria-label="Kelas" hidden></select>
+      <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .4rem"></p>
+      <div id="daftarSiswa"></div>
+    </div>
+
     <div class="kartu">
       <h2>Ganti Password</h2>
       <form id="formSandi" autocomplete="off">
@@ -161,7 +171,24 @@ async function muatProfil() {
   $("info").innerHTML = `Akun: <b>${esc(d.username)}</b><br>Kelompok: <b>${esc(d.kelompok || "-")}</b> &middot; Jabatan: <b>${esc(d.peran || "-")}</b><br>Kelompok dan jabatan diatur oleh admin.`;
   isiAvatar(d.nama, d.foto);
   tampilkan("profil");
+  muatSiswaKelas();
 }
+let siswaKelas = [];
+async function muatSiswaKelas() {
+  try {
+    const j = await api("siswakelas"); siswaKelas = j.data || [];
+    $("pilSiswaKelas").innerHTML = j.rombel.map(r => `<option>${esc(r)}</option>`).join(""); $("pilSiswaKelas").hidden = j.rombel.length < 2;
+    $("kartuSiswa").hidden = false; gambarSiswaKelas();
+  } catch (e) { $("kartuSiswa").hidden = true; }
+}
+function gambarSiswaKelas() {
+  const r = $("pilSiswaKelas").value, a = siswaKelas.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
+  $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` : "Belum ada data siswa untuk kelas ini.";
+  const tgl = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : t;
+  $("daftarSiswa").innerHTML = a.map((o, i) => `<div class="sis"><b>${i + 1}. ${esc(o.nama)}</b><small>${esc([o.jk, tgl(o.tgl), "NISN " + o.nisn, o.agama].filter(x => x && x !== "NISN ").join(" \u00b7 "))}</small>`
+    + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${o.hp ? `<a href="https://wa.me/${esc(o.hp)}">${esc(o.hp)}</a>` : ""}</small>` : "") + "</div>").join("");
+}
+$("pilSiswaKelas").addEventListener("change", gambarSiswaKelas);
 async function mulai() {
   if (typeof API_URL === "undefined" || !API_URL) return tampilkan("belum");
   if (token) { try { await muatProfil(); return; } catch (e) { setToken(""); } }

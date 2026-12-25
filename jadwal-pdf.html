@@ -113,9 +113,9 @@ function opsiGuru() {   // guru yang juga wali kelas dan guru PAK punya dua jadw
   const o = [];
   daftarGuru().forEach(g => {
     const wl = J.rombel.filter(r => J.wali[r] === g), w = wl.length > 0, p = (J.paralel || []).some(q => q.guru === g);
-    if (wl.length > 1 && !p) wl.forEach(r => o.push({ v: g + "||kls:" + r, label: g + " (" + r + ")", g, mode: "kls:" + r }));
-    else if (w && p) { o.push({ v: g + "||kelas", label: g + " (Guru Kelas)", g, mode: "kelas" }); o.push({ v: g + "||pak", label: g + " (Guru Mapel PAK)", g, mode: "pak" }); }
-    else o.push({ v: g, label: g, g, mode: "" });
+    if (wl.length > 1 && !p) o.push({ v: g, label: g, g, modes: wl.map(r => "kls:" + r) });   // satu PDF, satu halaman per kelas
+    else if (w && p) o.push({ v: g, label: g, g, modes: ["kelas", "pak"] });                    // satu PDF, 2 halaman
+    else o.push({ v: g, label: g, g, modes: [""] });
   });
   return o;
 }
@@ -312,7 +312,7 @@ function halamanGuru(P, g, awal, mode) {
   }));
   const mp = new Set(); HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i); if (ajarkah(r, k, g, mode)) mp.add(k); })));
   const namaPel = [...mp].map(k => { const pr = paralelDari(k).filter(q => q.guru === g)[0]; return k === "PA" ? "Pendidikan Agama " + (pr && mode !== "kelas" && !(guruDari("", k) === g) ? pr.label : "Islam") + " dan Budi Pekerti" : namaMapel(k); }).join(", ");
-  judulBlok(P, guruKelas ? kapital(g) + (tunggal ? " (" + tunggal + ")" : "") : "Mata Pelajaran: " + namaPel);
+  judulBlok(P, guruKelas ? "GURU KELAS " + (tunggal || wali.join(" dan ")) : ("MATA PELAJARAN: " + namaPel).toUpperCase());
   grid(P, P.M, P.y, P.W - 2 * P.M, baris);
   tandaTangan(P, { judul: guruKelas ? "Guru Kelas," : "Guru Mata Pelajaran,", nama: g });
 }
@@ -326,8 +326,8 @@ function pdfKelas(r) { const P = mulaiPdf(true, 11); kepala(P); (r ? [r] : J.rom
 function pdfGuru(v) {
   const P = mulaiPdf(true, 11); kepala(P);
   const all = opsiGuru(), pil = v ? all.filter(o => o.v === v) : all;
-  pil.forEach((o, i) => halamanGuru(P, o.g, i === 0, o.mode));
-  return [selesai(P, "Jadwal Guru"), "Jadwal Guru " + (v ? aman(pendek(pil[0].g)) + (pil[0].mode === "pak" ? " PAK" : /^kls:/.test(pil[0].mode) ? " " + pil[0].mode.slice(4) : "") : "Semua") + ".pdf"];
+  let n = 0; pil.forEach(o => o.modes.forEach(m => halamanGuru(P, o.g, n++ === 0, m)));
+  return [selesai(P, "Jadwal Guru"), "Jadwal Guru " + (v ? aman(pendek(pil[0].g)) : "Semua") + ".pdf"];
 }
 
 /* ---------- Semua kelas: satu halaman landscape, format spreadsheet ---------- */
