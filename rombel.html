@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Data Rombel Kelas | Akademik SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --teks:#000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18); --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --teks:#fff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16); --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased;
+    padding:calc(1rem + env(safe-area-inset-top)) 0 calc(2.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 34rem); margin:0 auto; }
+  .kembali { display:inline-flex; align-items:center; gap:.2rem; color:var(--aksen); text-decoration:none; font-size:1.05rem; padding:.4rem .2rem; border-radius:8px; }
+  .kembali svg { width:20px; height:20px; }
+  h1 { margin:.4rem 0 0; font-size:clamp(1.4rem, 7vw, 1.85rem); line-height:1.1; font-weight:700; letter-spacing:-.02em; }
+  .sub { margin:.3rem 0 1rem; color:var(--teks2); font-size:.9rem; }
+  h2 { margin:1.1rem .3rem .4rem; font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--teks2); }
+  .kartu { background:var(--card); border-radius:16px; overflow:hidden; }
+  .baris { display:flex; align-items:center; gap:.8rem; padding:.7rem .9rem; }
+  .baris + .baris { border-top:1px solid var(--pisah); }
+  .lencana { flex:none; min-width:3rem; text-align:center; font-weight:700; font-size:.9rem; color:var(--aksen); background:var(--aksen-lembut); border-radius:10px; padding:.4rem .3rem; }
+  .wali b { display:block; font-weight:500; font-size:1rem; line-height:1.25; }
+  .wali small { color:var(--teks2); font-size:.8rem; }
+  .kosong { color:var(--teks2); text-align:center; padding:2rem 0; }
+</style>
+</head>
+<body>
+<div class="kolom">
+  <a class="kembali" href="./">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    Beranda
+  </a>
+  <h1>Data Rombel Kelas</h1>
+  <p class="sub" id="sub">Memuat...</p>
+  <div id="hasil"></div>
+</div>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
+const ROM = { I:1, II:2, III:3, IV:4, V:5, VI:6 };
+const tk = r => ROM[r.split("-")[0]] || 0;
+const urut = (a, b) => (tk(a) - tk(b)) || a.localeCompare(b);
+
+async function muat() {
+  if (typeof API_URL === "undefined" || !API_URL) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum terhubung.</div>'; return; }
+  try {
+    const [rg, rj] = await Promise.all([fetch(API_URL, { cache:"no-store" }).then(r => r.json()), fetch(API_URL + "?aksi=jadwal").then(r => r.json()).catch(() => null)]);
+    const guru = rg.data || [], jd = rj && rj.data, wali = {};
+    if (jd && jd.wali) Object.keys(jd.wali).forEach(r => { if (jd.wali[r]) wali[r] = jd.wali[r]; });
+    guru.forEach(g => String(g.peran || "").split(/\s*;\s*/).forEach(p => {   // jabatan "Guru Kelas III-A" di Data Guru yang berlaku
+      const m = /^guru\s+kelas\s+((?:VI|IV|V|III|II|I)-[A-Z])\b/i.exec(p); if (m) wali[m[1].toUpperCase()] = g.nama;
+    }));
+    let rombel = jd && Array.isArray(jd.rombel) && jd.rombel.length ? jd.rombel.slice() : Object.keys(wali);
+    rombel = [...new Set(rombel)].sort(urut);
+    if (!rombel.length) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Belum ada data rombel.</div>'; return; }
+    const per = {}; rombel.forEach(r => (per[tk(r)] = per[tk(r)] || []).push(r));
+    $("sub").textContent = (jd && jd.tahun ? "Tahun Ajaran " + jd.tahun + " · " : "") + rombel.length + " rombel";
+    $("hasil").innerHTML = Object.keys(per).map(t => `<h2>Kelas ${t}</h2><div class="kartu">` + per[t].map(r =>
+      `<div class="baris"><span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas</small></div></div>`).join("") + "</div>").join("");
+  } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; }
+}
+muat();
+</script>
+</body>
+</html>
