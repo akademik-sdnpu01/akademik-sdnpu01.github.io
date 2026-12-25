@@ -30,11 +30,23 @@
   button.baris:focus-visible { outline:2px solid var(--aksen); outline-offset:-2px; }
   .panah { margin-left:auto; flex:none; width:18px; height:18px; color:var(--teks2); transition:transform .2s; }
   .buka .panah { transform:rotate(90deg); }
-  .nama { margin:0; padding:.2rem .9rem .8rem 4.7rem; list-style:decimal inside; font-size:.92rem; line-height:1.7; display:none; border-top:1px solid var(--pisah); }
+  .jk { flex:none; width:1.15rem; height:1.15rem; border-radius:50%; margin:0 .25rem; }
+  .jk.L { background:#2f7df6; }
+  .jk.P { background:#f0589b; }
+  .nama { margin:0; padding:.3rem .9rem .5rem; list-style:none; display:none; border-top:1px solid var(--pisah); }
+  .nama li { display:flex; align-items:center; gap:.7rem; padding:.45rem 0; font-size:.98rem; }
+  .nama li + li { border-top:1px solid var(--pisah); }
+  .no { flex:none; width:1.6rem; text-align:right; color:var(--teks2); font-size:.8rem; font-variant-numeric:tabular-nums; }
   .nama + .baris, .nama + button.baris { border-top:1px solid var(--pisah); }
-  .buka + .nama { display:block; padding-top:.6rem; }
+  .buka + .nama { display:block; }
   .wali b { display:block; font-weight:500; font-size:1rem; line-height:1.25; }
   .wali small { color:var(--teks2); font-size:.8rem; }
+  #cari { width:100%; font:inherit; font-size:1rem; color:var(--teks); background:var(--card); border:0; border-radius:12px; padding:.75rem .9rem; margin:0 0 .4rem; outline:none; }
+  #cari:focus-visible { box-shadow:0 0 0 2px var(--aksen); }
+  .hc { display:flex; align-items:center; gap:.7rem; padding:.65rem .9rem; }
+  .hc + .hc { border-top:1px solid var(--pisah); }
+  .hc span.n { flex:1; }
+  .hc .lencana { min-width:2.8rem; font-size:.8rem; padding:.25rem .3rem; }
   .kosong { color:var(--teks2); text-align:center; padding:2rem 0; }
 </style>
 </head>
@@ -46,6 +58,8 @@
   </a>
   <h1>Data Rombel Kelas</h1>
   <p class="sub" id="sub">Memuat...</p>
+  <input id="cari" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa" autocomplete="off" hidden>
+  <div id="hasilCari" hidden></div>
   <div id="hasil"></div>
 </div>
 <script src="config.js"></script>
@@ -53,6 +67,7 @@
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtNama = n => { const i = n.indexOf(","); return i < 0 ? n.toUpperCase() : n.slice(0, i).toUpperCase() + n.slice(i); };
+const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
 const ROM = { I:1, II:2, III:3, IV:4, V:5, VI:6 };
 const tk = r => ROM[r.split("-")[0]] || 0;
 const urut = (a, b) => (tk(a) - tk(b)) || a.localeCompare(b);
@@ -75,7 +90,18 @@ async function muat() {
     $("hasil").innerHTML = Object.keys(per).map(t => `<h2>Kelas ${t}</h2><div class="kartu">` + per[t].map(r =>
       (() => { const j = jml[r], ada = j && j.nama && j.nama.length;
       const isi = `<span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas${j ? " · " + j.n + " siswa (L " + j.L + ", P " + j.P + ")" : ""}</small></div>`;
-      return ada ? `<button type="button" class="baris" aria-expanded="false">${isi}<svg class="panah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><ol class="nama">${j.nama.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : `<div class="baris">${isi}</div>`; })()).join("") + "</div>").join("") + '<p class="sub" style="margin:1rem .3rem 0">Ketuk kelas untuk melihat nama peserta didik.</p>';
+      return ada ? `<button type="button" class="baris" aria-expanded="false">${isi}<svg class="panah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><ol class="nama">${j.nama.map((x, i) => { const nm = Array.isArray(x) ? x[0] : x, jk = Array.isArray(x) ? x[1] : ""; return `<li><span class="no">${i + 1}</span>${jkIkon(jk)}<span>${esc(nm)}</span></li>`; }).join("")}</ol>` : `<div class="baris">${isi}</div>`; })()).join("") + "</div>").join("") + '<p class="sub" style="margin:1rem .3rem 0">Ketuk kelas untuk melihat nama peserta didik. Biru laki-laki, pink perempuan.</p>';
+    const semua = []; rombel.forEach(k => { const j = jml[k]; if (j && j.nama) j.nama.forEach(x => semua.push({ nm: Array.isArray(x) ? x[0] : x, jk: Array.isArray(x) ? x[1] : "", k })); });
+    if (semua.length) {
+      $("cari").hidden = false;
+      $("cari").addEventListener("input", () => {
+        const q = $("cari").value.trim().toLowerCase(), box = $("hasilCari");
+        if (q.length < 3) { box.hidden = true; $("hasil").hidden = false; return; }
+        const a = semua.filter(o => o.nm.toLowerCase().indexOf(q) >= 0).slice(0, 30);
+        $("hasil").hidden = true; box.hidden = false;
+        box.innerHTML = a.length ? '<div class="kartu">' + a.map(o => `<div class="hc">${jkIkon(o.jk)}<span class="n">${esc(o.nm)}</span><span class="lencana">${esc(o.k)}</span></div>`).join("") + "</div>" : '<div class="kosong">Nama tidak ditemukan.</div>';
+      });
+    }
     $("hasil").querySelectorAll("button.baris").forEach(b => b.addEventListener("click", () => { const o = b.classList.toggle("buka"); b.setAttribute("aria-expanded", o); }));
   } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; }
 }
