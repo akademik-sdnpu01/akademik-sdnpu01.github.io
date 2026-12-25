@@ -53,7 +53,8 @@ const urut = (a, b) => (tk(a) - tk(b)) || a.localeCompare(b);
 async function muat() {
   if (typeof API_URL === "undefined" || !API_URL) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum terhubung.</div>'; return; }
   try {
-    const [rg, rj] = await Promise.all([fetch(API_URL, { cache:"no-store" }).then(r => r.json()), fetch(API_URL + "?aksi=jadwal").then(r => r.json()).catch(() => null)]);
+    const [rg, rj, rs] = await Promise.all([fetch(API_URL, { cache:"no-store" }).then(r => r.json()), fetch(API_URL + "?aksi=jadwal").then(r => r.json()).catch(() => null), fetch(API_URL + "?aksi=rombel").then(r => r.json()).catch(() => null)]);
+    const jml = (rs && rs.ok && rs.data) || {};
     const guru = rg.data || [], jd = rj && rj.data, wali = {};
     if (jd && jd.wali) Object.keys(jd.wali).forEach(r => { if (jd.wali[r]) wali[r] = jd.wali[r]; });
     guru.forEach(g => String(g.peran || "").split(/\s*;\s*/).forEach(p => {   // jabatan "Guru Kelas III-A" di Data Guru yang berlaku
@@ -65,7 +66,7 @@ async function muat() {
     const per = {}; rombel.forEach(r => (per[tk(r)] = per[tk(r)] || []).push(r));
     $("sub").textContent = (jd && jd.tahun ? "Tahun Ajaran " + jd.tahun + " · " : "") + rombel.length + " rombel";
     $("hasil").innerHTML = Object.keys(per).map(t => `<h2>Kelas ${t}</h2><div class="kartu">` + per[t].map(r =>
-      `<div class="baris"><span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas</small></div></div>`).join("") + "</div>").join("");
+      `<div class="baris"><span class="lencana">${esc(r)}</span><div class="wali"><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b><small>Wali kelas${jml[r] ? " · " + jml[r].n + " siswa (L " + jml[r].L + ", P " + jml[r].P + ")" : ""}</small></div></div>`).join("") + "</div>").join("") + '<p class="sub" style="margin:1rem .3rem 0">Daftar nama siswa hanya untuk wali kelas (Ruang Guru) dan admin.</p>';
   } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; }
 }
 muat();
