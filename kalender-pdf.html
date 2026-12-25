@@ -76,7 +76,6 @@ const nomor = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); ret
 const dariNomor = n => new Date(n * 864e5);
 const hariBulan = (t, b) => new Date(Date.UTC(t, b + 1, 0)).getUTCDate();
 let K = null, kat = {}, ev = [];
-const LAT_DEF = { Libur: "#e2574c", Kegiatan: "#4a97e0", Ujian: "#f0b429" };
 
 function siapkan(data) {
   const k = { sabtu: data.sabtu !== false, latar: data.latar || {}, tahun: String(data.tahun || ""), awal: nomor(data.awal), akhir: nomor(data.akhir), kategori: [], agenda: [] };
@@ -91,24 +90,10 @@ function siapkan(data) {
   K = k; ev = k.agenda;
 }
 const dihitung = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
-function hitungHari(n1, n2) {
-  if (isNaN(K.awal) || isNaN(K.akhir) || n2 < K.awal || n1 > K.akhir) return null;
-  const libur = ev.filter(e => kat[e.kategori].libur);
-  const tanpa = ev.filter(e => e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori])));
-  let he = 0, hbe = 0;
-  for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
-    const w = dariNomor(n).getUTCDay();
-    if (w === 0 || (w === 6 && K.sabtu) || libur.some(e => n >= e.mn && n <= e.mx)) continue;
-    he++; if (!tanpa.some(e => n >= e.mn && n <= e.mx)) hbe++;
-  }
-  return { he, hbe };
-}
-
 /* ---------- Warna ---------- */
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const campur = (a, b, t) => a.map((v, i) => Math.round(v * t + b[i] * (1 - t)));   // t = bagian warna a
 const PUTIH = [255, 255, 255], HITAM = [20, 20, 25], HITAM_T = [20, 20, 25];
-const warnaGrup = g => rgb(/^#[0-9a-f]{6}$/i.test((K.latar || {})[g]) ? K.latar[g] : LAT_DEF[g]);
 
 /* ---------- Pembuat PDF (Folio 8,5 x 13 inci, potret) ---------- */
 let LOGO = null, logoSiap = Promise.resolve();   // LOGO = { data, w, h }, diisi saat halaman dimuat

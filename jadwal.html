@@ -117,7 +117,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="jadwal-data.js"></script>
+<script src="jadwal-data.js?v=9"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -142,7 +142,6 @@ const guruTeks = (r, k) => { const g = guruDari(r, k), pr = paralelDari(k, r); r
 const pendek = n => { const a = String(n).split(","); return a[0].trim().split(/\s+/).slice(0, 2).join(" "); };
 const warnaKode = k => { const i = J.mapel.findIndex(m => m.kode === k); const m = mapelDari(k); if (m && /^#[0-9a-f]{6}$/i.test(m.warna || "")) return `--c:${m.warna}`; return m && m.jenis === "lain" ? "" : `--c:hsl(${(i * 47 + 205) % 360} 68% 46%)`; };
 function sel(h, r, i) { return (J.sel[HARI[h]] && J.sel[HARI[h]][r] && J.sel[HARI[h]][r][i]) || ""; }
-function sel_hari() { const n = sekarang(); return n.w >= 1 && n.w <= 5 ? n.w - 1 : 0; }
 function simpanPilih() { try { localStorage.setItem("jdw_pilih", JSON.stringify({ rombel:S.rombel, guru:S.guru, mode:S.mode, tab:S.tab })); } catch (e) {} }
 
 function daftarGuru() {
@@ -266,55 +265,9 @@ $("isi").addEventListener("change", e => {
 });
 
 const valid = d => d && Array.isArray(d.rombel) && d.rombel.length && Array.isArray(d.jam) && d.sel;
-const MAPEL_GURU = { gm: [], pak: "" };   // guru mapel dari Data Guru (jabatan "Guru PAI/PAK/PJOK Kelas ...")
-const RM_ = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
-function tingkatDari(t) {
-  const s = String(t || ""), ang = "(IV|VI|V|I{1,3})";
-  const r = new RegExp("\\b" + ang + "\\s*[-\u2013]\\s*" + ang + "\\b").exec(s);
-  if (r) { const a = []; for (let i = RM_[r[1]]; i <= RM_[r[2]]; i++) a.push(i); return a; }
-  const m = s.match(new RegExp("\\b" + ang + "\\b", "g")) || [];
-  return [...new Set(m.map(x => RM_[x]))].sort((a, b) => a - b);
-}
-function petaMapel(daftar) {
-  const res = { gm: [], pak: "" };
-  (daftar || []).forEach(o => String(o.peran || "").split(/\s*;\s*/).forEach(p => {
-    const m = /^guru\s+([a-z]{2,5})\b/i.exec(p); if (!m) return;
-    const w = m[1].toUpperCase(); if (w === "KELAS" || w === "MAPEL") return;
-    const sd = (/kelas(.*)$/i.exec(p) || [])[1], tk = sd ? tingkatDari(sd) : [1, 2, 3, 4, 5, 6];
-    if (!tk.length) return;
-    if (w === "PAK") { if (!res.pak) res.pak = o.nama; return; }
-    res.gm.push({ kode: w === "PAI" ? "PA" : w, tingkat: tk, guru: o.nama });
-  }));
-  return res;
-}
-const WALI_GURU = {};   // wali kelas dari Data Guru (jabatan "Guru Kelas ...")
-function petaWali(daftar) {
-  const m = {};
-  (daftar || []).forEach(o => String(o.peran || "").split(/\s*;\s*/).forEach(p => {
-    if (!/^guru kelas/i.test(p)) return;
-    (p.match(/\b[IVX]{1,4}-[A-Z]\b/g) || []).forEach(r => { if (!m[r] && o.nama) m[r] = o.nama; });
-  }));
-  return m;
-}
-function terapWali() {
-  if (typeof J === "undefined" || !J || !J.wali) return false;
-  let u = false;
-  Object.keys(WALI_GURU).forEach(r => { if (J.rombel.indexOf(r) >= 0 && J.wali[r] !== WALI_GURU[r]) { J.wali[r] = WALI_GURU[r]; u = true; } });
-  const ada = new Set(MAPEL_GURU.gm.filter(x => J.mapel.some(m => m.kode === x.kode)).map(x => x.kode));
-  if (ada.size) {
-    const baru = (J.guruMapel || []).filter(g => !ada.has(g.kode)).concat(MAPEL_GURU.gm.filter(x => ada.has(x.kode)));
-    if (JSON.stringify(baru) !== JSON.stringify(J.guruMapel)) { J.guruMapel = baru; u = true; }
-  }
-  if (MAPEL_GURU.pak) {
-    J.paralel = J.paralel || [];
-    let q = J.paralel.find(p => p.kode === "PA" && /kristen|pak/i.test(p.label));
-    if (!q) { q = { kode: "PA", label: "Kristen", guru: "" }; J.paralel.push(q); }
-    if (q.guru !== MAPEL_GURU.pak) { q.guru = MAPEL_GURU.pak; u = true; }
-  }
-  return u;
-}
+let GURU_WEB = [];   // Data Guru, bila sudah termuat
 function norm(d) { d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
-function pakai(d) { J = norm(d); terapWali(); gambar(); }
+function pakai(d) { J = norm(d); terapDataGuru(J, GURU_WEB); gambar(); }
 (async function mulai() {
   try { const p = JSON.parse(localStorage.getItem("jdw_pilih") || "null"); if (p) { S.rombel = p.rombel || ""; S.guru = p.guru || ""; S.mode = p.mode || "kelas"; if (p.tab) S.tab = p.tab; } } catch (e) {}
   let awal = null;
@@ -322,11 +275,12 @@ function pakai(d) { J = norm(d); terapWali(); gambar(); }
   if (!awal && typeof JADWAL_BAWAAN !== "undefined") awal = JADWAL_BAWAAN;
   if (awal) pakai(awal); else { $("sub").textContent = ""; $("pesan").textContent = "File jadwal-data.js belum ada di GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
-  try {
-    const r = await fetch(API_URL + "?aksi=jadwal"), j = await r.json();
-    if (j.ok && valid(j.data)) { pakai(j.data); try { localStorage.setItem("jdw_cache", JSON.stringify(j.data)); } catch (e) {} }
-  } catch (e) { if (!awal) $("pesan").textContent = "Gagal memuat jadwal. Muat ulang."; }
-  try { const g = await (await fetch(API_URL)).json(); if (g.ok && Array.isArray(g.data)) { Object.assign(WALI_GURU, petaWali(g.data)); Object.assign(MAPEL_GURU, petaMapel(g.data)); if (J && terapWali()) gambar(); } } catch (e) {}
+  const ambil = q => fetch(API_URL + q).then(r => r.json()).catch(() => null);
+  const pGuru = ambil("").then(g => { if (g && g.ok && Array.isArray(g.data)) { GURU_WEB = g.data; if (J && terapDataGuru(J, GURU_WEB).ubah) gambar(); } });   // dua permintaan berjalan bersamaan
+  const j = await ambil("?aksi=jadwal");
+  if (j && j.ok && valid(j.data)) { pakai(j.data); try { localStorage.setItem("jdw_cache", JSON.stringify(j.data)); } catch (e) {} }
+  else if (!awal) $("pesan").textContent = "Gagal memuat jadwal. Muat ulang.";
+  await pGuru;
 })();
 </script>
 </body>

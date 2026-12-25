@@ -56,7 +56,10 @@
   .mata svg { width:22px; height:22px; }
   .yat { display:inline-block; width:auto; border:0; border-radius:99px; padding:.25rem .7rem; margin:.15rem .2rem 0 0; font:inherit;
     font-size:.85rem; font-weight:600; background:var(--lembut); color:var(--aksen); cursor:pointer; }
-  .tab { display:flex; gap:.4rem; margin:0 0 1rem; }
+  .tab { display:flex; gap:.4rem; margin:0 0 1rem; position:sticky; top:0; z-index:20; background:var(--bg); padding:.5rem 0 .6rem; box-shadow:0 1px 0 var(--pisah, rgba(128,128,128,.25)); }
+  #keAtas { position:fixed; right:max(1rem, calc(50% - 17rem)); bottom:calc(1.2rem + env(safe-area-inset-bottom)); width:2.8rem; height:2.8rem; border-radius:50%; border:0; background:var(--aksen); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.28); display:none; place-items:center; z-index:30; cursor:pointer; padding:0; }
+  #keAtas.tampak { display:grid; }
+  #keAtas svg { width:1.4rem; height:1.4rem; }
   .tabbtn { flex:1; background:var(--card); color:var(--teks); padding-left:.25rem; padding-right:.25rem; font-size:.8rem; }
   .tabbtn[aria-selected="true"] { background:var(--aksen); color:#fff; }
   .mg { margin-bottom:.9rem; }
@@ -91,7 +94,6 @@
   .dua { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.6rem; }
   .dua input { min-width:0; }
   .bln { margin:.9rem .3rem .35rem; font-size:.78rem; font-weight:600; color:var(--teks2); text-transform:uppercase; letter-spacing:.05em; }
-  .ag-t { width:2.1rem; flex:none; height:.7rem; border-radius:99px; height:2.1rem; }
   .ag-dot { width:10px; height:10px; border-radius:50%; flex:none; }
   .kat-ed { display:grid; gap:.5rem; }
   .kat-baris { display:grid; grid-template-columns:3rem 1fr; gap:.5rem; align-items:center; }
@@ -104,6 +106,12 @@
   /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
   dialog { scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
   dialog::-webkit-scrollbar { display:none; }
+  .jk { flex:none; width:1.15rem; height:1.15rem; border-radius:50%; margin:0 .25rem; }
+  .jk.L { background:#2f7df6; }
+  .jk.P { background:#f0589b; }
+  .sis { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
+  .sis b { font-weight:600; }
+  .sis small { display:block; color:var(--teks2, #6c6c70); font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -197,7 +205,7 @@
       </div>
       <div class="kartu">
         <b>Mata pelajaran</b>
-        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Kode, nama, jenis, dan warna. Jenis "lain" untuk kegiatan seperti Pramuka dan Pulang (tidak diajar wali kelas). Kode PA tetap.</p>
+        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Kode, nama, jenis, dan warna. Jenis: "Mata pelajaran" untuk pelajaran (diajar wali kelas, kecuali ada guru khusus). "Kegiatan" untuk Istirahat, Pramuka, Pulang, dan sejenisnya (tanpa guru). Kode PA tetap.</p>
         <div id="jadKelolaMapel"></div>
         <button type="button" class="ik" id="btnTambahMapel">+ Tambah mata pelajaran</button>
         <p class="pesan" id="pesanMapel" role="status"></p>
@@ -211,9 +219,9 @@
       <p style="text-align:center"><button class="bahaya" id="btnJadBawaan" type="button">Kembalikan ke data bawaan</button></p>
     </div>
     <div id="tabKelas" hidden>
-      <p class="ket">Data siswa hanya terlihat oleh admin dan wali kelasnya. Tidak pernah tampil di web publik.</p>
+      <p class="ket">Nama siswa tampil di Data Rombel. Data lainnya hanya untuk admin dan wali kelas.</p>
       <div class="bar"><input id="cariSiswa" type="search" placeholder="Cari nama atau NISN" aria-label="Cari siswa"><select id="pilKelasSiswa" aria-label="Kelas" style="width:auto;margin:0"></select></div>
-      <div class="aksi" style="margin:.2rem 0 .6rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah kelas ini</button></div>
+      <div class="aksi" style="margin:.2rem 0 .6rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah kelas ini</button><button class="abu kecil" type="button" id="btnLihatWali">Lihat sebagai wali</button></div>
       <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .6rem"></p>
       <div id="hasilSiswa"></div>
     </div>
@@ -290,6 +298,14 @@
   <p class="pesan" id="pesanImpor" role="status"></p>
   <div class="aksi"><button class="abu" type="button" id="btnBatalImpor">Tutup</button><button class="utama" type="button" id="btnJalankanImpor" disabled>Impor</button></div>
 </dialog>
+<dialog id="dlgWali">
+  <h2>Tampilan wali kelas</h2>
+  <p class="ket" style="margin:0 0 .6rem">Seperti kartu "Siswa Kelas Saya" di Ruang Guru. Hanya lihat.</p>
+  <select id="pilWali" aria-label="Kelas" style="margin-bottom:.4rem"></select>
+  <p class="ket" id="ringkasWali" style="margin:.2rem 0 .4rem"></p>
+  <div id="daftarWali"></div>
+  <div class="aksi" style="margin-top:.6rem"><button class="abu" type="button" id="btnTutupWali">Tutup</button></div>
+</dialog>
 <dialog id="dlgKelas">
   <h2 id="judulKelas">Ubah kelas</h2>
   <label class="f">Nama kelas baru<input id="namaKelasBaru" placeholder="Contoh: III-F" maxlength="6"></label>
@@ -302,7 +318,7 @@
   <h2 id="judulSiswa">Tambah siswa</h2>
   <form id="formSiswa" autocomplete="off">
     <label class="f">Nama (wajib)<input name="nama" required maxlength="80"></label>
-    <div class="dua"><label class="f">NISN<input name="nisn" inputmode="numeric" maxlength="12"></label><label class="f">NIPD<input name="nipd" inputmode="numeric" maxlength="12"></label></div>
+    <div class="dua"><label class="f">NISN<input name="nisn" inputmode="numeric" maxlength="12"></label><label class="f">No. Induk<input name="nipd" inputmode="numeric" maxlength="12"></label></div>
     <div class="dua"><label class="f">Kelas<input name="rombel" list="dlRombel" placeholder="III-C" maxlength="6" required></label><datalist id="dlRombel"></datalist><label class="f">Jenis kelamin<select name="jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label></div>
     <div class="dua"><label class="f">Tempat lahir<input name="tempat" maxlength="40"></label><label class="f">Tanggal lahir<input name="tgl" type="date"></label></div>
     <label class="f">Agama<select name="agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option></select></label>
@@ -389,7 +405,7 @@ window.addEventListener("error", function (e) {
 <script src="config.js"></script>
 <script src="menu-data.js"></script>
 <script src="kalender-data.js"></script>
-<script src="jadwal-data.js"></script>
+<script src="jadwal-data.js?v=9"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -407,7 +423,7 @@ async function api(aksi, isi) {
     body: JSON.stringify({ token, aksi, data:isi }) });
   const j = await r.json();
   if (!j.ok) {
-    if (/Sesi berakhir/.test(j.error || "") && token) { setToken(""); data = []; $("hasil").innerHTML = ""; menuDimuat = false; kalDimuat = false; jadDimuat = false; tampilkan("masuk"); }
+    if (/Sesi berakhir/.test(j.error || "") && token) { bersihkan(); tampilkan("masuk"); pesan($("pesanMasuk"), "Sesi berakhir, silakan masuk lagi.", true); }
     throw new Error(j.error || "Terjadi kesalahan");
   }
   return j;
@@ -439,6 +455,7 @@ async function muat() {
     data = (await api("daftar")).data;
     akun = {}; const ra = await api("daftarakun"); ra.data.forEach(a => akun[a.id] = a.username); yatim = ra.yatim || [];
     pesan($("pesanPanel"), ""); gambar();
+    if (jad) gambarJad(); if (sisDimuat) gambarSiswa();      // jabatan berubah: wali dan guru mapel ikut
   }
   catch (e) { pesan($("pesanPanel"), e.message, true); }
 }
@@ -538,9 +555,18 @@ $("form").addEventListener("submit", simpan);
 $("cari").addEventListener("input", gambar);
 $("hasil").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) bukaForm(data.find(g => g.id === b.dataset.id)); });
 /* Keluar: token dihapus di server dan di tab ini. Otomatis keluar setelah 15 menit tanpa aktivitas. */
+/* Kosongkan semua data dari layar dan memori (penting di HP atau laptop yang dipakai bersama) */
+function bersihkan() {
+  setToken(""); document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  data = []; akun = {}; yatim = []; menu = []; kal = null; jad = null; siswa = []; impBaris = []; kontakBaris = []; impWb = null;
+  menuDimuat = kalDimuat = jadDimuat = sisDimuat = kalUbah = jadUbah = false;
+  ["hasil", "daftarAgenda", "editorKategori", "editorMenu", "hasilSiswa", "daftarWali", "pilKelasSiswa"].forEach(i => $(i).innerHTML = "");
+  ["ringkasSiswa", "ringkasWali"].forEach(i => $(i).textContent = ""); $("cariSiswa").value = ""; $("formSiswa").reset(); $("form").reset();
+  tampilTab("guru");
+}
 async function keluar(alasan) {
   try { if (token) await api("keluar"); } catch (e) {}
-  setToken(""); data = []; akun = {}; $("hasil").innerHTML = ""; menu = []; menuDimuat = false; kal = null; kalDimuat = false; jad = null; jadDimuat = false; $("daftarAgenda").innerHTML = ""; $("editorKategori").innerHTML = ""; $("editorMenu").innerHTML = ""; tampilTab("guru");
+  bersihkan();
   tampilkan("masuk"); pesan($("pesanMasuk"), alasan || "");
 }
 /* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
@@ -849,56 +875,15 @@ function gambarBentrok() {
   $("jadBadge").classList.toggle("bahaya2", o.b.length > 0);
   $("jadBentrok").innerHTML = (o.b.length ? "<b>Bentrok</b><br>" + o.b.map(esc).join("<br>") : "Tidak ada bentrok.") + (o.g.length ? `<br><br><b>Kelas berpasangan, guru sama (${o.g.length})</b><br>` + o.g.slice(0, 40).map(esc).join("<br>") + (o.g.length > 40 ? "<br>..." : "") : "");
 }
-const RM_ = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
-function tingkatDari(t) {
-  const s = String(t || ""), ang = "(IV|VI|V|I{1,3})";
-  const r = new RegExp("\\b" + ang + "\\s*[-\u2013]\\s*" + ang + "\\b").exec(s);
-  if (r) { const a = []; for (let i = RM_[r[1]]; i <= RM_[r[2]]; i++) a.push(i); return a; }
-  const m = s.match(new RegExp("\\b" + ang + "\\b", "g")) || [];
-  return [...new Set(m.map(x => RM_[x]))].sort((a, b) => a - b);
-}
-function petaMapel(daftar) {
-  const res = { gm: [], pak: "" };
-  (daftar || []).forEach(o => String(o.peran || "").split(/\s*;\s*/).forEach(p => {
-    const m = /^guru\s+([a-z]{2,5})\b/i.exec(p); if (!m) return;
-    const w = m[1].toUpperCase(); if (w === "KELAS" || w === "MAPEL") return;
-    const sd = (/kelas(.*)$/i.exec(p) || [])[1], tk = sd ? tingkatDari(sd) : [1, 2, 3, 4, 5, 6];
-    if (!tk.length) return;
-    if (w === "PAK") { if (!res.pak) res.pak = o.nama; return; }
-    res.gm.push({ kode: w === "PAI" ? "PA" : w, tingkat: tk, guru: o.nama });
-  }));
-  return res;
-}
-function petaWali(daftar) {
-  const m = {};
-  (daftar || []).forEach(o => String(o.peran || "").split(/\s*;\s*/).forEach(p => {
-    if (!/^guru kelas/i.test(p)) return;
-    (p.match(/\b[IVX]{1,4}-[A-Z]\b/g) || []).forEach(r => { if (!m[r] && o.nama) m[r] = o.nama; });
-  }));
-  return m;
-}
 let jadSinkron = false, jadKd = new Set();
 function gambarJad() {
   if (!jadR || jad.rombel.indexOf(jadR) < 0) jadR = jad.rombel[0];
-  const pw = petaWali(typeof data !== "undefined" ? data : []); let ub = false;
-  Object.keys(pw).forEach(r => { if (jad.rombel.indexOf(r) >= 0 && jad.wali[r] !== pw[r]) { jad.wali[r] = pw[r]; ub = true; } });
-  const pm = petaMapel(typeof data !== "undefined" ? data : []), kdD = new Set(pm.gm.filter(x => jad.mapel.some(m => m.kode === x.kode)).map(x => x.kode));
-  jadKd = kdD;
-  if (kdD.size) {
-    const baru = jad.guruMapel.filter(g => !kdD.has(g.kode)).concat(pm.gm.filter(x => kdD.has(x.kode)));
-    if (JSON.stringify(baru) !== JSON.stringify(jad.guruMapel)) { jad.guruMapel = baru; ub = true; }
-  }
-  if (pm.pak) {
-    jad.paralel = jad.paralel || [];
-    let q = jad.paralel.find(p => p.kode === "PA" && /kristen|pak/i.test(p.label));
-    if (!q) { q = { kode: "PA", label: "Kristen", guru: "" }; jad.paralel.push(q); }
-    if (q.guru !== pm.pak) { q.guru = pm.pak; ub = true; }
-  }
-  jadSinkron = ub; if (ub) tandaiJad(true);
+  const { ubah, wali: pw, kode } = terapDataGuru(jad, data);
+  jadKd = kode; jadSinkron = ubah; if (ubah) tandaiJad(true);
   $("jadWali").readOnly = !!pw[jadR]; $("jadWaliKet").hidden = !pw[jadR];
   $("jadRombel").innerHTML = jad.rombel.map(r => `<option${r === jadR ? " selected" : ""}>${esc(r)}</option>`).join("");
   $("jadWali").value = jad.wali[jadR] || "";
-  $("daftarGuruJad").innerHTML = (typeof data !== "undefined" ? data : []).map(g => `<option value="${esc(g.nama)}">`).join("");
+  $("daftarGuruJad").innerHTML = data.map(g => `<option value="${esc(g.nama)}">`).join("");
   const opsi = k => `<option value="">-</option>` + jad.mapel.map(m => `<option value="${esc(m.kode)}"${m.kode === k ? " selected" : ""}>${esc(m.kode)}</option>`).join("");
   let t = `<thead><tr><th></th>${HARI_J.map(h => `<th>${h.slice(0, 3)}</th>`).join("")}</tr></thead><tbody>`;
   jad.jam.forEach(x => {
@@ -908,30 +893,33 @@ function gambarJad() {
     t += `<tr><th class="j"><b>${x.ke}</b>${x.mulai}</th>${HARI_J.map(h => `<td><select data-h="${h}" data-i="${i}" aria-label="${h} jam ${x.ke}">${opsi(jad.sel[h][jadR][i])}</select></td>`).join("")}</tr>`;
   });
   $("jadGrid").innerHTML = t + "</tbody>";
-  $("jadGuruMapel").innerHTML = jad.guruMapel.map((g, n) => { const sy = jadKd.has(g.kode) ? " disabled" : ""; return `<div class="gm"><select${sy} data-gm="${n}" data-f="kode">${jad.mapel.filter(m => m.jenis === "mapel").map(m => `<option${m.kode === g.kode ? " selected" : ""}>${esc(m.kode)}</option>`).join("")}</select><input${sy} data-gm="${n}" data-f="tingkat" value="${esc(g.tingkat.join(","))}" placeholder="Tingkat: 1,2,3" aria-label="Tingkat">${sy ? "" : `<button type="button" class="ik" data-gm-hapus="${n}" aria-label="Hapus">&times;</button>`}<input${sy} class="nm" data-gm="${n}" data-f="guru" list="daftarGuruJad" value="${esc(g.guru)}" placeholder="Nama guru" aria-label="Guru"></div>`; }).join("");
+  $("jadGuruMapel").innerHTML = jad.guruMapel.map((g, n) => { const sy = jadKd.has(g.kode) ? " disabled" : ""; return `<div class="gm"><select${sy} data-gm="${n}" data-f="kode">${jad.mapel.filter(m => m.jenis === "mapel").map(m => `<option${m.kode === g.kode ? " selected" : ""}>${esc(m.kode)}</option>`).join("")}</select><input${sy} data-gm="${n}" data-f="tingkat" value="${esc(g.tingkat.join(","))}" placeholder="Tingkat: 1,2,3" aria-label="Tingkat">${sy ? "" : `<button type="button" class="ik" data-gm-hapus="${n}" aria-label="Hapus">&times;</button>`}<input${sy} class="nm" data-gm="${n}" data-f="guru" list="daftarGuruJad" value="${esc(g.guru)}" placeholder="Nama guru" aria-label="Guru">${sy ? '<small class="ket" style="grid-column:1/-1;margin:-.2rem 0 .3rem;font-size:.75rem">Terkunci. Dari Data Guru, ubah jabatannya di sana.</small>' : ""}</div>`; }).join("");
   gambarParalel(); gambarBentrok(); gambarJam(); gambarKelolaJad();
 }
 
 /* ---------- Data siswa (Siswa) ---------- */
 let siswa = [], sisDimuat = false;
+const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
 const kunciSis = o => o.nisn || ("n" + o.nipd);
 const tglId = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : (t || "");
-const ROM_URUT = ["I-A","I-B","II-A","II-B","III-A","III-B","III-C","III-D","IV-A","IV-B","IV-C","IV-D","V-A","V-B","V-C","V-D","VI-A","VI-B","VI-C","VI-D"];
+const urutRombel = (a, b) => (jadTk(a) - jadTk(b)) || a.localeCompare(b);
+const rombelSiswa = () => [...new Set(siswa.map(o => o.rombel))].sort(urutRombel);
 function rombelNorm(v) {
   const t = String(v || "").toUpperCase().replace(/KELAS/g, "").replace(/[^IVXA-Z]/g, ""), m = /^(VI|IV|V|I{1,3})([A-Z])$/.exec(t);
   return m ? m[1] + "-" + m[2] : "";
 }
 async function muatSiswa() {
   pesan($("pesanPanel"), "");
-  try {
-    siswa = (await api("siswa")).data || []; sisDimuat = true;
-    const ada = ROM_URUT.filter(r => siswa.some(o => o.rombel === r)), lain = [...new Set(siswa.map(o => o.rombel))].filter(r => ada.indexOf(r) < 0);
-    const pilihan = ada.concat(lain), lama = $("pilKelasSiswa").value;
-    $("pilKelasSiswa").innerHTML = `<option value="">Semua kelas</option>` + pilihan.map(r => `<option>${esc(r)}</option>`).join("");
-    $("pilKelasSiswa").value = pilihan.indexOf(lama) >= 0 ? lama : "";
-    $("dlRombel").innerHTML = (pilihan.length ? pilihan : ROM_URUT.slice(0, 16)).map(r => `<option value="${esc(r)}">`).join("");
-    gambarSiswa();
-  } catch (e) { $("hasilSiswa").innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+  if (!siswa.length) $("hasilSiswa").innerHTML = '<div class="kosong">Memuat data siswa...</div>';
+  try { await ambilSiswa(); } catch (e) { $("hasilSiswa").innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+}
+async function ambilSiswa() {
+  siswa = (await api("siswa")).data || []; sisDimuat = true;
+  const pilihan = rombelSiswa(), lama = $("pilKelasSiswa").value;
+  $("pilKelasSiswa").innerHTML = `<option value="">Semua kelas</option>` + pilihan.map(r => `<option>${esc(r)}</option>`).join("");
+  $("pilKelasSiswa").value = pilihan.indexOf(lama) >= 0 ? lama : "";
+  $("dlRombel").innerHTML = (pilihan.length ? pilihan : JAD_ADA ? JADWAL_BAWAAN.rombel : []).map(r => `<option value="${esc(r)}">`).join("");
+  gambarSiswa();
 }
 function gambarSiswa() {
   const k = $("pilKelasSiswa").value; $("btnKelolaKelas").hidden = !k; $("btnKelolaKelas").textContent = k ? "Ubah kelas " + k : "";
@@ -941,17 +929,16 @@ function gambarSiswa() {
   $("ringkasSiswa").textContent = siswa.length ? `${a.length} siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") : "";
   if (!siswa.length) { $("hasilSiswa").innerHTML = '<div class="kosong">Belum ada data siswa. Tekan Impor Excel.</div>'; return; }
   if (!k && !q) {   // rekap per rombel; ketuk untuk membuka daftar siswa
-    const wali = {}; (data || []).forEach(g => String(g.peran || "").split(/\s*;\s*/).forEach(p => { const m = /^guru\s+kelas\s+((?:VI|IV|V|III|II|I)-[A-Z])\b/i.exec(p); if (m) wali[m[1].toUpperCase()] = g.nama.split(",")[0]; }));
+    const wali = petaWali(data);
     const per = {}; siswa.forEach(o => { const x = per[o.rombel] = per[o.rombel] || { n: 0, L: 0, K: 0 }; x.n++; if (o.jk === "L") x.L++; if (o.agama === "Kristen") x.K++; });
-    const urut = Object.keys(per).sort((x, y) => (ROM_URUT.indexOf(x) < 0 ? 99 : ROM_URUT.indexOf(x)) - (ROM_URUT.indexOf(y) < 0 ? 99 : ROM_URUT.indexOf(y)));
-    $("hasilSiswa").innerHTML = '<div class="daftar">' + urut.map(r => { const x = per[r];
-      return `<button class="row" type="button" data-r="${esc(r)}"><span class="av" style="font-size:.78rem">${esc(r)}</span><span class="t"><b>${x.n} siswa</b><small>L ${x.L}, P ${x.n - x.L}${x.K ? " · Kristen " + x.K : ""} · Wali: ${esc(wali[r] || "-")}</small></span></button>`; }).join("") + "</div>";
+    $("hasilSiswa").innerHTML = '<div class="daftar">' + rombelSiswa().map(r => { const x = per[r];
+      return `<button class="row" type="button" data-r="${esc(r)}"><span class="av" style="font-size:.78rem">${esc(r)}</span><span class="t"><b>${x.n} siswa</b><small>L ${x.L}, P ${x.n - x.L}${x.K ? " · Kristen " + x.K : ""} · Wali: ${esc((wali[r] || "-").split(",")[0])}</small></span></button>`; }).join("") + "</div>";
     return;
   }
   const tampil = a.slice(0, 200);
   $("hasilSiswa").innerHTML = '<div class="daftar">' + tampil.map(o =>
-    `<button class="row" type="button" data-k="${esc(kunciSis(o))}"><span class="av" style="font-size:.78rem">${esc(o.rombel)}</span>
-      <span class="t"><b>${esc(o.nama)}</b><small>${esc([o.jk, tglId(o.tgl), o.nisn, o.agama].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>"
+    `<button class="row" type="button" data-k="${esc(kunciSis(o))}">${jkIkon(o.jk)}
+      <span class="t"><b>${esc(o.nama)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " · NISN " + (o.nisn || "-"))}</small><small>${esc([k ? "" : o.rombel, tglId(o.tgl), o.agama].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>"
     + (a.length > tampil.length ? `<p class="ket" style="text-align:center">Tampil ${tampil.length} dari ${a.length}. Pilih kelas atau ketik nama.</p>` : "");
 }
 $("cariSiswa").addEventListener("input", gambarSiswa);
@@ -965,6 +952,20 @@ async function kerjaKelas(d, konfirm) {
 }
 $("btnSimpanKelas").onclick = () => { const dari = $("pilKelasSiswa").value, ke = rombelNorm($("namaKelasBaru").value); if (!ke) return pesan($("pesanKelas"), "Nama tidak valid. Contoh: III-F", true); if (ke === dari) return $("dlgKelas").close(); kerjaKelas({ dari, ke }); };
 $("btnHapusKelas").onclick = () => { const k = $("pilKelasSiswa").value, n = siswa.filter(o => o.rombel === k).length; kerjaKelas({ dari: k, hapus: true }, "Hapus " + n + " siswa kelas " + k + "? Tidak bisa dibatalkan."); };
+function gambarWali() {
+  const r = $("pilWali").value, a = siswa.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
+  $("ringkasWali").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` : "Belum ada data siswa untuk kelas ini.";
+  $("daftarWali").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tglId(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
+    + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${esc(o.hp || "")}</small>` : "") + "</div></div>").join("");
+}
+$("btnLihatWali").onclick = () => {
+  if (!siswa.length) return pesan($("pesanPanel"), "Belum ada data siswa. Impor Excel dulu.", true);
+  const ada = rombelSiswa();
+  $("pilWali").innerHTML = ada.map(r => `<option>${esc(r)}</option>`).join(""); $("pilWali").value = $("pilKelasSiswa").value || ada[0];
+  gambarWali(); $("dlgWali").showModal();
+};
+$("pilWali").addEventListener("change", gambarWali);
+$("btnTutupWali").onclick = () => $("dlgWali").close();
 let siswaLama = "";
 function bukaSiswa(o) {
   const f = $("formSiswa"); f.reset(); pesan($("pesanSiswa"), "");
@@ -1027,7 +1028,7 @@ $("btnJalankanKontak").onclick = async () => {
 };
 
 /* Impor Excel / CSV */
-let impBaris = [], impLembar = null, impWb = null;
+let impBaris = [], impWb = null;
 function muatXlsx() {
   return new Promise((ok, gagal) => {
     if (window.XLSX) return ok();
@@ -1073,9 +1074,9 @@ $("berkasImpor").addEventListener("change", async e => {
   try {
     await muatXlsx(); impWb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
     const nama = impWb.SheetNames, ok = nama.filter(n => bacaLembar(n));
-    if (!ok.length) throw new Error("Judul kolom tidak ditemukan. Perlu kolom Nama dan NISN (atau NIPD).");
+    if (!ok.length) throw new Error("Judul kolom tidak ditemukan. Perlu kolom Nama dan NISN (atau No. Induk).");
     $("pilLembar").innerHTML = ok.map(n => `<option>${esc(n)}</option>`).join(""); $("lembarBox").hidden = ok.length < 2;
-    impLembar = ok[0]; impBaris = bacaLembar(impLembar); pratinjauImpor(); pesan($("pesanImpor"), "");
+    impBaris = bacaLembar(ok[0]); pratinjauImpor(); pesan($("pesanImpor"), "");
   } catch (err) { pesan($("pesanImpor"), err.message, true); $("btnJalankanImpor").disabled = true; }
 });
 $("pilLembar").addEventListener("change", () => { impBaris = bacaLembar($("pilLembar").value) || []; pratinjauImpor(); });
@@ -1093,7 +1094,7 @@ function gambarParalel() {
   $("kartuParalel").hidden = !a.length;
   $("jadParalel").innerHTML = a.map((p, n) => {
     const dip = Array.isArray(p.kelas) ? p.kelas : jad.rombel;
-    return `<div style="margin:.2rem 0 .7rem"><div style="font-weight:600;font-size:.9rem;margin-bottom:.35rem">${esc(p.label)}: ${esc(p.guru)}</div><div style="display:flex;flex-wrap:wrap;gap:.35rem">${jad.rombel.map(r => `<label style="display:flex;align-items:center;gap:.3rem;padding:.3rem .55rem;border-radius:9px;background:var(--bg);font-size:.85rem"><input type="checkbox" data-pk="${n}" data-r="${esc(r)}"${dip.indexOf(r) >= 0 ? " checked" : ""}>${esc(r)}</label>`).join("")}</div></div>`;
+    return `<div style="margin:.2rem 0 .7rem"><div style="font-weight:600;font-size:.9rem;margin-bottom:.35rem">${esc(p.label)}: ${esc(p.guru)}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(4.9rem,1fr));gap:.35rem">${jad.rombel.map(r => `<label style="display:flex;align-items:center;gap:.4rem;padding:.4rem .55rem;border-radius:9px;background:var(--bg);font-size:.9rem;white-space:nowrap"><input type="checkbox" style="width:auto;height:auto;margin:0;flex:none" data-pk="${n}" data-r="${esc(r)}"${dip.indexOf(r) >= 0 ? " checked" : ""}>${esc(r)}</label>`).join("")}</div></div>`;
   }).join("");
 }
 $("jadParalel").addEventListener("change", e => {
@@ -1106,7 +1107,7 @@ $("btnPakSiswa").onclick = async () => {
   if (!jad || !(jad.paralel || []).length) return;
   pesan($("pesanPak"), "Membaca data siswa...");
   try {
-    if (!sisDimuat) { siswa = (await api("siswa")).data || []; sisDimuat = true; }
+    if (!sisDimuat) await ambilSiswa();
     const kr = jad.rombel.filter(r => siswa.some(o => o.rombel === r && o.agama === "Kristen"));
     if (!siswa.some(o => o.agama)) return pesan($("pesanPak"), "Kolom agama di data siswa belum terisi.", true);
     jad.paralel.forEach(p => { if (/kristen|pak/i.test(p.label)) p.kelas = kr; });
@@ -1153,18 +1154,17 @@ async function muatJadwal() {
   } catch (e) { pesan($("pesanJad"), e.message, true); }
 }
 /* Kelola daftar kelas dan mata pelajaran */
-const urutRombelJ = (a, b) => (jadTk(a) - jadTk(b)) || a.localeCompare(b);
 function gambarKelolaJad() {
   $("jadKelolaKelas").innerHTML = jad.rombel.map((r, n) => `<div class="gm" style="grid-template-columns:minmax(0,1fr) 2.4rem"><input data-rn="${n}" value="${esc(r)}" maxlength="6" aria-label="Nama kelas"><button type="button" class="ik x" data-rh="${n}" aria-label="Hapus kelas ${esc(r)}">×</button></div>`).join("");
   $("jadKelolaMapel").innerHTML = jad.mapel.map((m, n) => { const pa = m.kode === "PA";
     return `<div class="gm" style="grid-template-columns:4.6rem minmax(0,1fr) 2.6rem"><input data-mn="${n}" data-f="kode" value="${esc(m.kode)}" maxlength="8" aria-label="Kode"${pa ? " disabled" : ""}><input data-mn="${n}" data-f="nama" value="${esc(m.nama)}" maxlength="60" aria-label="Nama"><input data-mn="${n}" data-f="warna" type="color" value="${esc((m.warna || "#FFFFFF").toLowerCase())}" aria-label="Warna" style="padding:0;height:2.2rem">`
-      + `<select data-mn="${n}" data-f="jenis" aria-label="Jenis" style="grid-column:1/3"><option value="mapel"${m.jenis === "mapel" ? " selected" : ""}>Mata pelajaran (wali kelas)</option><option value="lain"${m.jenis === "lain" ? " selected" : ""}>Lain (kegiatan)</option></select>${pa ? "<span></span>" : `<button type="button" class="ik x" data-mh="${n}" aria-label="Hapus ${esc(m.kode)}">×</button>`}</div>`; }).join("");
+      + `<select data-mn="${n}" data-f="jenis" aria-label="Jenis" style="grid-column:1/3"><option value="mapel"${m.jenis === "mapel" ? " selected" : ""}>Mata pelajaran</option><option value="lain"${m.jenis === "lain" ? " selected" : ""}>Kegiatan (bukan pelajaran)</option></select>${pa ? "<span></span>" : `<button type="button" class="ik x" data-mh="${n}" aria-label="Hapus ${esc(m.kode)}">×</button>`}</div>`; }).join("");
 }
 function ubahRombelJ(a, b) {
-  const i = jad.rombel.indexOf(a); jad.rombel[i] = b; jad.rombel.sort(urutRombelJ);
+  const i = jad.rombel.indexOf(a); jad.rombel[i] = b; jad.rombel.sort(urutRombel);
   jad.wali[b] = jad.wali[a] || ""; delete jad.wali[a];
   HARI_J.forEach(h => { jad.sel[h][b] = jad.sel[h][a]; delete jad.sel[h][a]; });
-  (jad.paralel || []).forEach(p => { if (Array.isArray(p.kelas)) p.kelas = p.kelas.map(x => x === a ? b : x).sort(urutRombelJ); });
+  (jad.paralel || []).forEach(p => { if (Array.isArray(p.kelas)) p.kelas = p.kelas.map(x => x === a ? b : x).sort(urutRombel); });
   if (jadR === a) jadR = b;
 }
 $("jadKelolaKelas").addEventListener("change", e => {
@@ -1187,9 +1187,9 @@ $("btnTambahRombel").onclick = () => {
   if (!jad) return; const b = rombelNorm($("rombelBaru").value);
   if (!b) return pesan($("pesanRombel"), "Nama kelas tidak valid. Contoh: III-E", true);
   if (jad.rombel.indexOf(b) >= 0) return pesan($("pesanRombel"), "Kelas " + b + " sudah ada.", true);
-  jad.rombel.push(b); jad.rombel.sort(urutRombelJ); jad.wali[b] = "";
+  jad.rombel.push(b); jad.rombel.sort(urutRombel); jad.wali[b] = "";
   HARI_J.forEach(h => { jad.sel[h][b] = jadJp().map(() => ""); });
-  (jad.paralel || []).forEach(p => { if (Array.isArray(p.kelas)) p.kelas = p.kelas.concat(b).sort(urutRombelJ); });
+  (jad.paralel || []).forEach(p => { if (Array.isArray(p.kelas)) p.kelas = p.kelas.concat(b).sort(urutRombel); });
   $("rombelBaru").value = ""; jadR = b; pesan($("pesanRombel"), ""); tandaiJad(true); gambarJad();
 };
 $("jadKelolaMapel").addEventListener("change", e => {
@@ -1256,6 +1256,14 @@ $("btnSimpanJad").onclick = async () => {
 window.addEventListener("beforeunload", e => { if (kalUbah || jadUbah) { e.preventDefault(); e.returnValue = ""; } });
 
 mulai();
+</script>
+<button type="button" id="keAtas" aria-label="Ke atas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+<script>
+(function () {
+  const b = document.getElementById("keAtas");
+  addEventListener("scroll", () => b.classList.toggle("tampak", scrollY > 500), { passive: true });
+  b.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+})();
 </script>
 </body>
 </html>

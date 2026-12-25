@@ -81,7 +81,6 @@
     font-weight:700; font-size:1.9rem; background:var(--aksen-lembut); color:var(--aksen); }
   .besar img { width:100%; height:100%; object-fit:cover; }
   .isi h2 { margin:0; font-size:1.25rem; line-height:1.3; overflow-wrap:anywhere; }
-  .isi .sub { margin:.3rem 0 1rem; color:var(--teks2); font-size:.95rem; }
   .kv { text-align:left; background:var(--card2); border-radius:12px; padding:.65rem .85rem; margin-bottom:.5rem; }
   .kv span { display:block; color:var(--teks2); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
   .kv p { margin:.15rem 0 0; font-size:.98rem; overflow-wrap:anywhere; }
@@ -109,17 +108,6 @@
     transform:rotate(45deg); transition:transform .2s; opacity:.7;
   }
   details[open] > summary .chev { transform:rotate(135deg); }
-
-  .detail { background:var(--card2); padding:.9rem 1rem 1.1rem 4.2rem; display:grid; gap:.55rem; }
-  .detail p { margin:0; font-size:.92rem; line-height:1.4; }
-  .detail span { color:var(--teks2); display:block; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
-  .wa {
-    justify-self:start; display:inline-flex; align-items:center; gap:.45rem; margin-top:.3rem;
-    text-decoration:none; color:var(--aksen); background:var(--aksen-lembut);
-    padding:.5rem .9rem; border-radius:10px; font-weight:600; font-size:.92rem;
-  }
-  .wa svg { width:18px; height:18px; }
-  .wa:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
 
   .kosong { text-align:center; color:var(--teks2); padding:2.5rem 1rem; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
@@ -154,21 +142,18 @@
 /* ==========================================================
    SUMBER DATA
    - Alamat Web App Apps Script diisi di file config.js (API_URL).
-   - Bila API_URL kosong, dipakai SHEET_CSV_URL (link CSV), dan bila
-     keduanya kosong dipakai data contoh GURU_CONTOH di bawah.
+   - Bila API_URL kosong, dipakai data contoh GURU_CONTOH di bawah.
    - Kolom sheet: nama, nip, kelompok, peran (jabatan), tugas, tambahan,
-     wa, foto, urutan, nuptk, status, golongan.
+     foto, urutan, nuptk, status, golongan.
    - Kolom peran boleh berisi beberapa jabatan dipisah titik koma (;),
      mis. "Wakil Kepala Sekolah Bidang Kesiswaan; Guru Kelas IV-B".
    ========================================================== */
-const SHEET_CSV_URL = "";
-const SUMBER = API_URL ? API_URL : SHEET_CSV_URL;
 
 const URUTAN_KELOMPOK = ["Pimpinan", "Guru Kelas", "Guru Mata Pelajaran", "Tenaga Kependidikan"];
 const URUTAN_PIMPINAN = ["kesiswaan", "akademik"];   // urutan Wakasek setelah Kepala Sekolah
 const URUTAN_MAPEL = ["pai", "pak", "pjok"];          // urutan mata pelajaran di filter Guru Mata Pelajaran
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
-/* Rombel per tingkat. Ubah di sini bila jumlah rombel berubah. */
+/* Rombel per tingkat: mengikuti Jadwal; ini cadangan bila jadwal belum termuat */
 let ROMBEL = { I:["A","B"], II:["A","B"], III:["A","B","C","D"], IV:["A","B"], V:["A","B","C","D"], VI:["A","B"] };
 
 const GURU_CONTOH = [
@@ -178,7 +163,6 @@ const GURU_CONTOH = [
   { nama:"Nama Operator", kelompok:"Tenaga Kependidikan", peran:"Operator Sekolah" },
 ];
 
-const IKON_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2-5.4A8.4 8.4 0 1121 11.5z"/></svg>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
 const ada = v => { v = String(v == null ? "" : v).trim(); return v && v !== "-" ? v : ""; };
@@ -192,48 +176,18 @@ const elJumlah = document.getElementById("jumlah");
 const elChips = document.getElementById("chips");
 
 /* ---------- Membaca data ---------- */
-function parseCSV(t) {
-  const rows = []; let r = [], c = "", q = false;
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (q) {
-      if (ch === '"' && t[i+1] === '"') { c += '"'; i++; }
-      else if (ch === '"') q = false;
-      else c += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ",") { r.push(c); c = ""; }
-    else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && t[i+1] === "\n") i++;
-      r.push(c); rows.push(r); r = []; c = "";
-    } else c += ch;
-  }
-  if (c !== "" || r.length) { r.push(c); rows.push(r); }
-  return rows;
-}
-function normWA(v) {
-  let d = String(v || "").replace(/\D/g, "");
-  if (d.startsWith("0")) d = "62" + d.slice(1);
-  return d;
-}
 const bersihNIP = v => { v = String(v || "").trim(); return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, "") : v; };
 function buatGuru(o) {
   const u = parseFloat(o.urutan);
   return { nama:String(o.nama || "").trim(), nip:bersihNIP(o.nip), nuptk:ada(o.nuptk), status:ada(o.status), golongan:ada(o.golongan),
            kelompok:o.kelompok || "Lainnya", peran:o.peran || "", tugas:o.tugas || "", tambahan:o.tambahan || "",
-           wa:normWA(o.wa), foto:o.foto || "", urutan:isNaN(u) ? null : u };
-}
-function dariBaris(rows) {
-  if (!rows.length) return [];
-  const h = rows[0].map(x => x.trim().toLowerCase());
-  return rows.slice(1).filter(r => r.some(x => x.trim()))
-    .map(r => { const o = {}; h.forEach((k, i) => o[k] = (r[i] || "").trim()); return buatGuru(o); })
-    .filter(g => g.nama);
+           foto:o.foto || "", urutan:isNaN(u) ? null : u };
 }
 const dariObjek = arr => arr.filter(o => o.nama).map(buatGuru);
 
 /* ---------- Jabatan dan kelas ---------- */
-const TOKEN = "(?:VI|IV|V|III|II|I)-(?:VI|IV|V|III|II|I|[A-D])";
-const reToken = new RegExp("\\b(VI|IV|V|III|II|I)-(VI|IV|V|III|II|I|[A-D])\\b", "g");
+const TOKEN = "(?:VI|IV|V|III|II|I)-(?:VI|IV|V|III|II|I|[A-HJ-UW-Z])\\b";
+const reToken = new RegExp("\\b(VI|IV|V|III|II|I)-(VI|IV|V|III|II|I|[A-HJ-UW-Z])\\b", "g");
 const reTokenBuang = new RegExp("\\s*\\b" + TOKEN + "\\b(?:\\s*(?:dan|,|&)\\s*" + TOKEN + "\\b)*", "gi");
 const bagian = g => String(g.peran || "").split(/\s*;\s*/).filter(Boolean);
 const adaStruktural = p => /^(wakil\s+kepala\s+sekolah|kepala\s+sekolah|wakasek)/i.test(p);
@@ -241,13 +195,13 @@ const adaKelas = p => /^guru\s+kelas\b/i.test(p);
 const adaMapel = p => /^guru\s+/i.test(p) && !adaKelas(p);
 const rankBagian = p => adaStruktural(p) ? 0 : adaKelas(p) ? 1 : 2;
 const urutBagian = g => bagian(g).sort((a, b) => rankBagian(a) - rankBagian(b));
-const urutKelas = t => { const [a, b] = t.split("-"); return ROMAN.indexOf(a) * 10 + "ABCD".indexOf(b); };
+const urutKelas = t => { const [a, b] = t.split("-"); return ROMAN.indexOf(a) * 30 + b.charCodeAt(0) - 65; };
 
 function kelasDariTeks(t) {
   const hasil = new Set();
   for (const m of String(t).toUpperCase().matchAll(reToken)) {
     const a = m[1], b = m[2];
-    if (/^[A-D]$/.test(b)) hasil.add(a + "-" + b);
+    if (/^[A-HJ-UW-Z]$/.test(b)) hasil.add(a + "-" + b);
     else {
       const i = ROMAN.indexOf(a), j = ROMAN.indexOf(b);
       for (let k = Math.min(i, j); k <= Math.max(i, j); k++) (ROMBEL[ROMAN[k]] || []).forEach(l => hasil.add(ROMAN[k] + "-" + l));
@@ -319,7 +273,7 @@ function pilih(q, aktif) {
   else if (aktif === "Guru Kelas") daftar = GURU.filter(g => anggota(g, aktif)).sort((a, b) => kunciKelas(a) - kunciKelas(b));
   else if (aktif === "Guru Mata Pelajaran") daftar = GURU.filter(g => anggota(g, aktif)).sort((a, b) => kunciMapel(a) - kunciMapel(b));
   else daftar = GURU.filter(g => anggota(g, aktif));
-  const kelas = /^(vi|iv|v|iii|ii|i)-[a-d]$/i.test(q) ? q.toUpperCase() : null;   // mis. "iv-b" = cari kelas IV-B
+  const kelas = /^(vi|iv|v|iii|ii|i)-[a-z]$/i.test(q) ? q.toUpperCase() : null;   // mis. "iv-b" = cari kelas IV-B
   return daftar.filter(g => !q || (kelas ? kelasDiajar(g).includes(kelas)
     : [g.nama, g.nip, g.peran, g.kelompok].join(" ").toLowerCase().includes(q)));
 }
@@ -381,7 +335,6 @@ function bukaProfil(g) {
     ${kv("Jabatan", jabatanUmum(g).map(esc).join("<br>"), true)}
     ${pil}
     ${kv("Tugas Tambahan", g.tambahan)}
-    ${g.wa ? `<a class="wa" href="https://wa.me/${esc(g.wa)}" target="_blank" rel="noopener" style="display:flex;justify-content:center">${IKON_WA}Hubungi lewat WhatsApp</a>` : ""}
     <button class="tutup" type="button" id="btnTutup">Tutup</button></div>`;
   document.getElementById("btnTutup").onclick = () => elProfil.close();
   elProfil.querySelectorAll(".kls").forEach(b => b.onclick = () => { elProfil.close(); cariKelas(b.dataset.k); });
@@ -408,32 +361,23 @@ function tampil() {
 
 /* ---------- Memuat data ---------- */
 async function muat() {
-  if (!SUMBER) {
-    GURU = urutkan(GURU_CONTOH.map(buatGuru));
-  } else {
-    elHasil.innerHTML = '<div class="kosong">Memuat data...</div>';
-    try {
-      const r = await fetch(SUMBER, { cache:"no-store" });
-      if (!r.ok) throw new Error("gagal");
-      const teks = await r.text();
-      const data = API_URL ? dariObjek(JSON.parse(teks).data || []) : dariBaris(parseCSV(teks));
-      if (!data.length) throw new Error("kosong");
-      GURU = urutkan(data);
-      try { localStorage.setItem("guru_cache", JSON.stringify(GURU)); } catch (e) {}
-    } catch (e) {
-      let cache = null;
-      try { cache = JSON.parse(localStorage.getItem("guru_cache")); } catch (_) {}
-      if (cache && cache.length) {
-        GURU = cache; catatan = " (data tersimpan, belum terhubung ke spreadsheet)";
-      } else {
-        elHasil.innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>';
-        return;
-      }
-    }
+  if (!API_URL) { GURU = urutkan(GURU_CONTOH.map(buatGuru)); buatChips(); tampil(); return; }
+  let simpanan = null;
+  try { simpanan = JSON.parse(localStorage.getItem("guru_cache")); } catch (e) {}
+  if (simpanan && simpanan.length) { GURU = simpanan; buatChips(); tampil(); }      // tampil dulu dari salinan terakhir
+  else elHasil.innerHTML = '<div class="kosong">Memuat data...</div>';
+  const jadwal = sinkronJadwal();                                                   // berjalan bersamaan, tidak menahan daftar
+  try {
+    const j = await (await fetch(API_URL, { cache:"no-store" })).json(), data = dariObjek(j.data || []);
+    if (!data.length) throw new Error("kosong");
+    GURU = urutkan(data); catatan = "";
+    try { localStorage.setItem("guru_cache", JSON.stringify(GURU)); } catch (e) {}
+  } catch (e) {
+    if (!GURU.length) { elHasil.innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; return; }
+    catatan = " (data tersimpan, belum terhubung ke spreadsheet)";
   }
-  await sinkronJadwal();
-  buatChips();
-  tampil();
+  buatChips(); tampil();
+  await jadwal; tampil();                                                           // urutan dan pencarian kelas memakai rombel terbaru
 }
 elCari.addEventListener("input", tampil);
 muat();
