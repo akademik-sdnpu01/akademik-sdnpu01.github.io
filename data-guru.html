@@ -115,6 +115,8 @@
   /* Kartu pop-up: batang gulir disembunyikan agar sudut kanan tetap melengkung seperti kiri (tetap bisa digulir) */
   dialog { scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
   dialog::-webkit-scrollbar { display:none; }
+  .cek { display:inline-flex; align-items:center; gap:.45rem; font-style:normal; }
+  .cek b { display:inline-grid; place-items:center; width:1.25rem; height:1.25rem; border-radius:5px; background:#1a7f37; color:#fff; font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -329,7 +331,7 @@ function bukaProfil(g) {
     <div class="besar">${foto}</div>
     <h2>${esc(fmtNama(g.nama))}</h2>
     ${kv(/^[\d*]{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
-    ${kv("NUPTK", ada(g.nuptk))}
+    ${/^\d/.test(g.nuptk) ? kv("NUPTK", g.nuptk) : kv("NUPTK", g.nuptk ? '<i class="cek"><b>✓</b>Terdaftar</i>' : "", true)}
     ${kv("Status", ada(g.status))}
     ${kv("Golongan", ada(g.golongan))}
     ${kv("Jabatan", jabatanUmum(g).map(esc).join("<br>"), true)}
@@ -360,21 +362,22 @@ function tampil() {
 }
 
 /* ---------- Memuat data ---------- */
-/* Guru yang sudah masuk (sampai 23.59) melihat NIP utuh. Tidak disimpan di perangkat. */
+/* Guru yang sudah masuk (sampai 23.59) melihat NIP, NUPTK, status, golongan utuh. Tidak disimpan di perangkat. */
 async function nipUtuh() {
   try {
     const s = JSON.parse(localStorage.getItem("sesiHadir") || "null"); if (!s || !s.token || s.sampai < Date.now()) return;
     const u = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"nipguru", token:s.token }) })).json();
     if (!u.ok) return;
-    const peta = {}; u.data.forEach(o => { if (o.nip) peta[String(o.nama || "").trim()] = bersihNIP(o.nip); });
-    GURU.forEach(g => { if (peta[g.nama]) g.nip = peta[g.nama]; });
+    const peta = {}; u.data.forEach(o => peta[String(o.nama || "").trim()] = o);
+    GURU.forEach(g => { const o = peta[g.nama]; if (!o) return; if (o.nip) g.nip = bersihNIP(o.nip); ["nuptk","status","golongan"].forEach(k => g[k] = ada(o[k])); });
     tampil();
   } catch (e) {}
 }
 async function muat() {
   if (!API_URL) { GURU = urutkan(GURU_CONTOH.map(buatGuru)); buatChips(); tampil(); return; }
   let simpanan = null;
-  try { simpanan = JSON.parse(localStorage.getItem("guru_cache")); } catch (e) {}
+  try { localStorage.removeItem("guru_cache"); } catch (e) {}              // salinan lama masih memuat data lengkap
+  try { simpanan = JSON.parse(localStorage.getItem("guru_cache2")); } catch (e) {}
   if (simpanan && simpanan.length) { GURU = simpanan; buatChips(); tampil(); }      // tampil dulu dari salinan terakhir
   else elHasil.innerHTML = '<div class="kosong">Memuat data...</div>';
   const jadwal = sinkronJadwal();                                                   // berjalan bersamaan, tidak menahan daftar
@@ -382,7 +385,7 @@ async function muat() {
     const j = await (await fetch(API_URL, { cache:"no-store" })).json(), data = dariObjek(j.data || []);
     if (!data.length) throw new Error("kosong");
     GURU = urutkan(data); catatan = "";
-    try { localStorage.setItem("guru_cache", JSON.stringify(GURU)); } catch (e) {}
+    try { localStorage.setItem("guru_cache2", JSON.stringify(GURU)); } catch (e) {}
   } catch (e) {
     if (!GURU.length) { elHasil.innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; return; }
     catatan = " (data tersimpan, belum terhubung ke spreadsheet)";
