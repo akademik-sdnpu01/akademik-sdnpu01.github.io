@@ -188,6 +188,11 @@
     </div>
     <div id="tabJadwal" hidden>
       <p class="ket">Atur jadwal per kelas. Tekan <b>Simpan jadwal</b> agar tampil di halaman Jadwal.</p>
+      <div class="kartu" id="usulKartu" hidden>
+        <b id="usulJudul"></b>
+        <div id="usulDaftar"></div>
+        <p class="pesan" id="pesanUsulAdm" role="status"></p>
+      </div>
       <div class="kartu lipat">
         <button type="button" class="judul-lipat" aria-expanded="true"><span>Jadwal per kelas</span></button>
         <label class="f">Kelas<select id="jadRombel"></select></label>
@@ -718,6 +723,7 @@ function tampilTab(nama) {
   if (nama === "menu" && !menuDimuat) muatMenuAdmin();
   if (nama === "kalender" && !kalDimuat) muatKalender();
   if (nama === "jadwal" && !jadDimuat) muatJadwal();
+  if (nama === "jadwal") muatUsul();
   if (nama === "kelas" && !sisDimuat) muatSiswa();
   if (nama === "hadir") muatHadir();
 }
@@ -1289,6 +1295,36 @@ function susunJam() {
 }
 ["jamMulai", "jamPagi", "jamJp", "jamIst", "jamSetelah"].forEach(id => $(id).addEventListener("change", () => { if (jad) susunJam(); }));
 $("jamPagiHari").addEventListener("change", e => { const h = e.target.dataset.pagi; if (h && jad) { jad.pagi[h] = e.target.value; tandaiJad(true); } });
+/* Usulan tukar jam dari guru */
+let usulan = [], usulJam = [];
+function gambarUsul() {
+  $("usulKartu").hidden = !usulan.length;
+  $("usulJudul").textContent = "Usulan guru (" + usulan.length + ")";
+  const slot = (h, i) => h + " jam " + (usulJam[i] || "?");
+  $("usulDaftar").innerHTML = usulan.map(u => `<div style="border-top:1px solid rgba(128,128,128,.25);padding:.6rem 0;margin-top:.5rem">
+    <b>${esc(u.nama.split(",")[0])}</b> · ${esc(u.rombel)}<br>${esc(slot(u.h1, u.i1) + " (" + u.k1 + ") ⇄ " + slot(u.h2, u.i2) + " (" + (u.k2 || "kosong") + ")")}
+    ${u.alasan ? `<br><small class="ket">${esc(u.alasan)}</small>` : ""}
+    ${u.basi ? '<br><small style="color:#d70015">Jadwal sudah berubah sejak diusulkan.</small>' : u.bentrok.length ? `<br><small style="color:#d70015">Bentrok: ${esc(u.bentrok.join("; "))}</small>` : ""}
+    <div class="aksi" style="margin-top:.5rem">${u.basi ? "" : `<button type="button" class="utama kecil" data-ya="${esc(u.id)}">${u.bentrok.length ? "Tetap setujui" : "Setujui"}</button>`}<button type="button" class="abu kecil" data-tidak="${esc(u.id)}">Tolak</button></div></div>`).join("");
+}
+async function muatUsul() {
+  try { const j = await api("adminusul"); usulan = j.usul; usulJam = j.jam; gambarUsul(); }
+  catch (e) { $("usulKartu").hidden = true; }      // server lama: kartu disembunyikan
+}
+$("usulDaftar").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-ya],button[data-tidak]"); if (!b) return;
+  const setuju = b.hasAttribute("data-ya"), id = b.dataset.ya || b.dataset.tidak, u = usulan.find(x => x.id === id);
+  if (setuju && jadUbah) return pesan($("pesanUsulAdm"), "Simpan jadwal dulu, baru setujui usulan.", true);
+  if (setuju && u.bentrok.length && !confirm("Perubahan ini membuat bentrok. Tetap setujui?")) return;
+  b.disabled = true; pesan($("pesanUsulAdm"), "Menyimpan...");
+  try {
+    const j = await api("adminputus", { id, setuju, paksa: u.bentrok.length > 0 });
+    if (j.data) { jad = j.data; gambarJad(); }
+    pesan($("pesanUsulAdm"), "");
+    await muatUsul();
+    pesan($("pesanJad"), setuju ? "Usulan disetujui. Jadwal sudah berubah." : "Usulan ditolak.");
+  } catch (err) { pesan($("pesanUsulAdm"), err.message, true); b.disabled = false; }
+});
 async function muatJadwal() {
   if (!JAD_ADA) return pesan($("pesanJad"), "File jadwal-data.js belum ada di GitHub.", true);
   pesan($("pesanJad"), "Memuat...");

@@ -42,19 +42,24 @@
   .sis { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
   .sis b { font-weight:600; }
   .sis small { display:block; color:var(--teks2); font-size:.85rem; }
+  button.sis { width:100%; background:transparent; color:var(--teks); text-align:left; border-radius:0; padding-left:0; padding-right:0; font-weight:400; }
+  button.sis::after { content:"\203A"; margin-left:auto; color:var(--teks2); font-size:1.3rem; }
+  button.sis[aria-expanded="true"]::after { transform:rotate(90deg); }
+  .rinci { background:var(--isian); border-radius:12px; padding:.8rem; margin-bottom:.6rem; font-size:.9rem; }
+  .rinci > div:not(.angka) { display:flex; gap:.6rem; padding:.15rem 0; } .rinci > div > span { flex:none; width:5.5rem; color:var(--teks2); }
+  .rinci .lb { margin:.8rem 0 .4rem; font-weight:700; }
+  .rinci small { color:var(--teks2); }
+  .angka { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; text-align:center; } .angka p { margin:0; background:var(--card); border-radius:10px; padding:.4rem 0; font-size:.72rem; color:var(--teks2); } .angka b { display:block; font-size:1.2rem; color:var(--teks); }
+  .cek { display:flex; align-items:center; gap:.5rem; padding:.3rem 0; } .cek input { width:1.15rem; height:1.15rem; margin:0; }
+  .rinci input#tCat { background:var(--card); }
   .kartu a { color:var(--aksen); text-decoration:none; font-weight:500; }
   .utama { background:var(--aksen); color:#fff; width:100%; }
-  .kartu a.pintas { flex:1; min-width:9rem; text-align:center; background:var(--aksen); color:#fff; border-radius:12px; padding:.9rem; font-weight:700; }
   .abu { background:var(--isian); color:var(--teks); }
   .bahaya { background:transparent; color:var(--merah); width:100%; }
   button:disabled { opacity:.6; }
   button:focus-visible, a:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
   .pesan { margin:.7rem 0 0; font-size:.92rem; min-height:1.2em; color:var(--teks2); }
   .pesan.salah { color:var(--merah); } .pesan.baik { color:#1a7f37; }
-  .foto { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
-  .av { width:76px; height:76px; border-radius:50%; overflow:hidden; flex:none; display:grid; place-items:center;
-    background:var(--lembut); color:var(--aksen); font-weight:700; font-size:1.5rem; }
-  .av img { width:100%; height:100%; object-fit:cover; }
   .info { background:var(--isian); border-radius:12px; padding:.7rem .85rem; font-size:.9rem; color:var(--teks2); line-height:1.4; margin-bottom:.9rem; }
   .info b { color:var(--teks); font-weight:600; }
   .sandi { position:relative; margin-top:.3rem; }
@@ -62,6 +67,40 @@
   .mata { position:absolute; right:.2rem; top:50%; transform:translateY(-50%); background:transparent; color:var(--teks2);
     padding:.5rem; border-radius:10px; width:auto; line-height:0; font-weight:400; }
   .mata svg { width:22px; height:22px; }
+  .masuk-akun .kepala { display:none; }
+  .aku { text-align:center; }
+  .aku h2 { margin:.7rem 0 0; font-size:1.2rem; } .aku .ket { margin-top:.15rem; }
+  .avb { position:relative; background:transparent; padding:0; border-radius:50%; }
+  .av { width:104px; height:104px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--lembut); color:var(--aksen); font-weight:700; font-size:2rem; }
+  .av img { width:100%; height:100%; object-fit:cover; }
+  .kam { position:absolute; right:0; bottom:0; width:32px; height:32px; border-radius:50%; background:var(--aksen); color:#fff; border:3px solid var(--card); display:grid; place-items:center; }
+  .kam svg { width:15px; height:15px; }
+  .aksi { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin-top:1rem; }
+  .aksi button { background:var(--isian); color:var(--teks); padding:.65rem .2rem; font-size:.8rem; font-weight:500; display:grid; justify-items:center; gap:.3rem; }
+  .aksi svg { width:22px; height:22px; color:var(--aksen); }
+  .aksi .merah, .aksi .merah svg { color:var(--merah); }
+  .aku .pesan:empty { display:none; }
+  .menu { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin-bottom:1rem; }
+  .pintas { background:var(--card); color:var(--teks); text-decoration:none; border-radius:18px; padding:.9rem .4rem; font-weight:600; font-size:.85rem; line-height:1.25; display:grid; gap:.5rem; justify-items:center; align-content:start; text-align:center; }
+  .pintas svg { width:28px; height:28px; color:var(--aksen); }
+  #cari { margin:0 0 .5rem; }
+  .pilih { display:flex; gap:.4rem; margin-bottom:.7rem; flex-wrap:wrap; }
+  .pilih button { flex:1; min-width:5rem; background:var(--isian); color:var(--teks); padding:.6rem .5rem; font-size:.9rem; }
+  .pilih button[aria-pressed="true"] { background:var(--aksen); color:#fff; }
+  .kls { margin:.8rem 0 .1rem; font-weight:700; font-size:.85rem; color:var(--teks2); }
+  select { display:block; width:100%; margin-top:.3rem; padding:.75rem .6rem; border:0; border-radius:12px; background:var(--isian); color:var(--teks); font:inherit; font-size:1rem; text-transform:none; letter-spacing:0; }
+  .usul { border-top:1px solid rgba(128,128,128,.2); padding:.6rem 0; font-size:.9rem; line-height:1.4; }
+  .usul small { display:block; color:var(--teks2); } .usul .disetujui { color:#1a7f37; } .usul .ditolak { color:var(--merah); }
+  .usul button { background:transparent; color:var(--merah); padding:.2rem 0; font-size:.85rem; }
+  dialog { width:min(94%, 26rem); max-height:90vh; border:0; border-radius:20px; padding:1.1rem; background:var(--card); color:var(--teks); overflow:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .judul { display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; } .judul h2 { margin:0; }
+  .tutup { background:var(--isian); color:var(--teks2); width:32px; height:32px; border-radius:50%; padding:0; font-size:1.25rem; line-height:1; }
+  .lebar { width:100%; margin-top:.6rem; }
+  .bingkai { width:min(100%, 17rem); margin:0 auto; aspect-ratio:1; border-radius:14px; overflow:hidden; position:relative; }
+  .bingkai canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  .bingkai::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 99px rgba(0,0,0,.55); border:2px solid #fff; pointer-events:none; }
+  #zum { width:100%; margin:.6rem 0 .8rem; padding:0; background:transparent; accent-color:var(--aksen); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -97,7 +136,7 @@
       <div id="pulih2" hidden>
         <p class="ket" style="margin:0 0 .6rem" id="infoKode"></p>
         <label class="f">Kode 6 angka<input id="pKode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        <label class="f">Password baru (minimal 8 karakter)<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Password baru (minimal 4 karakter)<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <label class="f">Ulangi password<div class="sandi"><input id="pSandi2" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <button class="utama" id="btnPakaiKode" type="button">Simpan password dan masuk</button>
       </div>
@@ -108,51 +147,82 @@
 
   <!-- Profil -->
   <div id="profil" hidden>
-    <div class="kartu">
-      <h2>Menu Guru</h2>
-      <p style="margin:0;display:flex;gap:.6rem;flex-wrap:wrap">
-        <a class="pintas" href="hadir">Daftar Hadir</a>
-        <a class="pintas" href="terlambat">Siswa Terlambat</a>
-      </p>
-    </div>
-    <div class="kartu">
-      <h2>Profil Saya</h2>
-      <div class="foto">
-        <div class="av" id="av"></div>
-        <div>
-          <input id="berkasFoto" type="file" accept="image/*" hidden>
-          <button class="abu" type="button" id="btnFoto">Ganti foto</button>
-          <p class="pesan" id="pesanFoto" role="status" style="margin:.4rem 0 0"></p>
-        </div>
+    <div class="kartu aku">
+      <button type="button" class="avb" id="btnAv" aria-label="Ubah foto profil"><span class="av" id="av"></span><span class="kam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+      <h2 id="namaAku"></h2>
+      <p class="ket" id="jabAku"></p>
+      <div class="aksi">
+        <button type="button" id="bukaProfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Edit profil</button>
+        <button type="button" id="bukaSandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Ubah password</button>
+        <button type="button" id="btnKeluar" class="merah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/></svg>Keluar</button>
       </div>
-      <p class="info" id="info"></p>
-      <form id="form" autocomplete="off">
-        <label class="f">Nama dan gelar<input name="nama" required></label>
-        <label class="f">Mengajar / tugas<input name="tugas" placeholder="Contoh: Kelas 3B"></label>
-        <label class="f">Tugas tambahan<input name="tambahan"></label>
-        <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
-        <button class="utama" type="submit" id="btnSimpan">Simpan perubahan</button>
-        <p class="pesan" id="pesanProfil" role="status"></p>
-      </form>
+      <p class="pesan" id="pesanAtas" role="status"></p>
+    </div>
+    <div class="menu">
+      <a class="pintas" href="hadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3v3M15 3v3M8.500 13.5l2.5 2.5 4.5-5"/></svg>Daftar Hadir</a>
+      <a class="pintas" href="terlambat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Siswa Terlambat</a>
+      <button type="button" class="pintas" id="bukaUsul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Usul Jadwal</button>
     </div>
 
     <div class="kartu" id="kartuSiswa" hidden>
       <h2>Siswa Kelas Saya</h2>
-      <select id="pilSiswaKelas" aria-label="Kelas" hidden></select>
+      <div class="pilih" id="chipKelas" role="group" aria-label="Pilih kelas" hidden></div>
       <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .4rem"></p>
+      <input id="cari" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa">
       <div id="daftarSiswa"></div>
+      <p class="pesan" id="pesanSiswaKelas" role="status"></p>
     </div>
 
-    <div class="kartu">
-      <h2>Ganti Password</h2>
+    <dialog id="dFoto" aria-label="Foto profil">
+      <div class="judul"><h2>Foto Profil</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
+      <input id="berkasFoto" type="file" accept="image/*" hidden>
+      <div id="atur" hidden>
+        <div class="bingkai"><canvas id="kanvas" width="400" height="400" aria-label="Geser untuk mengatur posisi"></canvas></div>
+        <p class="ket" style="text-align:center">Geser foto, pas-kan wajah di lingkaran.</p>
+        <input id="zum" type="range" min="1" max="4" step="0.01" aria-label="Perbesar">
+        <button type="button" class="utama" id="btnSimpanFoto">Simpan foto</button>
+      </div>
+      <button type="button" class="abu lebar" id="btnFoto">Pilih foto</button>
+      <button type="button" class="bahaya" id="btnHapusFoto" hidden>Hapus foto</button>
+      <p class="pesan" id="pesanFoto" role="status"></p>
+    </dialog>
+
+    <dialog id="dProfil" aria-label="Edit profil">
+      <div class="judul"><h2>Edit Profil</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
+      <div class="info" id="info"></div>
+      <form id="form" autocomplete="off">
+        <label class="f">Nama lengkap dan gelar<input name="nama" required></label>
+        <label class="f">Tugas utama<input name="tugas" placeholder="Contoh: PAI Kelas 4, 5, 6"></label>
+        <label class="f">Tugas tambahan<input name="tambahan" placeholder="Contoh: Pembina BTQ"></label>
+        <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+        <button class="utama" id="btnSimpan" type="submit">Simpan</button>
+        <p class="pesan" id="pesanProfil" role="status"></p>
+      </form>
+    </dialog>
+
+    <dialog id="dUsul" aria-label="Usul perubahan jadwal">
+      <div class="judul"><h2>Usul Jadwal</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
+      <div id="usulIsi" hidden>
+        <div class="pilih" id="uKelas" role="group" aria-label="Pilih kelas" hidden></div>
+        <label class="f">Jam saya<select id="uDari"></select></label>
+        <label class="f">Tukar dengan<select id="uKe"></select></label>
+        <label class="f">Alasan (boleh kosong)<input id="uAlasan" maxlength="150"></label>
+        <button type="button" class="utama" id="uKirim">Kirim usulan</button>
+        <p class="ket">Jadwal berubah setelah disetujui admin.</p>
+      </div>
+      <p class="pesan" id="pesanUsul" role="status"></p>
+      <div id="uRiwayat"></div>
+    </dialog>
+
+    <dialog id="dSandi" aria-label="Ubah password">
+      <div class="judul"><h2>Ubah Password</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <form id="formSandi" autocomplete="off">
         <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <label class="f">Password baru (minimal 8 karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <button class="abu" type="submit" style="width:100%">Ganti password</button>
+        <label class="f">Password baru (minimal 4 karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="4" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <button class="utama" type="submit">Simpan password</button>
         <p class="pesan" id="pesanSandi" role="status"></p>
       </form>
-    </div>
-    <button class="bahaya" id="btnKeluar" type="button">Keluar</button>
+    </dialog>
   </div>
 </div>
 
@@ -172,41 +242,106 @@ async function api(aksi, isi) {
   return j;
 }
 function pesan(id, teks, jenis) { const e = $(id); e.textContent = teks || ""; e.className = "pesan" + (jenis ? " " + jenis : ""); }
-function tampilkan(b) { ["belum","masuk","profil"].forEach(x => $(x).hidden = x !== b); }
+function tampilkan(b) { document.body.classList.toggle("masuk-akun", b === "profil"); if (b !== "profil") document.querySelectorAll("dialog[open]").forEach(d => d.close()); ["belum","masuk","profil"].forEach(x => $(x).hidden = x !== b); }
+/* Sekali masuk: sesi Daftar Hadir dan Siswa Terlambat ikut dibuat */
+async function putusHadir() {
+  let s = null; try { s = JSON.parse(localStorage.getItem("sesiHadir")); localStorage.removeItem("sesiHadir"); } catch (e) {}
+  if (s && s.token) try { await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"keluarhadir", token:s.token }) }); } catch (e) {}
+}
+async function sambungHadir(username, password) {
+  try { localStorage.removeItem("sesiHadir"); } catch (e) {}      // jangan sampai sesi orang sebelumnya terpakai
+  try {
+    const j = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"masukhadir", data:{ username, password } }) })).json();
+    if (j.ok) localStorage.setItem("sesiHadir", JSON.stringify({ token:j.token, sampai:j.sampai }));
+  } catch (e) {}
+}
 function setToken(t) { token = t; try { t ? sessionStorage.setItem("tokenGuru", t) : sessionStorage.removeItem("tokenGuru"); } catch (e) {} }
 
+let fotoAda = false;
 function isiAvatar(nama, foto) {
+  fotoAda = !!foto;
   $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto profil">` : esc(inisial(nama || "?"));
+  $("btnHapusFoto").hidden = !fotoAda;
 }
+function isiKepala(nama, peran) { $("namaAku").textContent = nama || ""; $("jabAku").textContent = peran || ""; }
 async function muatProfil() {
   const d = (await api("profil")).data, f = $("form").elements;
   ["nama","tugas","tambahan","wa"].forEach(k => f[k].value = d[k] || "");
   $("info").innerHTML = `Akun: <b>${esc(d.username)}</b><br>Kelompok: <b>${esc(d.kelompok || "-")}</b> &middot; Jabatan: <b>${esc(d.peran || "-")}</b><br>Kelompok dan jabatan diatur oleh admin.`;
-  isiAvatar(d.nama, d.foto);
+  isiAvatar(d.nama, d.foto); isiKepala(d.nama, d.peran);
   tampilkan("profil");
   muatSiswaKelas();
 }
 const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
 const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu pendampingan" aria-label="Perlu pendampingan">\u25c6</i>' : "");
 const ketTanda = a => { const x = a.filter(o => o.abk).length, y = a.filter(o => o.perhatian).length; return (x ? " \u00b7 \u2605 ABK " + x : "") + (y ? " \u00b7 \u25c6 Pendampingan " + y : ""); };
-let siswaKelas = [];
-function kosongkanSiswa() { siswaKelas = []; $("daftarSiswa").innerHTML = ""; $("ringkasSiswa").textContent = ""; $("pilSiswaKelas").innerHTML = ""; $("kartuSiswa").hidden = true; }
+let siswaKelas = [], siswaPak = null, kelasAktif = "";
+const chip = (daftar, aktif) => daftar.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === aktif}">${esc(t)}</button>`).join("");
+function kosongkanSiswa() { siswaKelas = []; siswaBuka = ""; siswaPak = null; kelasAktif = ""; $("cari").value = ""; $("chipKelas").innerHTML = ""; $("daftarSiswa").innerHTML = ""; $("ringkasSiswa").textContent = ""; $("kartuSiswa").hidden = true; }
 async function muatSiswaKelas() {
   kosongkanSiswa();
   try {
     const j = await api("siswakelas"); siswaKelas = j.data || [];
-    $("pilSiswaKelas").innerHTML = j.rombel.map(r => `<option>${esc(r)}</option>`).join(""); $("pilSiswaKelas").hidden = j.rombel.length < 2;
+    siswaPak = j.pak || null;
+    const pil = j.rombel.map(r => [r, siswaPak ? "Wali " + r : r]).concat(siswaPak ? [["PAK", "Guru PAK"]] : []);
+    kelasAktif = pil.length ? pil[0][0] : ""; $("chipKelas").hidden = pil.length < 2; $("chipKelas").innerHTML = chip(pil, kelasAktif);
     $("kartuSiswa").hidden = false; gambarSiswaKelas();
   } catch (e) {}     // bukan wali kelas: kartu tetap tersembunyi
 }
+function gambarPak() {
+  const q = $("cari").value.trim().toLowerCase(), a = siswaPak.filter(o => !q || o.nama.toLowerCase().includes(q));
+  $("ringkasSiswa").textContent = siswaPak.length ? `Siswa PAK: ${siswaPak.length} anak di ${new Set(siswaPak.map(o => o.rombel)).size} kelas` : "Belum ada siswa Kristen atau Katolik di data siswa.";
+  let k = "";
+  $("daftarSiswa").innerHTML = a.map(o => (o.rombel === k ? "" : `<p class="kls">Kelas ${esc(k = o.rombel)}</p>`) + `<div class="sis">${jkIkon(o.jk)}<div><b>${esc(o.nama)}</b></div></div>`).join("")
+    + (siswaPak.length ? '<a class="utama" href="hadir" style="display:block;text-align:center;color:#fff;border-radius:12px;padding:.8rem;margin-top:.6rem">Isi Daftar Hadir PAK</a>' : "");
+}
 function gambarSiswaKelas() {
-  const r = $("pilSiswaKelas").value, a = siswaKelas.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
+  if (kelasAktif === "PAK") return gambarPak();
+  const r = kelasAktif, a = siswaKelas.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
   $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
   const tgl = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : t;
-  $("daftarSiswa").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tgl(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
-    + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${o.hp ? `<a href="https://wa.me/${esc(o.hp)}">${esc(o.hp)}</a>` : ""}</small>` : "") + "</div></div>").join("");
+  const q = $("cari").value.trim().toLowerCase();
+  $("daftarSiswa").innerHTML = a.map((o, i) => {
+    const k = o.k || "", rk = o.rekap, buka = k && k === siswaBuka;
+    if (q && !o.nama.toLowerCase().includes(q)) return "";
+    const ringkas = rk ? [["S", rk.S], ["I", rk.I], ["A", rk.A], ["Terlambat ", rk.telat.length]].filter(x => x[1]).map(x => x[0] + x[1]).join(" \u00b7 ") : "";
+    let h = `<button type="button" class="sis" data-s="${esc(k)}" aria-expanded="${!!buka}">${jkIkon(o.jk)}<span><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc(ringkas || "No. Induk " + (o.nipd || "-"))}</small></span></button>`;
+    if (!buka) return h;
+    const data = [["No. Induk", o.nipd], ["NISN", o.nisn], ["Lahir", [o.tempat, tgl(o.tgl)].filter(Boolean).join(", ")], ["Agama", o.agama], ["Orang tua", o.ortu]].map(x => `<div><span>${x[0]}</span>${esc(x[1] || "-")}</div>`).join("")
+      + `<div><span>No HP</span>${o.hp ? `<a href="https://wa.me/${esc(o.hp)}">${esc(o.hp)}</a>` : "-"}</div>`;
+    return h + `<div class="rinci">${data}
+      ${rk ? `<p class="lb">Rekap semester ini</p><div class="angka">${[["Sakit", rk.S], ["Izin", rk.I], ["Alpa", rk.A], ["Terlambat", rk.telat.length]].map(x => `<p><b>${x[1]}</b>${x[0]}</p>`).join("")}</div>${rk.telat.length ? `<small>Terlambat: ${rk.telat.map(t => +t.slice(8) + "/" + +t.slice(5, 7)).join(", ")}</small>` : ""}` : ""}
+      <p class="lb">Tanda (hanya wali kelas dan admin)</p>
+      <label class="cek"><input type="checkbox" id="tAbk"${o.abk ? " checked" : ""}><i class="td a">\u2605</i> ABK</label>
+      <label class="cek"><input type="checkbox" id="tPer"${o.perhatian ? " checked" : ""}><i class="td p">\u25c6</i> Perlu pendampingan</label>
+      <input id="tCat" maxlength="200" placeholder="Catatan (boleh kosong)" aria-label="Catatan" value="${esc(o.catatan || "")}">
+      <button type="button" class="utama" id="tSimpan" style="margin-top:.6rem">Simpan tanda</button>
+      <p class="pesan" id="tPesan" role="status"></p></div>`;
+  }).join("") || (q ? '<p class="ket">Tidak ada nama itu.</p>' : "");
 }
-$("pilSiswaKelas").addEventListener("change", gambarSiswaKelas);
+$("cari").addEventListener("input", gambarSiswaKelas);
+let siswaBuka = "";
+$("daftarSiswa").addEventListener("click", async e => {
+  const baris = e.target.closest("button[data-s]");
+  if (baris) {
+    if (!baris.dataset.s) return pesan("pesanSiswaKelas", "Server belum diperbarui (Apps Script).", "salah");
+    siswaBuka = siswaBuka === baris.dataset.s ? "" : baris.dataset.s; return gambarSiswaKelas();
+  }
+  if (e.target.id !== "tSimpan") return;
+  const b = e.target, o = siswaKelas.find(o => o.k === siswaBuka); if (!o) return;
+  b.disabled = true; pesan("tPesan", "Menyimpan...");
+  try {
+    const j = await api("tandaisiswa", { k:o.k, abk:$("tAbk").checked, perhatian:$("tPer").checked, catatan:$("tCat").value.trim() });
+    o.abk = j.abk; o.perhatian = j.perhatian; o.catatan = j.catatan;
+    if (siswaBuka === o.k) { gambarSiswaKelas(); pesan("tPesan", "Tersimpan.", "baik"); }
+  } catch (err) { if ($("tPesan")) { pesan("tPesan", err.message, "salah"); b.disabled = false; } }
+});
+$("chipKelas").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  kelasAktif = b.dataset.v; siswaBuka = ""; $("cari").value = "";
+  $("chipKelas").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  gambarSiswaKelas();
+});
 async function mulai() {
   if (typeof API_URL === "undefined" || !API_URL) return tampilkan("belum");
   if (token) { try { await muatProfil(); return; } catch (e) { setToken(""); } }
@@ -218,6 +353,7 @@ async function masuk() {
   try {
     token = "";
     const j = await api("masuk", { username:$("user").value, password:$("sandi").value });
+    await sambungHadir($("user").value, $("sandi").value);
     setToken(j.token); $("sandi").value = ""; sembunyikanSandi(); pesan("pesanMasuk", "");
     await muatProfil();
   } catch (e) { pesan("pesanMasuk", e.message, "salah"); }
@@ -244,6 +380,7 @@ $("btnPakaiKode").onclick = async () => {
   $("btnPakaiKode").disabled = true; pesan("pesanPulih", "Menyimpan...");
   try {
     token = ""; const j = await api("pakaikode", { nip: $("pNip").value.replace(/\D/g, ""), kode: $("pKode").value, sandi: $("pSandi").value });
+    await sambungHadir(j.username, $("pSandi").value);
     setToken(j.token); ["pKode", "pSandi", "pSandi2"].forEach(i => $(i).value = ""); bukaPulih(false); await muatProfil();
   } catch (e) { pesan("pesanPulih", e.message, "salah"); }
   $("btnPakaiKode").disabled = false;
@@ -256,7 +393,7 @@ $("form").addEventListener("submit", async ev => {
   ["nama","tugas","tambahan","wa"].forEach(k => d[k] = f[k].value.trim());
   d.wa = normWA(d.wa);
   $("btnSimpan").disabled = true; pesan("pesanProfil", "Menyimpan...");
-  try { await api("simpanprofil", d); f.wa.value = d.wa; pesan("pesanProfil", "Tersimpan. Data Guru ikut diperbarui.", "baik"); }
+  try { await api("simpanprofil", d); f.wa.value = d.wa; pesan("pesanProfil", ""); $("namaAku").textContent = d.nama; $("dProfil").close(); pesan("pesanAtas", "Profil tersimpan.", "baik"); }
   catch (e) { pesan("pesanProfil", e.message, "salah"); if (/Sesi berakhir/.test(e.message)) { setToken(""); kosongkanSiswa(); tampilkan("masuk"); } }
   $("btnSimpan").disabled = false;
 });
@@ -265,30 +402,126 @@ $("formSandi").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = $("formSandi").elements;
   pesan("pesanSandi", "Menyimpan...");
-  try { await api("gantisandi", { lama:f.lama.value, baru:f.baru.value }); $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", "Password berhasil diganti.", "baik"); }
+  try { const baru = f.baru.value; await api("gantisandi", { lama:f.lama.value, baru }); await sambungHadir((await api("profil")).data.username, baru); $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", ""); $("dSandi").close(); pesan("pesanAtas", "Password berhasil diganti.", "baik"); }
   catch (e) { pesan("pesanSandi", e.message, "salah"); }
 });
 
-/* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
-async function kecilkan(berkas) {
-  const img = await createImageBitmap(berkas), s = Math.min(img.width, img.height);
-  const c = document.createElement("canvas"); c.width = c.height = 400;
-  c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
-  return c.toDataURL("image/jpeg", 0.82);
+/* Lembar (dialog) */
+function buka(id) { pesan("pesanAtas", ""); $(id).showModal(); }
+$("bukaProfil").onclick = () => { pesan("pesanProfil", ""); buka("dProfil"); };
+$("bukaSandi").onclick = () => { $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", ""); buka("dSandi"); };
+$("btnAv").onclick = () => { aturUlangFoto(); buka("dFoto"); };
+document.querySelectorAll("dialog").forEach(d => {
+  d.querySelector(".tutup").onclick = () => d.close();
+  d.addEventListener("click", e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+});
+
+/* Usul perubahan jadwal */
+let usul = null;
+let uRombel = "";
+const slot = (h, i) => h + " jam " + (usul.jam[i] ? usul.jam[i].ke : "?");
+function isiTujuan() {
+  const o = usul.jamKu[+$("uDari").value], k = usul.kelas[o.r], milik = k[o.h][o.i];
+  $("uKe").innerHTML = Object.keys(k).map(h => `<optgroup label="${h}">` + usul.jam.map((x, i) => k[h][i] === milik ? "" : `<option value="${h}|${i}">${esc(h + " jam " + x.ke + " \u00b7 " + (k[h][i] || "kosong"))}</option>`).join("") + "</optgroup>").join("");
+}
+function gambarUsul() {
+  $("usulIsi").hidden = !usul.jamKu.length;
+  if (!usul.jamKu.length) pesan("pesanUsul", "Belum ada jam mengajar atas nama Anda di jadwal.");
+  const rb = [...new Set(usul.jamKu.map(o => o.r))];
+  if (rb.indexOf(uRombel) < 0) uRombel = rb[0] || "";
+  $("uKelas").hidden = rb.length < 2 || rb.length > 8; $("uKelas").innerHTML = chip(rb.map(r => [r, r]), uRombel);
+  $("uDari").innerHTML = usul.jamKu.map((o, n) => rb.length <= 8 && o.r !== uRombel ? "" : `<option value="${n}">${esc(o.r + " \u00b7 " + slot(o.h, o.i) + " \u00b7 " + usul.kelas[o.r][o.h][o.i])}</option>`).join("");
+  if (usul.jamKu.length) isiTujuan();
+  $("uRiwayat").innerHTML = usul.usul.map(u => `<div class="usul"><b>${esc(u.rombel)}</b>: ${esc(slot(u.h1, u.i1) + " (" + u.k1 + ") \u21c4 " + slot(u.h2, u.i2) + " (" + (u.k2 || "kosong") + ")")}
+    <small class="${esc(u.status)}">${esc(u.status[0].toUpperCase() + u.status.slice(1))}</small>${u.status === "menunggu" ? `<button type="button" data-batal="${esc(u.id)}">Batalkan</button>` : ""}</div>`).join("");
+}
+async function muatUsul() {
+  try { usul = await api("usulawal"); gambarUsul(); }
+  catch (e) { pesan("pesanUsul", /tidak dikenal|Sesi admin|username atau/i.test(e.message) ? "Server belum diperbarui (Apps Script)." : e.message, "salah"); }
+}
+$("bukaUsul").onclick = async () => { usul = null; $("usulIsi").hidden = true; $("uRiwayat").innerHTML = ""; $("uAlasan").value = ""; buka("dUsul"); pesan("pesanUsul", "Memuat..."); await muatUsul(); if (usul && usul.jamKu.length) pesan("pesanUsul", ""); };
+$("uDari").addEventListener("change", isiTujuan);
+$("uKelas").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { uRombel = b.dataset.v; gambarUsul(); } });
+$("uKirim").onclick = async () => {
+  const o = usul.jamKu[+$("uDari").value], [h2, i2] = $("uKe").value.split("|");
+  $("uKirim").disabled = true; pesan("pesanUsul", "Mengirim...");
+  try { await api("usulkirim", { rombel:o.r, h1:o.h, i1:o.i, h2, i2:+i2, alasan:$("uAlasan").value.trim() }); $("uAlasan").value = ""; await muatUsul(); pesan("pesanUsul", "Terkirim. Menunggu persetujuan admin.", "baik"); }
+  catch (e) { pesan("pesanUsul", e.message, "salah"); }
+  $("uKirim").disabled = false;
+};
+$("uRiwayat").addEventListener("click", async e => {
+  const b = e.target.closest("[data-batal]"); if (!b) return;
+  b.disabled = true;
+  try { await api("usulbatal", { id:b.dataset.batal }); await muatUsul(); pesan("pesanUsul", "Usulan dibatalkan."); }
+  catch (err) { pesan("pesanUsul", err.message, "salah"); b.disabled = false; }
+});
+
+/* Foto: diatur di dalam lingkaran, lalu dikecilkan di perangkat sebelum dikirim */
+let gbr = null, pot = { z:1, x:0, y:0 }, hapusSiap = false;
+const kanvas = $("kanvas"), U = 400;
+function aturUlangFoto() {
+  gbr = null; hapusSiap = false; $("atur").hidden = true; $("btnFoto").textContent = "Pilih foto"; $("berkasFoto").value = "";
+  $("btnHapusFoto").textContent = "Hapus foto"; $("btnHapusFoto").hidden = !fotoAda; pesan("pesanFoto", "");
+}
+function lukis() {      // x, y = titik foto yang berada di tengah lingkaran
+  const s = U / Math.min(gbr.width, gbr.height) * pot.z, sp = U / s / 2;
+  pot.x = Math.min(Math.max(pot.x, sp), gbr.width - sp); pot.y = Math.min(Math.max(pot.y, sp), gbr.height - sp);
+  kanvas.getContext("2d").drawImage(gbr, pot.x - sp, pot.y - sp, sp * 2, sp * 2, 0, 0, U, U);
+}
+async function cariWajah(g) {      // otomatis di perangkat yang mendukung; selain itu digeser manual
+  try {
+    if (!window.FaceDetector) return null;
+    const a = await Promise.race([new FaceDetector({ fastMode:true }).detect(g), new Promise(r => setTimeout(() => r([]), 1500))]);
+    return a.map(w => w.boundingBox).sort((p, q) => q.width * q.height - p.width * p.height)[0] || null;
+  } catch (e) { return null; }
 }
 $("btnFoto").onclick = () => $("berkasFoto").click();
 $("berkasFoto").addEventListener("change", async () => {
   const b = $("berkasFoto").files[0]; if (!b) return;
-  pesan("pesanFoto", "Mengunggah...");
+  pesan("pesanFoto", "Membuka foto...");
   try {
-    const j = await api("foto", { foto: await kecilkan(b) });
-    isiAvatar($("form").elements.nama.value, j.url + "&t=" + Date.now());
-    pesan("pesanFoto", "Foto diperbarui.", "baik");
-  } catch (e) { pesan("pesanFoto", e.message, "salah"); }
+    let g = await createImageBitmap(b, { imageOrientation:"from-image" });
+    const k = Math.min(1, 1600 / Math.max(g.width, g.height));
+    if (k < 1) { const c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); g = c; }
+    const w = await cariWajah(g);
+    gbr = g;
+    pot = w ? { z:Math.min(4, Math.max(1, Math.min(g.width, g.height) / (w.height * 1.9))), x:w.x + w.width / 2, y:w.y + w.height / 2 }
+            : { z:1, x:g.width / 2, y:g.height > g.width ? g.height * .4 : g.height / 2 };
+    $("zum").value = pot.z; $("atur").hidden = false; $("btnFoto").textContent = "Pilih foto lain"; $("btnHapusFoto").hidden = true;
+    lukis(); pesan("pesanFoto", w ? "Wajah ditemukan dan sudah ditengahkan." : "");
+  } catch (e) { pesan("pesanFoto", "Foto tidak bisa dibuka. Pilih file JPG atau PNG.", "salah"); }
   $("berkasFoto").value = "";
 });
+$("zum").addEventListener("input", () => { if (gbr) { pot.z = +$("zum").value; lukis(); } });
+let tarik = null;
+kanvas.addEventListener("pointerdown", e => { tarik = { x:e.clientX, y:e.clientY }; kanvas.setPointerCapture(e.pointerId); });
+kanvas.addEventListener("pointermove", e => {
+  if (!tarik || !gbr) return;
+  const s = U / Math.min(gbr.width, gbr.height) * pot.z, f = U / kanvas.clientWidth / s;
+  pot.x -= (e.clientX - tarik.x) * f; pot.y -= (e.clientY - tarik.y) * f; tarik = { x:e.clientX, y:e.clientY }; lukis();
+});
+["pointerup", "pointercancel"].forEach(n => kanvas.addEventListener(n, () => tarik = null));
+$("btnSimpanFoto").onclick = async () => {
+  $("btnSimpanFoto").disabled = true; pesan("pesanFoto", "Mengunggah...");
+  try {
+    const j = await api("foto", { foto: kanvas.toDataURL("image/jpeg", 0.82) });
+    isiAvatar($("namaAku").textContent, j.url + "&t=" + Date.now());
+    $("dFoto").close(); pesan("pesanAtas", "Foto diperbarui.", "baik");
+  } catch (e) { pesan("pesanFoto", e.message, "salah"); }
+  $("btnSimpanFoto").disabled = false;
+};
+$("btnHapusFoto").onclick = async () => {
+  const b = $("btnHapusFoto");
+  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk lagi untuk menghapus"; return; }
+  b.disabled = true; pesan("pesanFoto", "Menghapus...");
+  try {
+    await api("hapusfoto"); isiAvatar($("namaAku").textContent, "");
+    $("dFoto").close(); pesan("pesanAtas", "Foto dihapus.", "baik");
+  } catch (e) { pesan("pesanFoto", /tidak dikenal/i.test(e.message) ? "Server belum diperbarui (Apps Script)." : e.message, "salah"); }
+  b.disabled = false;
+};
 
-$("btnKeluar").onclick = async () => { try { await api("keluar"); } catch (e) {} setToken(""); kosongkanSiswa(); $("form").reset(); $("info").textContent = ""; tampilkan("masuk"); };
+$("btnKeluar").onclick = async () => { await putusHadir(); try { await api("keluar"); } catch (e) {} setToken(""); kosongkanSiswa(); $("form").reset(); $("info").textContent = ""; isiKepala("", ""); $("av").innerHTML = ""; pesan("pesanAtas", ""); tampilkan("masuk"); };
 /* Tombol mata: lihat atau sembunyikan karakter password */
 const IKON_MATA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const IKON_MATA_TUTUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.4 6.5C3.6 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
