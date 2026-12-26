@@ -95,7 +95,7 @@ function halamanPDF(doc, F, m) {
     const nama = t.nama || "..............................", yn = Math.min(yt + 20, 206);
     tulis(nama, cx, yn, 11, true, "center");
     doc.setFont(F, "bold"); const w = doc.getTextWidth(nama); doc.setDrawColor(0); doc.setLineWidth(.25); doc.line(cx - w / 2, yn + .8, cx + w / 2, yn + .8);
-    tulis("NIP. " + (t.nip || ".............................."), cx, yn + 4.5, 11, false, "center");
+    tulis("NIP " + (t.nip || ".............................."), cx, yn + 4.5, 11, false, "center");
   });
   doc.setFont(F, "normal"); doc.setFontSize(7); doc.setTextColor(142, 142, 147);
   doc.text(KAKI, 3, 208 - doc.getTextWidth(KAKI), { angle:-90 });
@@ -190,7 +190,7 @@ function lembarExcel(wb, m) {
   const ttdBaris = (baris, f, o) => { const g = Object.assign({ font:{ size:11 } }, o); bebas(baris, 1, 2, f(m.ttd[0]), g); bebas(baris, kanan, n, f(m.ttd[1]), g); };
   ttdBaris(b, t => t.atas[0]); ttdBaris(b + 1, t => t.atas[1]);
   ttdBaris(b + 5, t => t.nama || "..............................", { font:{ size:11, bold:true, underline:true } });
-  ttdBaris(b + 6, t => "NIP. " + (t.nip || ".............................."));
+  ttdBaris(b + 6, t => "NIP " + (t.nip || ".............................."));
   for (let i = 0; i <= 6; i++) ws.getRow(b + i).height = i < 2 ? 15 : i < 5 ? 14 : 15;
   [1, kanan].forEach(k => { ws.getCell(b + 5, k + 1).alignment = { horizontal:"center", vertical:"bottom" }; ws.getCell(b + 6, k + 1).alignment = { horizontal:"center", vertical:"top" }; });
   // tulisan kaki tegak di tepi kiri halaman, di luar tabel

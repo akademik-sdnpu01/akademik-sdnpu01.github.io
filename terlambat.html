@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Siswa Terlambat | SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --bulat:#f2f2f7; --teks:#000; --teks2:#6c6c70; --pisah:#e5e5ea; --aksen:#0a5bd8; --merah:#e5484d; --hijau:#30a14e; --ubah:#fff7e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --bulat:#2c2c2e; --teks:#fff; --teks2:#9a9aa0; --pisah:#2c2c2e; --aksen:#3d8bf5; --ubah:#2b2416; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding:calc(.8rem + env(safe-area-inset-top)) 0 calc(6.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 30rem); margin:0 auto; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; padding:0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .kembali { color:var(--aksen); text-decoration:none; font-size:1rem; display:inline-block; padding:.4rem 0; }
+  h1 { margin:.3rem 0 .1rem; font-size:1.75rem; letter-spacing:-.02em; }
+  .sub { color:var(--teks2); margin:0 0 .9rem; font-size:.9rem; }
+  .lbl { font-size:.8rem; color:var(--teks2); margin:1rem .3rem .4rem; }
+  .c { background:var(--card); border-radius:14px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:.55rem; width:100%; text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--pisah); min-height:52px; }
+  .row:last-child { border-bottom:0; }
+  .nm { flex:1; min-width:0; font-size:.95rem; line-height:1.3; }
+  .nm small { display:block; color:var(--teks2); font-size:.76rem; }
+  .no { width:1.3rem; color:var(--teks2); font-size:.78rem; flex:none; }
+  .ka { font-size:.8rem; color:var(--teks2); text-align:right; }
+  .pc { font-size:.85rem; font-weight:700; min-width:2.8rem; text-align:right; }
+  .pnh::after { content:"\203A"; color:var(--teks2); opacity:.5; font-size:1.2rem; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--isian); }
+  .dot.merah { background:var(--merah); } .dot.hijau { background:var(--hijau); }
+  .b { width:38px; height:38px; border-radius:50%; background:var(--bulat); flex:none; display:grid; place-items:center; font-size:.85rem; font-weight:700; color:var(--teks2); }
+  .b.S { background:#f59e0b; color:#fff; } .b.I { background:#1d6fe8; color:#fff; } .b.A { background:#e5484d; color:#fff; }
+  .row.ubah { background:var(--ubah); }
+  .kotak { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-bottom:.6rem; }
+  .kotak.dua { grid-template-columns:1fr 1fr; }
+  .kotak div { background:var(--card); border-radius:12px; text-align:center; padding:.45rem 0; font-size:.72rem; color:var(--teks2); }
+  .kotak b { display:block; font-size:1.3rem; color:var(--teks); }
+  .nav { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:.95rem; margin:0 .1rem .4rem; }
+  .nav button { color:var(--aksen); font-size:1.6rem; line-height:1; padding:.2rem .9rem; }
+  .nav button:disabled { opacity:.3; }
+  .hari { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:.6rem; }
+  .hari.sedikit { grid-template-columns:repeat(5,1fr); }
+  .d { background:var(--card); border-radius:12px; text-align:center; padding:.35rem 0; font-size:.7rem; color:var(--teks2); }
+  .d b { display:block; font-size:1.05rem; color:var(--teks); }
+  .d u { display:block; text-decoration:none; font-size:.65rem; height:.8rem; color:var(--hijau); }
+  .d[aria-pressed="true"] { background:var(--aksen); color:#fff; } .d[aria-pressed="true"] b, .d[aria-pressed="true"] u { color:#fff; }
+  .d:disabled { opacity:.4; cursor:default; }
+  .seg { display:flex; background:var(--isian); border-radius:10px; padding:2px; margin-bottom:.6rem; }
+  .seg button { flex:1; padding:.4rem; font-size:.85rem; border-radius:8px; }
+  .seg button[aria-pressed="true"] { background:var(--card); font-weight:700; }
+  .bawah { position:fixed; left:0; right:0; bottom:0; padding:.6rem 0 calc(.8rem + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); }
+  .bawah .kolom { display:flex; gap:.5rem; }
+  .utama { flex:1; background:var(--aksen); color:#fff; border-radius:14px; padding:.9rem; font-weight:700; font-size:1rem; width:100%; }
+  .utama:disabled { opacity:.55; cursor:default; }
+  input[type=text], input[type=password] { width:100%; border:0; background:transparent; padding:.9rem; border-bottom:1px solid var(--pisah); }
+  .pesan { margin:.6rem .2rem; font-size:.9rem; color:var(--teks2); min-height:1.2em; text-align:center; }
+  .pesan.salah { color:var(--merah); }
+  .keluar { display:block; margin:1.2rem auto 0; color:var(--merah); padding:.6rem 1rem; }
+  .info { background:var(--card); border-radius:14px; padding:1rem; color:var(--teks2); text-align:center; font-size:.92rem; }
+  .pill { display:inline-block; background:rgba(229,72,77,.14); color:var(--merah); border-radius:8px; padding:.1rem .45rem; font-size:.75rem; margin:.25rem .25rem 0 0; }
+  [hidden] { display:none !important; }
+  .cari { width:100%; border:0; border-radius:11px; background:var(--isian); padding:.8rem .9rem; margin-bottom:.6rem; }
+  .o { width:24px; height:24px; border-radius:50%; border:2px solid var(--teks2); opacity:.45; flex:none; display:grid; place-items:center; font-size:.8rem; }
+  [aria-pressed="true"] > .o { background:var(--aksen); border-color:var(--aksen); color:#fff; opacity:1; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.6rem; }
+  .chips button { background:var(--card); border-radius:99px; padding:.45rem .8rem; font-size:.85rem; }
+  .chips button[aria-pressed="true"] { background:var(--aksen); color:#fff; }
+  .hapus { color:var(--merah); font-size:.85rem; padding:.4rem 0 .4rem .6rem; }
+  .kali { font-weight:700; }
+  input.cari { border-bottom:0; }
+</style>
+</head>
+<body>
+<main class="kolom" id="isi"><p class="pesan">Memuat...</p></main>
+<div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
+
+<script src="config.js"></script>
+<script src="hadir-unduh.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMA_HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BLN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const tg = t => new Date(t + "T00:00:00Z"), iso = d => d.toISOString().slice(0, 10);
+const geser = (t, n) => { const d = tg(t); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const geserBulan = (t, n) => { const d = tg(t.slice(0, 7) + "-01"); d.setUTCMonth(d.getUTCMonth() + n); return iso(d); };
+const tglPanjang = t => `${NAMA_HARI[tg(t).getUTCDay()]}, ${+t.slice(8)} ${BLN[+t.slice(5, 7) - 1]} ${t.slice(0, 4)}`;
+const tglPendek = t => `${+t.slice(8)}/${+t.slice(5, 7)}`;
+const tahunAjaran = t => { const th = +t.slice(0, 4); return +t.slice(5, 7) >= 7 ? `${th}/${th + 1}` : `${th - 1}/${th}`; };
+const urutKelas = (a, b) => a.localeCompare(b, "id", { numeric:true });
+
+/* sesi sama dengan Daftar Hadir: cukup masuk sekali */
+let sesi = null; try { sesi = JSON.parse(localStorage.getItem("sesiHadir")); } catch (e) {}
+function setSesi(s) { sesi = s; try { s ? localStorage.setItem("sesiHadir", JSON.stringify(s)) : localStorage.removeItem("sesiHadir"); } catch (e) {} }
+async function panggil(aksi, data) {
+  const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi, token: sesi ? sesi.token : "", data }) });
+  return r.json();
+}
+async function api(aksi, data) {
+  const j = await panggil(aksi, data);
+  if (j.ok) return j;
+  if (/Sesi berakhir/.test(j.error || "") && aksi !== "masukhadir") {
+    if (aksi === "telatawal" && (await panggil("hadirawal")).ok) throw new Error("Server belum diperbarui (Apps Script versi 11).");
+    setSesi(null); I = null; layarMasuk(j.error);
+  }
+  throw new Error(j.error || "Terjadi kesalahan");
+}
+
+let I = null, hariIni = [];
+const pilih = new Set(); let alasan = "";
+let kembaliKe = null;
+function layar(html, tombol, kembali) {
+  kembaliKe = kembali || null;
+  $("isi").onclick = null;
+  $("isi").innerHTML = `<a class="kembali" href="./" id="kembali">&lsaquo; ${kembali ? "Siswa Terlambat" : "Beranda"}</a>` + html;
+  $("tombol").innerHTML = tombol || ""; $("bawah").hidden = !tombol;
+  $("kembali").onclick = e => { if (kembaliKe) { e.preventDefault(); kembaliKe(); } };
+}
+const salah = e => { if (sesi) layar(`<h1>Siswa Terlambat</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat ulang</button>`); };
+
+function layarMasuk(ket) {
+  pilih.clear();
+  layar(`<h1>Siswa Terlambat</h1><p class="sub">Khusus guru</p>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
+    <input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"></div>
+    <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
+    <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>
+    <p class="pesan"><a class="kembali" href="guru">Aktivasi akun / Lupa sandi</a></p>`);
+  $("fm").onsubmit = async e => {
+    e.preventDefault(); $("bm").disabled = true; $("pm").className = "pesan"; $("pm").textContent = "Memeriksa...";
+    try { setSesi(null); const j = await api("masukhadir", { username:$("u").value, password:$("p").value }); setSesi({ token:j.token, sampai:j.sampai }); await muatAwal(); }
+    catch (err) { if ($("pm")) { $("pm").textContent = err.message; $("pm").className = "pesan salah"; $("bm").disabled = false; } }
+  };
+}
+async function muatAwal() {
+  layar(`<p class="pesan">Memuat...</p>`);
+  I = await api("telatawal");
+  hariIni = (await api("telatdata", { dari:I.hariIni, sampai:I.hariIni })).catatan;
+  layarAwal();
+}
+async function keluar() { try { await api("keluarhadir"); } catch (e) {} setSesi(null); I = null; layarMasuk(); }
+
+/* ---------- daftar hari ini ---------- */
+function layarAwal(pesan) {
+  const boleh = !I.tutup;
+  let html = `<h1>Siswa Terlambat</h1><p class="sub">${tglPanjang(I.hariIni)} \u00b7 ${hariIni.length} siswa</p>`;
+  if (I.tutup) html += `<div class="info">${esc(I.tutup)}.</div>`;
+  if (hariIni.length) html += `<div class="lbl">Hari ini</div><div class="c">${hariIni.map(x => `<div class="row"><span class="nm">${esc(x.nama)}<small>${esc([x.r, x.jam, x.alasan].filter(Boolean).join(" \u00b7 "))}</small></span>${boleh ? `<button class="hapus" data-k="${esc(x.k)}" aria-label="Hapus ${esc(x.nama)}">Hapus</button>` : ""}</div>`).join("")}</div>`;
+  else if (boleh) html += `<div class="info">Belum ada yang dicatat.</div>`;
+  if (I.piket.length) html += `<p class="pesan">Piket: ${esc(I.piket.join(", "))}</p>`;
+  html += `<p class="pesan" id="ps" role="status">${esc(pesan || "")}</p><div class="c">${baris("rekap", "Rekap", "Harian sampai semester")}</div><button class="keluar" id="bk">Keluar</button>`;
+  layar(html, boleh ? `<button class="utama" id="tambah">+ Catat siswa</button>` : "");
+  if ($("tambah")) $("tambah").onclick = layarCatat;
+  $("rekap").onclick = () => layarRekap({ tab:"bln", t:I.hariIni, r:I.waliSaya[0] || "" });
+  $("bk").onclick = keluar;
+  document.querySelectorAll(".hapus").forEach(b => b.onclick = async () => {
+    const x = hariIni.find(x => x.k === b.dataset.k);
+    if (!confirm("Hapus " + x.nama + " dari daftar terlambat?")) return;
+    b.disabled = true;
+    try { hariIni = (await api("hapustelat", { siswa:x.k })).catatan; layarAwal(); }
+    catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; } }
+  });
+}
+const baris = (id, judul, ket) => `<button class="row pnh" id="${id}"><span class="nm"><b>${esc(judul)}</b><small>${esc(ket)}</small></span></button>`;
+
+/* ---------- catat ---------- */
+function layarCatat() {
+  const sudah = new Set(hariIni.map(x => x.k));
+  layar(`<h1>Catat</h1><p class="sub">${tglPanjang(I.hariIni)}</p>
+    <input type="text" class="cari" id="q" placeholder="Cari nama atau kelas" autocomplete="off" aria-label="Cari nama atau kelas">
+    <div id="hasil"></div><div id="terpilih"></div>
+    <div class="lbl">Alasan (boleh kosong)</div><div class="chips" id="al"></div><p class="pesan" id="ps" role="status"></p>`,
+    `<button class="utama" id="simpan"></button>`, () => { pilih.clear(); alasan = ""; layarAwal(); });
+  const nama = k => I.siswa.find(s => s.k === k);
+  function gambar() {
+    const q = $("q").value.trim().toLowerCase();
+    const cocok = q.length < 2 ? [] : I.siswa.filter(s => (s.nama + " " + s.rombel).toLowerCase().includes(q)).slice(0, 20);
+    $("hasil").innerHTML = cocok.length ? `<div class="c">${cocok.map(s => sudah.has(s.k)
+      ? `<div class="row"><span class="nm">${esc(s.nama)}<small>${esc(s.rombel)} \u00b7 sudah dicatat</small></span></div>`
+      : `<button class="row" data-k="${esc(s.k)}" aria-pressed="${pilih.has(s.k)}"><span class="o">${pilih.has(s.k) ? "\u2713" : ""}</span><span class="nm">${esc(s.nama)}<small>${esc(s.rombel)}</small></span></button>`).join("")}</div>`
+      : `<p class="pesan">${!I.siswa.length ? "Belum ada data siswa." : q.length < 2 ? "Ketik minimal 2 huruf." : "Tidak ditemukan."}</p>`;
+    $("terpilih").innerHTML = pilih.size ? `<div class="lbl">Dipilih (${pilih.size})</div><div class="chips">${[...pilih].map(k => `<button data-x="${esc(k)}" aria-pressed="true" aria-label="Batalkan ${esc(nama(k).nama)}">${esc(nama(k).nama)} \u00d7</button>`).join("")}</div>` : "";
+    $("al").innerHTML = I.alasan.map(a => `<button data-a="${esc(a)}" aria-pressed="${alasan === a}">${esc(a)}</button>`).join("");
+    $("simpan").textContent = pilih.size ? `Simpan ${pilih.size} siswa` : "Simpan"; $("simpan").disabled = !pilih.size;
+  }
+  $("q").oninput = gambar;
+  $("isi").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.k) { const k = b.dataset.k; if (pilih.has(k)) pilih.delete(k); else { pilih.add(k); $("q").value = ""; $("q").focus(); } gambar(); }
+    else if (b.dataset.x) { pilih.delete(b.dataset.x); gambar(); }
+    else if (b.dataset.a) { alasan = alasan === b.dataset.a ? "" : b.dataset.a; gambar(); }
+  };
+  $("simpan").onclick = async () => {
+    const b = $("simpan"); b.disabled = true; b.textContent = "Menyimpan...";
+    try {
+      const j = await api("simpantelat", { siswa:[...pilih], alasan });
+      hariIni = j.catatan; pilih.clear(); alasan = ""; layarAwal(j.jumlah + " siswa tersimpan.");
+    } catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba simpan lagi"; } }
+  };
+  gambar(); $("q").focus();
+}
+addEventListener("beforeunload", e => { if (pilih.size) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- rekap ---------- */
+function rentang(o) {
+  const t = o.t, th = t.slice(0, 4), bln = BLN[+t.slice(5, 7) - 1];
+  if (o.tab === "hari") return { dari:t, sampai:t, teks:`${+t.slice(8)} ${bln} ${th}`, label:["Tanggal ", `${+t.slice(8)} ${bln} ${th}`] };
+  if (o.tab === "pekan") {
+    const a = geser(t, -((tg(t).getUTCDay() + 6) % 7)), z = geser(a, 5), p = d => `${+d.slice(8)} ${BLN[+d.slice(5, 7) - 1]}`;
+    const teks = `${p(a)} \u2013 ${p(z)} ${z.slice(0, 4)}`; return { dari:a, sampai:z, teks, label:["Pekan ", teks] };
+  }
+  if (o.tab === "bln") return { dari:t.slice(0, 7) + "-01", sampai:geser(geserBulan(t, 1), -1), teks:`${bln} ${th}`, label:["Bulan ", `${bln} ${th}`] };
+  const s = +t.slice(5, 7) >= 7 ? 1 : 2;
+  return { dari:th + (s === 1 ? "-07-01" : "-01-01"), sampai:th + (s === 1 ? "-12-31" : "-06-30"), teks:`Semester ${s} ${tahunAjaran(t)}`, label:["Semester ", `${s} (${s === 1 ? "Juli\u2013Desember" : "Januari\u2013Juni"} ${th})`] };
+}
+const pindahRentang = (o, a) => o.tab === "hari" ? geser(o.t, a) : o.tab === "pekan" ? geser(o.t, 7 * a) : geserBulan(o.t, o.tab === "bln" ? a : 6 * a);
+function susun(o, catatan) {
+  const data = catatan.filter(x => !o.r || x.r === o.r).sort((a, b) => a.t.localeCompare(b.t) || a.jam.localeCompare(b.jam));
+  if (o.tab === "hari") return data.map(x => ({ nama:x.nama, r:x.r, jam:x.jam, alasan:x.alasan, o:x.o }));
+  const per = {};
+  data.forEach(x => { const p = per[x.k] || (per[x.k] = { nama:x.nama, r:x.r, tgl:[] }); p.nama = x.nama; p.r = x.r; p.tgl.push(x.t); });
+  return Object.values(per).sort((a, b) => b.tgl.length - a.tgl.length || urutKelas(a.r, b.r) || a.nama.localeCompare(b.nama, "id"));
+}
+async function layarRekap(o) {
+  const x = rentang(o);
+  layar(`<p class="pesan">Memuat...</p>`, "", () => layarAwal());
+  let cat; try { cat = (await api("telatdata", { dari:x.dari, sampai:x.sampai })).catatan; } catch (e) { return salah(e); }
+  const kelas = [...new Set(cat.map(c => c.r).concat(I.waliSaya, o.r ? [o.r] : []))].sort(urutKelas);
+  const rows = susun(o, cat), total = o.tab === "hari" ? rows.length : rows.reduce((a, r) => a + r.tgl.length, 0);
+  layar(`<h1>Rekap</h1><p class="sub">${esc(o.r ? "Kelas " + o.r : "Semua kelas")} \u00b7 ${total} catatan</p>
+    <div class="seg">${[["hari","Harian"],["pekan","Pekanan"],["bln","Bulanan"],["smt","Semester"]].map(([k, v]) => `<button data-tab="${k}" aria-pressed="${o.tab === k}">${v}</button>`).join("")}</div>
+    <div class="nav"><button id="prev" aria-label="Sebelumnya">&lsaquo;</button><span>${esc(x.teks)}</span><button id="next" aria-label="Berikutnya">&rsaquo;</button></div>
+    <div class="chips">${[""].concat(kelas).map(r => `<button data-r="${esc(r)}" aria-pressed="${o.r === r}">${esc(r || "Semua")}</button>`).join("")}</div>
+    ${rows.length ? `<div class="c">${rows.map((r, i) => `<div class="row"><span class="no">${i + 1}</span><span class="nm">${esc(r.nama)}<small>${esc(o.tab === "hari" ? [r.r, r.jam, r.alasan].filter(Boolean).join(" \u00b7 ") : r.r + " \u00b7 " + r.tgl.map(tglPendek).join(", "))}</small></span>${o.tab === "hari" ? "" : `<span class="kali">${r.tgl.length}\u00d7</span>`}</div>`).join("")}</div>` : `<div class="info">Tidak ada yang terlambat.</div>`}`,
+    rows.length ? `<button class="utama" id="upd">Unduh PDF</button><button class="utama" id="uxl">Unduh Excel</button>` : "", () => layarAwal());
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { o.tab = b.dataset.tab; o.t = I.hariIni; layarRekap(o); });
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { o.r = b.dataset.r; layarRekap(o); });
+  $("prev").onclick = () => { o.t = pindahRentang(o, -1); layarRekap(o); };
+  $("next").onclick = () => { o.t = pindahRentang(o, 1); layarRekap(o); };
+  $("next").disabled = x.sampai >= I.hariIni;
+  if (rows.length) [["upd", pdf], ["uxl", excel]].forEach(([id, f]) => {
+    $(id).onclick = async () => {
+      const b = $(id), teks = b.textContent; b.disabled = true; b.textContent = "Menyiapkan...";
+      try { await f(model(o, x, rows)); } catch (e) { alert("Gagal mengunduh: " + e.message); }
+      b.disabled = false; b.textContent = teks;
+    };
+  });
+}
+
+/* ---------- unduhan ---------- */
+function model(o, x, rows) {
+  const harian = o.tab === "hari", w = o.r ? I.wali[o.r] : null;
+  const akhir = x.sampai < I.hariIni ? x.sampai : I.hariIni;
+  // kanan: satu kelas = wali kelas; harian = guru piket yang mencatat; pekanan ke atas = Wakasek Kesiswaan
+  const piket = harian && rows.length ? { nama:rows[0].o, nip:(I.nip || {})[rows[0].o] || "" } : null;
+  const [jabatan, g] = o.r ? ["Wali Kelas", w] : harian ? ["Guru Piket", piket] : ["Wakil Kepala Sekolah Bidang Kesiswaan", I.wakil];
+  const ttd = [{ atas:["Mengetahui,", "Kepala Sekolah"], g:I.kepsek },
+    { atas:[`Jakarta, ..... ${BLN[+akhir.slice(5, 7) - 1]} ${akhir.slice(0, 4)}`, jabatan], g }];
+  return {
+    judul:"REKAP SISWA TERLAMBAT" + (o.r ? " KELAS " + o.r : ""), label:x.label, ta:tahunAjaran(x.dari),
+    berkas:`Siswa Terlambat ${o.r || "Semua Kelas"} ${x.teks.replace("/", "-").replace("\u2013", "-")}`,
+    kepala: harian ? ["No", "Nama Siswa", "Kelas", "Jam", "Alasan"] : ["No", "Nama Siswa", "Kelas", "Jumlah", "Tanggal"],
+    lebar: harian ? [12, 80, 20, 20, 58] : [12, 68, 18, 18, 74],
+    baris: rows.map((r, i) => harian ? [i + 1, r.nama, r.r, r.jam, r.alasan || "-"] : [i + 1, r.nama, r.r, r.tgl.length, r.tgl.map(tglPendek).join(", ")]),
+    ttd: ttd.map(t => ({ atas:t.atas, nama:t.g ? t.g.nama : "", nip:t.g ? t.g.nip : "" }))
+  };
+}
+const KIRI = [1, 4];   // kolom rata kiri: nama, dan kolom terakhir
+async function pdf(m) {
+  await muatSkrip("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  try { await muatSkrip("font-roboto.js"); } catch (e) {}
+  const doc = new window.jspdf.jsPDF({ unit:"mm", format:[215, 330] });
+  let F = "helvetica";
+  if (typeof FONT_ROBOTO_400 !== "undefined") {
+    doc.addFileToVFS("Roboto-400.ttf", FONT_ROBOTO_400); doc.addFont("Roboto-400.ttf", "Roboto", "normal");
+    doc.addFileToVFS("Roboto-700.ttf", FONT_ROBOTO_700); doc.addFont("Roboto-700.ttf", "Roboto", "bold");
+    F = "Roboto";
+  }
+  const X = 13.5, W = 188, BAWAH = 312;
+  const huruf = (u, tebal) => { doc.setFont(F, tebal ? "bold" : "normal"); doc.setFontSize(u); };
+  const tulis = (t, x, y, u, tebal, rata) => { huruf(u, tebal); doc.text(t, x, y, { align:rata || "left" }); };
+  tulis(m.judul, 107.5, 18, 14, true, "center"); tulis(SEKOLAH, 107.5, 24.5, 13, false, "center");
+  tulis(m.label[0] + m.label[1], X, 36.2, 11); tulis("Tahun Ajaran " + m.ta, X + W, 36.2, 11, false, "right");
+  let y = 38;
+  const garis = (isi, tebal) => {
+    huruf(9, tebal);
+    const pecah = isi.map((v, i) => doc.splitTextToSize(String(v), m.lebar[i] - 3));
+    const h = Math.max(...pecah.map(p => p.length)) * 3.8 + 2.6;
+    let x = X; doc.setDrawColor(85); doc.setLineWidth(.2);
+    pecah.forEach((p, i) => {
+      doc.rect(x, y, m.lebar[i], h);
+      const kiri = !tebal && KIRI.indexOf(i) >= 0;
+      doc.text(p, kiri ? x + 1.6 : x + m.lebar[i] / 2, y + 4.3, { align:kiri ? "left" : "center" });
+      x += m.lebar[i];
+    });
+    y += h;
+  };
+  doc.setTextColor(0); garis(m.kepala, true);
+  m.baris.forEach(b => {
+    huruf(9); const h = doc.splitTextToSize(String(b[4]), m.lebar[4] - 3).length * 3.8 + 2.6;
+    if (y + h > BAWAH) { doc.addPage([215, 330]); y = 18; garis(m.kepala, true); }
+    garis(b, false);
+  });
+  if (y + 40 > BAWAH + 8) { doc.addPage([215, 330]); y = 18; }
+  y += 10;
+  m.ttd.forEach((t, i) => {
+    const cx = i ? 156 : 55;
+    t.atas.forEach((a, j) => tulis(a, cx, y + j * 4.8, 11, false, "center"));
+    const nama = t.nama || "..............................";
+    tulis(nama, cx, y + 23, 11, true, "center");
+    const w = doc.getTextWidth(nama); doc.setDrawColor(0); doc.setLineWidth(.25); doc.line(cx - w / 2, y + 23.8, cx + w / 2, y + 23.8);
+    tulis("NIP " + (t.nip || ".............................."), cx, y + 27.8, 11, false, "center");
+  });
+  for (let h = 1; h <= doc.getNumberOfPages(); h++) {
+    doc.setPage(h); huruf(7); doc.setTextColor(142, 142, 147);
+    doc.text(KAKI, 4, 322 - doc.getTextWidth(KAKI), { angle:-90 });
+  }
+  doc.save(m.berkas + ".pdf");
+}
+async function excel(m) {
+  await muatSkrip("https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js");
+  const wb = new window.ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Terlambat", { pageSetup:{ paperSize:14, orientation:"portrait", fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true,
+    margins:{ left:.4, right:.3, top:.5, bottom:.4, header:0, footer:.2 } }, views:[{ showGridLines:false }], headerFooter:{ oddFooter:'&L&7&K8E8E93' + KAKI } });
+  [5, 34, 8, 8, 36].forEach((w, i) => ws.getColumn(i + 1).width = w);
+  const tipis = { style:"thin", color:{ argb:"FF555555" } };
+  const isi = (r, c, v, o) => { o = o || {}; const s = ws.getCell(r, c); s.value = v; s.font = { name:"Arial", size:o.ukur || 9, bold:!!o.tebal, underline:!!o.garisBawah };
+    s.alignment = { horizontal:o.rata || "center", vertical:o.bawah ? "bottom" : "middle", wrapText:!!o.lipat }; if (o.kotak) s.border = { top:tipis, left:tipis, bottom:tipis, right:tipis }; return s; };
+  const lebar = (r, a, z, v, o) => { if (z > a) ws.mergeCells(r, a, r, z); isi(r, a, v, o); };
+  lebar(1, 1, 5, m.judul, { ukur:14, tebal:true }); lebar(2, 1, 5, SEKOLAH, { ukur:13 });
+  lebar(4, 1, 2, m.label[0] + m.label[1], { ukur:11, rata:"left", bawah:true }); lebar(4, 4, 5, "Tahun Ajaran " + m.ta, { ukur:11, rata:"right", bawah:true });
+  m.kepala.forEach((v, i) => isi(5, i + 1, v, { tebal:true, kotak:true }));
+  m.baris.forEach((b, j) => b.forEach((v, i) => isi(6 + j, i + 1, v, { kotak:true, lipat:true, rata:KIRI.indexOf(i) >= 0 ? "left" : "center" })));
+  ws.pageSetup.printTitlesRow = "5:5";
+  const y = 7 + m.baris.length;
+  m.ttd.forEach((t, i) => {
+    const [a, z] = i ? [3, 5] : [1, 2], o = { ukur:11 };
+    lebar(y, a, z, t.atas[0], o); lebar(y + 1, a, z, t.atas[1], o);
+    lebar(y + 5, a, z, t.nama || "..............................", { ukur:11, tebal:true, garisBawah:true });
+    lebar(y + 6, a, z, "NIP " + (t.nip || ".............................."), o);
+  });
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([buf], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = m.berkas + ".xlsx"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+(async function mulai() {
+  if (typeof API_URL === "undefined" || !API_URL) return layar(`<h1>Siswa Terlambat</h1><div class="info">Belum terhubung. Isi API_URL di config.js.</div>`);
+  if (sesi && sesi.sampai > Date.now()) { try { await muatAwal(); } catch (e) { salah(e); } return; }
+  setSesi(null); layarMasuk();
+})();
+</script>
+</body>
+</html>

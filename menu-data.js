@@ -13,6 +13,7 @@ const MENU_BAWAAN = [
     { ikon:"guru",   judul:"Data Guru",         ket:"Guru dan tenaga pendidik", url:"data-guru" },
     { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas dan wali kelas", url:"#" },
     { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa",                  url:"hadir" },
+    { ikon:"jam",    judul:"Siswa Terlambat",   ket:"Catatan guru piket",   url:"terlambat" },
     { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
   ]},
   { grup:"Dokumen", buka:true, item:[
