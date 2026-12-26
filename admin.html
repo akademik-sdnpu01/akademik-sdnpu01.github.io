@@ -57,6 +57,12 @@
   .yat { display:inline-block; width:auto; border:0; border-radius:99px; padding:.25rem .7rem; margin:.15rem .2rem 0 0; font:inherit;
     font-size:.85rem; font-weight:600; background:var(--lembut); color:var(--aksen); cursor:pointer; }
   .tab { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin:0 0 1rem; position:sticky; top:0; z-index:20; background:var(--bg); padding:.5rem 0 .6rem; box-shadow:0 1px 0 var(--pisah, rgba(128,128,128,.25)); }
+  .tab .tabbtn:last-child:nth-child(3n+1) { grid-column:1 / -1; }
+  .pk { background:var(--lembut); border-radius:14px; padding:.7rem .8rem; margin-bottom:.7rem; }
+  .pk h3 { display:flex; justify-content:space-between; margin:0 0 .3rem; font-size:1rem; } .pk h3 small { font-weight:400; color:var(--teks2); }
+  .pkb { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.15rem 0; border-bottom:1px solid var(--pisah, rgba(128,128,128,.25)); }
+  .pkb button { width:2.4rem; height:2.4rem; border:0; background:transparent; color:var(--teks2); font-size:1.3rem; cursor:pointer; padding:0; flex:none; }
+  .pk select { margin-top:.5rem; width:100%; }
   #keAtas { position:fixed; right:max(1rem, calc(50% - 17rem)); bottom:calc(1.2rem + env(safe-area-inset-bottom)); width:2.8rem; height:2.8rem; border-radius:50%; border:0; background:var(--aksen); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.28); display:none; place-items:center; z-index:30; cursor:pointer; padding:0; }
   #keAtas.tampak { display:grid; }
   #keAtas { bottom:calc(4.6rem + env(safe-area-inset-bottom)); }
@@ -170,6 +176,7 @@
       <button type="button" class="tabbtn" id="tabBtnJadwal" role="tab" aria-selected="false">Jadwal</button>
       <button type="button" class="tabbtn" id="tabBtnKelas" role="tab" aria-selected="false">Data Kelas</button>
       <button type="button" class="tabbtn" id="tabBtnHadir" role="tab" aria-selected="false">Daftar Hadir</button>
+      <button type="button" class="tabbtn" id="tabBtnPiket" role="tab" aria-selected="false">Guru Piket</button>
     </div>
     <div id="tabGuru">
     <p class="ket">Perubahan langsung tersimpan di Google Sheets dan tampil di Data Guru.</p>
@@ -185,6 +192,13 @@
     <label class="f">Tanggal<input type="date" id="hdTgl"></label>
     <div id="hdIsiLayar"></div>
     <p class="pesan" id="pesanHd" role="status"></p>
+    </div>
+    <div id="tabPiket" hidden>
+    <p class="ket">Guru yang bertugas mencatat siswa terlambat. Tekan <b>Simpan piket</b> agar berlaku.</p>
+    <div id="pkIsi"></div>
+    <p class="ket" id="pkBelum"></p>
+    <button class="utama" id="btnPiket" type="button">Simpan piket</button>
+    <p class="pesan" id="pesanPiket" role="status"></p>
     </div>
     <div id="tabMenu" hidden>
       <p class="ket">Atur tombol beranda dan tautannya. Tombol tanpa tautan tampil "Segera". Tekan <b>Simpan menu</b> agar berlaku.</p>
@@ -781,7 +795,7 @@ async function muatMenuAdmin() {
   } catch (e) { pesan($("pesanMenu"), e.message, true); }
 }
 function tampilTab(nama) {
-  [["guru","Guru"],["menu","Menu"],["kalender","Kalender"],["jadwal","Jadwal"],["kelas","Kelas"],["hadir","Hadir"]].forEach(([k, n]) => {
+  [["guru","Guru"],["menu","Menu"],["kalender","Kalender"],["jadwal","Jadwal"],["kelas","Kelas"],["hadir","Hadir"],["piket","Piket"]].forEach(([k, n]) => {
     $("tab" + n).hidden = k !== nama; $("tabBtn" + n).setAttribute("aria-selected", String(k === nama));
   });
   if (nama === "menu" && !menuDimuat) muatMenuAdmin();
@@ -790,6 +804,7 @@ function tampilTab(nama) {
   if (nama === "jadwal") muatUsul();
   if (nama === "kelas" && !sisDimuat) muatSiswa();
   if (nama === "hadir") muatHadir();
+  if (nama === "piket" && !pkDimuat) muatPiket();
 }
 $("tabBtnGuru").onclick = () => tampilTab("guru");
 $("tabBtnMenu").onclick = () => tampilTab("menu");
@@ -797,6 +812,34 @@ $("tabBtnKalender").onclick = () => tampilTab("kalender");
 $("tabBtnJadwal").onclick = () => tampilTab("jadwal");
 $("tabBtnKelas").onclick = () => tampilTab("kelas");
 $("tabBtnHadir").onclick = () => tampilTab("hadir");
+$("tabBtnPiket").onclick = () => tampilTab("piket");
+/* ---------- Guru piket ---------- */
+const PK_HARI = ["Senin","Selasa","Rabu","Kamis","Jumat"];
+let pk = [], pkDimuat = false;
+const pkKunci = n => String(n || "").split(",")[0].toLowerCase().replace(/[^a-z]/g, "");
+async function muatPiket() {
+  $("pkIsi").innerHTML = '<div class="kosong">Memuat...</div>'; $("btnPiket").disabled = true;
+  try { pk = (await api("adminpiket")).data; pkDimuat = true; $("btnPiket").disabled = false; gambarPiket(); pesan($("pesanPiket"), ""); }
+  catch (e) { $("pkIsi").innerHTML = ""; pesan($("pesanPiket"), e.message, true); }
+}
+function gambarPiket() {
+  const guru = data.filter(g => /(^|;)\s*(guru|wakil|wakasek)/i.test(g.peran || "")).map(g => String(g.nama || "").split(",")[0].trim()).sort((a, b) => a.localeCompare(b));
+  $("pkIsi").innerHTML = PK_HARI.map(h => {
+    const isi = pk.map((r, i) => [r, i]).filter(x => x[0][0] === h), ada = isi.map(x => pkKunci(x[0][1]));
+    return `<section class="pk"><h3>${h}<small>${isi.length} guru</small></h3>${isi.map(([r, i]) => `<div class="pkb"><span>${esc(r[1])}</span><button type="button" data-i="${i}" aria-label="Hapus ${esc(r[1])} dari ${h}">\u00d7</button></div>`).join("")}
+      <select data-h="${h}" aria-label="Tambah guru piket ${h}"><option value="">+ Tambah guru</option>${guru.filter(n => !ada.includes(pkKunci(n))).map(n => `<option>${esc(n)}</option>`).join("")}</select></section>`;
+  }).join("");
+  const dipakai = new Set(pk.map(r => pkKunci(r[1]))), belum = guru.filter(n => !dipakai.has(pkKunci(n)));
+  $("pkBelum").textContent = belum.length ? "Belum dapat piket: " + belum.join(", ") : "Semua guru sudah dapat piket.";
+}
+$("pkIsi").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; pk.splice(Number(b.dataset.i), 1); gambarPiket(); pesan($("pesanPiket"), "Belum disimpan."); });
+$("pkIsi").addEventListener("change", e => { const s = e.target; if (!s.dataset.h || !s.value) return; pk.push([s.dataset.h, s.value]); gambarPiket(); pesan($("pesanPiket"), "Belum disimpan."); });
+$("btnPiket").onclick = async () => {
+  $("btnPiket").disabled = true; pesan($("pesanPiket"), "Menyimpan...");
+  try { pk = (await api("simpanpiket", { data:pk })).data; gambarPiket(); pesan($("pesanPiket"), "Jadwal piket tersimpan."); }
+  catch (e) { pesan($("pesanPiket"), e.message, true); }
+  $("btnPiket").disabled = false;
+};
 $("editorMenu").addEventListener("input", e => {
   const el = e.target, p = el.dataset.p, f = el.dataset.f;
   if (p == null || !f) return;
