@@ -44,6 +44,7 @@
   .sis small { display:block; color:var(--teks2); font-size:.85rem; }
   .kartu a { color:var(--aksen); text-decoration:none; font-weight:500; }
   .utama { background:var(--aksen); color:#fff; width:100%; }
+  .kartu a.pintas { flex:1; min-width:9rem; text-align:center; background:var(--aksen); color:#fff; border-radius:12px; padding:.9rem; font-weight:700; }
   .abu { background:var(--isian); color:var(--teks); }
   .bahaya { background:transparent; color:var(--merah); width:100%; }
   button:disabled { opacity:.6; }
@@ -107,6 +108,13 @@
 
   <!-- Profil -->
   <div id="profil" hidden>
+    <div class="kartu">
+      <h2>Menu Guru</h2>
+      <p style="margin:0;display:flex;gap:.6rem;flex-wrap:wrap">
+        <a class="pintas" href="hadir">Daftar Hadir</a>
+        <a class="pintas" href="terlambat">Siswa Terlambat</a>
+      </p>
+    </div>
     <div class="kartu">
       <h2>Profil Saya</h2>
       <div class="foto">
