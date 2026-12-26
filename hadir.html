@@ -68,6 +68,9 @@
   .info { background:var(--card); border-radius:14px; padding:1rem; color:var(--teks2); text-align:center; font-size:.92rem; }
   .pill { display:inline-block; background:rgba(229,72,77,.14); color:var(--merah); border-radius:8px; padding:.1rem .45rem; font-size:.75rem; margin:.25rem .25rem 0 0; }
   [hidden] { display:none !important; }
+  .sandi { position:relative; } .sandi input { padding-right:3.2rem !important; }
+  .mata { position:absolute; right:.4rem; top:50%; transform:translateY(-50%); color:var(--teks2); padding:.5rem; line-height:0; }
+  .mata svg { width:22px; height:22px; } .mata .coret { display:none; } .mata[aria-pressed="true"] .coret { display:inline; }
 </style>
 </head>
 <body>
@@ -172,10 +175,11 @@ function layarMasuk(ket) {
   Object.keys(gudang).forEach(k => delete gudang[k]);
   layar(`<h1>Daftar Hadir</h1><p class="sub">Khusus guru</p>
     <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"></div>
+    <div class="sandi"><input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"><button type="button" class="mata" id="mata" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>
     <p class="pesan"><a class="kembali" href="guru">Aktivasi akun / Lupa sandi</a></p>`);
+  $("mata").onclick = () => { const lihat = $("p").type === "password"; $("p").type = lihat ? "text" : "password"; $("mata").setAttribute("aria-pressed", String(lihat)); $("mata").setAttribute("aria-label", lihat ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); };
   $("fm").onsubmit = async e => {
     e.preventDefault(); $("bm").disabled = true; $("pm").className = "pesan"; $("pm").textContent = "Memeriksa...";
     try { setSesi(null); const j = await api("masukhadir", { username:$("u").value, password:$("p").value }); setSesi({ token:j.token, sampai:j.sampai }); await muatAwal(); }
