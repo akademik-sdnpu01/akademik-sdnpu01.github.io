@@ -59,6 +59,20 @@
   .tab { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin:0 0 1rem; position:sticky; top:0; z-index:20; background:var(--bg); padding:.5rem 0 .6rem; box-shadow:0 1px 0 var(--pisah, rgba(128,128,128,.25)); }
   #keAtas { position:fixed; right:max(1rem, calc(50% - 17rem)); bottom:calc(1.2rem + env(safe-area-inset-bottom)); width:2.8rem; height:2.8rem; border-radius:50%; border:0; background:var(--aksen); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.28); display:none; place-items:center; z-index:30; cursor:pointer; padding:0; }
   #keAtas.tampak { display:grid; }
+  #keAtas { bottom:calc(4.6rem + env(safe-area-inset-bottom)); }
+  #keBawah { position:fixed; right:max(1rem, calc(50% - 17rem)); bottom:calc(1.2rem + env(safe-area-inset-bottom)); width:2.8rem; height:2.8rem; border-radius:50%; border:0; background:var(--aksen); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.28); display:none; place-items:center; z-index:30; cursor:pointer; padding:0; }
+  #keBawah.tampak { display:grid; }
+  #keBawah svg { width:1.4rem; height:1.4rem; }
+  .judul-lipat { display:flex; justify-content:space-between; align-items:center; gap:.6rem; width:100%; background:transparent; color:var(--teks); padding:.2rem 0; text-align:left; font-weight:700; }
+  .judul-lipat::after { content:""; flex:none; width:.5rem; height:.5rem; margin-right:.3rem; border-right:2px solid var(--teks2); border-bottom:2px solid var(--teks2); transform:rotate(-135deg); }
+  .lipat.tutup > .judul-lipat::after { transform:rotate(45deg); }
+  .lipat:not(.tutup) > .judul-lipat { margin-bottom:.6rem; }
+  .lipat.tutup > :not(.judul-lipat) { display:none !important; }
+  .kartu.lipat { margin-bottom:.6rem; }
+  .kartu.lipat.tutup { padding-top:.7rem; padding-bottom:.7rem; }
+  .judul-lipat.kotak-judul { background:var(--card); border-radius:12px; padding:.8rem 1rem; }
+  div.lipat:not(.kartu) { margin-bottom:.6rem; }
+  .judul-lipat.bln { margin-top:.2rem; }
   #keAtas svg { width:1.4rem; height:1.4rem; }
   .tabbtn { flex:1; background:var(--card); color:var(--teks); padding-left:.25rem; padding-right:.25rem; font-size:.8rem; }
   .tabbtn[aria-selected="true"] { background:var(--aksen); color:#fff; }
@@ -174,15 +188,16 @@
     </div>
     <div id="tabJadwal" hidden>
       <p class="ket">Atur jadwal per kelas. Tekan <b>Simpan jadwal</b> agar tampil di halaman Jadwal.</p>
-      <div class="kartu">
+      <div class="kartu lipat">
+        <button type="button" class="judul-lipat" aria-expanded="true"><span>Jadwal per kelas</span></button>
         <label class="f">Kelas<select id="jadRombel"></select></label>
         <label class="f">Wali kelas<input id="jadWali" list="daftarGuruJad" maxlength="80" placeholder="Nama wali kelas"></label>
         <p class="ket" id="jadWaliKet" hidden style="margin:-.3rem 0 .6rem;font-size:.8rem">Dari Data Guru. Ubah di sana.</p>
         <datalist id="daftarGuruJad"></datalist>
         <div class="gulungJad"><table class="jadTb" id="jadGrid"></table></div>
       </div>
-      <div class="kartu">
-        <b>Jam dan kegiatan pagi</b>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Jam dan kegiatan pagi</span></button>
         <div class="dua" style="margin-top:.5rem">
           <label class="f">Mulai pagi<input id="jamMulai" maxlength="5" inputmode="decimal" placeholder="06.30"></label>
           <label class="f">Menit pagi<input id="jamPagi" type="number" min="1" max="180"></label>
@@ -193,35 +208,35 @@
         <p class="ket" id="jamRingkas" style="margin:.2rem 0 .6rem;font-size:.85rem"></p>
         <div id="jamPagiHari"></div>
       </div>
-      <div class="kartu">
-        <b>Guru mata pelajaran</b>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Guru mata pelajaran</span></button>
         <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Mapel yang diajar guru khusus per tingkat. Mapel lain diajar wali kelas. Guru yang jabatannya ada di Data Guru terkunci; ubah di sana.</p>
         <div id="jadGuruMapel"></div>
         <button type="button" class="ik" id="btnTambahGM">+ Tambah guru mapel</button>
       </div>
-      <div class="kartu" id="kartuParalel" hidden>
-        <b>Kelas yang ada PAK</b>
+      <div class="kartu lipat tutup" id="kartuParalel" hidden>
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Kelas yang ada PAK</span></button>
         <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Centang kelas yang punya siswa dengan agama ini.</p>
         <div id="jadParalel"></div>
         <button type="button" class="ik" id="btnPakSiswa">Hitung dari data siswa</button>
         <p class="pesan" id="pesanPak" role="status"></p>
       </div>
-      <div class="kartu">
-        <b>Daftar kelas</b>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Daftar kelas</span></button>
         <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Ganti nama, hapus, atau tambah kelas. Data siswa dan wali kelas diatur terpisah di Data Kelas dan Data Guru.</p>
         <div id="jadKelolaKelas"></div>
         <div class="gm" style="grid-template-columns:minmax(0,1fr) auto"><input id="rombelBaru" maxlength="6" placeholder="Kelas baru, contoh: III-E" aria-label="Kelas baru"><button type="button" class="ik" id="btnTambahRombel">+ Tambah</button></div>
         <p class="pesan" id="pesanRombel" role="status"></p>
       </div>
-      <div class="kartu">
-        <b>Mata pelajaran</b>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Mata pelajaran</span></button>
         <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Kode, nama, jenis, dan warna. Jenis: "Mata pelajaran" untuk pelajaran (diajar wali kelas, kecuali ada guru khusus). "Kegiatan" untuk Istirahat, Pramuka, Pulang, dan sejenisnya (tanpa guru). Kode PA tetap.</p>
         <div id="jadKelolaMapel"></div>
         <button type="button" class="ik" id="btnTambahMapel">+ Tambah mata pelajaran</button>
         <p class="pesan" id="pesanMapel" role="status"></p>
       </div>
-      <div class="kartu">
-        <b>Cek bentrok</b> <span id="jadBadge" class="lencana"></span>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek bentrok <span id="jadBadge" class="lencana"></span></span></button>
         <div id="jadBentrok" class="ket" style="margin-top:.4rem;font-size:.85rem"></div>
       </div>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanJad" type="button">Simpan jadwal</button></div>
@@ -237,7 +252,8 @@
     </div>
     <div id="tabKalender" hidden>
       <p class="ket">Atur agenda dan kategori kalender. Tekan <b>Simpan kalender</b> agar tampil di halaman Kalender.</p>
-      <div class="kartu">
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Pengaturan kalender</span></button>
         <label class="f">Judul halaman<input id="kalJudul" placeholder="Kalender Sekolah" maxlength="40"></label>
         <label class="f">Tahun Ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
         <div class="dua">
@@ -253,17 +269,21 @@
         <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah per pekan). Tanggal Sabtu tampil merah seperti Minggu.</label>
         <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif dan Hari Belajar Efektif.</p>
       </div>
-      <p class="sub2">Agenda</p>
+      <div class="lipat">
+      <button type="button" class="judul-lipat" aria-expanded="true"><span>Agenda</span></button>
       <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
       <div id="daftarAgenda"></div>
-      <p class="sub2">Kategori</p>
+      </div>
+      <div class="lipat tutup">
+      <button type="button" class="judul-lipat" aria-expanded="false"><span>Kategori</span></button>
       <p class="ket" style="margin:0 0 .6rem;font-size:.85rem"><b>Libur sekolah</b>: siswa tidak masuk (mengurangi Hari Efektif). <b>Dihitung Hari Belajar Efektif</b>: kategori tetap dihitung hari belajar.</p>
       <div id="editorKategori"></div>
       <button type="button" class="ik" id="btnTambahKat">+ Tambah kategori</button>
+      </div>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan kalender</button></div>
       <p class="pesan" id="pesanKal" role="status"></p>
-      <div class="kartu" style="margin-top:.9rem">
-        <b>Data Hari Efektif per tanggal</b>
+      <div class="kartu lipat tutup" style="margin-top:.9rem">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Data Hari Efektif per tanggal</span></button>
         <p class="ket" style="margin:.3rem 0 .7rem">Saat Simpan kalender, data HE dan HBE per tanggal otomatis tertulis di sheet <b>Hari Efektif</b> dan <b>Rekap Hari Efektif</b>.</p>
         <div class="aksi"><button type="button" id="btnSinkronHE">Sinkronkan ke Spreadsheet</button> <button type="button" id="btnCsvHE">Unduh CSV per tanggal</button></div>
         <p class="pesan" id="pesanHE" role="status"></p>
@@ -472,6 +492,14 @@ async function muat() {
   }
   catch (e) { pesan($("pesanPanel"), e.message, true); }
 }
+const guruDibuka = new Set(), grupDibuka = new WeakSet(); let bulanDibuka = null;
+$("panel").addEventListener("click", e => {      // judul yang bisa diciutkan
+  const b = e.target.closest(".judul-lipat"); if (!b) return;
+  const k = b.parentElement, buka = !k.classList.toggle("tutup"); b.setAttribute("aria-expanded", String(buka));
+  if (k.dataset.kelompok !== undefined) guruDibuka[buka ? "add" : "delete"](k.dataset.kelompok);
+  if (k.dataset.bulan !== undefined && bulanDibuka) bulanDibuka[buka ? "add" : "delete"](k.dataset.bulan);
+  if (k.dataset.grup !== undefined) grupDibuka[buka ? "add" : "delete"](menu[+k.dataset.grup]);
+});
 function gambar() {
   const q = $("cari").value.trim().toLowerCase();
   const k = x => { const i = URUTAN.indexOf(x); return i < 0 ? 99 : i; };
@@ -480,9 +508,13 @@ function gambar() {
     .sort((a, b) => k(a.g.kelompok) - k(b.g.kelompok) || (parseFloat(a.g.urutan) || 1e9) - (parseFloat(b.g.urutan) || 1e9) || a.i - b.i)
     .map(x => x.g);
   if (!daftar.length) { $("hasil").innerHTML = '<div class="kosong">Belum ada data.</div>'; return; }
-  $("hasil").innerHTML = '<div class="daftar">' + daftar.map(g =>
-    `<button class="row" type="button" data-id="${esc(g.id)}"><span class="av">${esc(inisial(g.nama))}</span>
-      <span class="t"><b>${esc(g.nama)}</b><small>${esc([g.kelompok, g.peran].filter(Boolean).join(" · "))}</small></span></button>`).join("") + "</div>";
+  const baris = g => `<button class="row" type="button" data-id="${esc(g.id)}"><span class="av">${esc(inisial(g.nama))}</span>
+      <span class="t"><b>${esc(g.nama)}</b><small>${esc([g.kelompok, g.peran].filter(Boolean).join(" · "))}</small></span></button>`;
+  const nama = [...new Set(daftar.map(g => g.kelompok || "Lainnya"))];
+  $("hasil").innerHTML = nama.map(n => {      // saat mencari, semua kelompok terbuka
+    const isi = daftar.filter(g => (g.kelompok || "Lainnya") === n), buka = !!q || guruDibuka.has(n);
+    return `<div class="lipat${buka ? "" : " tutup"}" data-kelompok="${esc(n)}"><button type="button" class="judul-lipat kotak-judul" aria-expanded="${buka}"><span>${esc(n)} \u00b7 ${isi.length}</span></button><div class="daftar">${isi.map(baris).join("")}</div></div>`;
+  }).join("");
 }
 
 function bukaForm(g) {
@@ -658,7 +690,8 @@ function rItem(it, p, dalamAnak) {
   </div>`;
 }
 function gambarMenuEd() {
-  $("editorMenu").innerHTML = menu.map((g, gi) => `<div class="kartu mg">
+  $("editorMenu").innerHTML = menu.map((g, gi) => `<div class="kartu mg lipat${grupDibuka.has(g) ? "" : " tutup"}" data-grup="${gi}">
+    <button type="button" class="judul-lipat" aria-expanded="${grupDibuka.has(g)}"><span>${esc(g.grup || "Kelompok baru")} \u00b7 ${g.item.length}</span></button>
     <div class="mg-kepala">
       <input type="text" data-p="${gi}" data-f="grup" value="${esc(g.grup)}" placeholder="Nama kelompok" aria-label="Nama kelompok">
       <label class="cb"><input type="checkbox" data-p="${gi}" data-f="buka" ${g.buka ? "checked" : ""}> Terbuka saat beranda dimuat</label>
@@ -713,7 +746,7 @@ $("editorMenu").addEventListener("click", e => {
   }
   gambarMenuEd();
 });
-$("btnTambahGrup").onclick = () => { menu.push({ grup:"", buka:false, item:[] }); gambarMenuEd(); };
+$("btnTambahGrup").onclick = () => { menu.push({ grup:"", buka:false, item:[] }); grupDibuka.add(menu[menu.length - 1]); gambarMenuEd(); };
 $("btnMenuBawaan").onclick = () => { if (!DATA_ADA) return; if (!confirm("Kembalikan ke menu bawaan? Perubahan baru berlaku setelah Simpan menu.")) return; menu = salin(MENU_BAWAAN); gambarMenuEd(); pesan($("pesanMenu"), "Menu bawaan dimuat. Tekan Simpan menu untuk menerapkannya."); };
 $("btnSimpanMenu").onclick = async () => {
   const salah = menu.some(g => !g.grup.trim()) ? "Setiap kelompok harus punya nama." :
@@ -818,13 +851,18 @@ function gambarKal() {
   $("kalJudul").value = kal.judul || "Kalender Sekolah"; $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
   const warna = {}; kal.kategori.forEach(c => warna[c.nama] = c.warna);
   let bulanSkrg = "", h = "";
+  if (!bulanDibuka) {     // awal: hanya bulan berjalan (atau yang terdekat) yang terbuka
+    const kini = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7), ada = kal.agenda.map(a => a.mulai.slice(0, 7));
+    bulanDibuka = new Set([ada.find(b => b >= kini) || ada[ada.length - 1]]);
+  }
   kal.agenda.forEach((a, i) => {
     const b = a.mulai.slice(0, 7);
-    if (b !== bulanSkrg) { if (bulanSkrg) h += "</div>"; bulanSkrg = b; h += `<p class="bln">${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)}</p><div class="daftar">`; }
+    if (b !== bulanSkrg) { if (bulanSkrg) h += "</div></div>"; bulanSkrg = b; const n = kal.agenda.filter(x => x.mulai.slice(0, 7) === b).length;
+      h += `<div class="lipat${bulanDibuka.has(b) ? "" : " tutup"}" data-bulan="${esc(b)}"><button type="button" class="judul-lipat bln" aria-expanded="${bulanDibuka.has(b)}"><span>${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)} \u00b7 ${n}</span></button><div class="daftar">`; }
     h += `<button type="button" class="row" data-ag="${i}"><span class="ag-dot" style="background:${esc(warna[a.kategori] || "#8e8e93")}"></span>
       <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · tanpa pembelajaran normal" : ""}</small></span></button>`;
   });
-  $("daftarAgenda").innerHTML = h ? h + "</div>" : '<div class="kosong">Belum ada agenda.</div>';
+  $("daftarAgenda").innerHTML = h ? h + "</div></div>" : '<div class="kosong">Belum ada agenda.</div>';
   $("editorKategori").innerHTML = kal.kategori.map((c, i) => `<div class="kartu kat-ed" style="margin-bottom:.6rem">
     <div class="kat-baris"><input type="color" data-k="${i}" data-f="warna" value="${esc(c.warna)}" aria-label="Warna">
       <input type="text" data-k="${i}" data-f="nama" data-lama="${esc(c.nama)}" value="${esc(c.nama)}" maxlength="40" placeholder="Nama kategori" aria-label="Nama kategori"></div>
@@ -1365,12 +1403,18 @@ window.addEventListener("beforeunload", e => { if (kalUbah || jadUbah) { e.preve
 
 mulai();
 </script>
+<button type="button" id="keBawah" aria-label="Ke bawah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <button type="button" id="keAtas" aria-label="Ke atas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <script>
 (function () {
   const b = document.getElementById("keAtas");
   addEventListener("scroll", () => b.classList.toggle("tampak", scrollY > 500), { passive: true });
   b.onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+  const w = document.getElementById("keBawah"), akar = document.documentElement;
+  const cek = () => w.classList.toggle("tampak", akar.scrollHeight - scrollY - innerHeight > 500);
+  addEventListener("scroll", cek, { passive: true }); addEventListener("resize", cek);
+  if (window.ResizeObserver) new ResizeObserver(cek).observe(document.body);
+  w.onclick = () => scrollTo({ top: akar.scrollHeight, behavior: "smooth" });
 })();
 </script>
 </body>
