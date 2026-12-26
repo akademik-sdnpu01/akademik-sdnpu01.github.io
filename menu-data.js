@@ -6,13 +6,13 @@ const MENU_BAWAAN = [
       { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, agenda, hari efektif", url:"kalender" },
       { ikon:"berkas",    judul:"Download Kalender Sekolah", ket:"Unduh PDF",         url:"kalender-pdf" },
     ]},
-    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Per kelas dan guru",   url:"#" },
+    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Per kelas dan guru",   url:"jadwal" },
     { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan",   url:"#" },
   ]},
   { grup:"Guru dan Siswa", buka:true, item:[
     { ikon:"guru",   judul:"Data Guru",         ket:"Guru dan tenaga pendidik", url:"data-guru" },
     { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas dan wali kelas", url:"#" },
-    { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa dan guru",         url:"#" },
+    { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa",                  url:"hadir" },
     { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
   ]},
   { grup:"Dokumen", buka:true, item:[
