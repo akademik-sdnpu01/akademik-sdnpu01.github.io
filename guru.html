@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --teks:#000; --teks2:#6c6c70; --aksen:#0a5bd8; --lembut:rgba(10,91,216,.12); --merah:#d70015; }
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --teks:#000; --teks2:#6c6c70; --aksen:#0a5bd8; --lembut:rgba(10,91,216,.12); --merah:#d70015; --hijau:#1a7f37; }
   @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --teks:#fff; --teks2:#9a9aa0;
-    --aksen:#4d9bff; --lembut:rgba(77,155,255,.18); --merah:#ff453a; } }
+    --aksen:#4d9bff; --lembut:rgba(77,155,255,.18); --merah:#ff453a; --hijau:#30d158; } }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; }
   body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
@@ -94,6 +94,12 @@
   .usul button { background:transparent; color:var(--merah); padding:.2rem 0; font-size:.85rem; }
   dialog { width:min(94%, 26rem); max-height:90vh; border:0; border-radius:20px; padding:1.1rem; background:var(--card); color:var(--teks); overflow:auto; }
   dialog::backdrop { background:rgba(0,0,0,.45); }
+  .meter { margin:-.35rem 0 .9rem; }
+  .bar { display:grid; grid-template-columns:repeat(4,1fr); gap:.3rem; } .bar i { height:6px; border-radius:3px; background:var(--isian); }
+  .meter .tk { font-size:.85rem; font-weight:700; margin:.35rem 0 .3rem; min-height:1.2em; }
+  .syarat { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.15rem .6rem; font-size:.82rem; color:var(--teks2); }
+  .syarat li::before { content:"\25CB"; display:inline-block; width:1.1rem; }
+  .syarat li.ok { color:var(--hijau); } .syarat li.ok::before { content:"\2713"; font-weight:700; }
   .judul { display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; } .judul h2 { margin:0; }
   .tutup { background:var(--isian); color:var(--teks2); width:32px; height:32px; border-radius:50%; padding:0; font-size:1.25rem; line-height:1; }
   .lebar { width:100%; margin-top:.6rem; }
@@ -120,9 +126,11 @@
   <!-- Masuk -->
   <div id="masuk" hidden>
     <div class="kartu">
-      <label class="f">NIP atau username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
-      <label class="f">Password<div class="sandi"><input id="sandi" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-      <button class="utama" id="btnMasuk" type="button">Masuk ke Ruang Guru</button>
+      <form id="formMasuk" method="post" action="#">
+      <label class="f">NIP atau username<input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
+      <label class="f">Password<div class="sandi"><input id="sandi" name="password" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+      <button class="utama" id="btnMasuk" type="submit">Masuk ke Ruang Guru</button>
+      </form>
       <p class="pesan" id="pesanMasuk" role="status"></p>
       <p class="ket" style="text-align:center;margin:.4rem 0 0"><a href="#" id="bukaPulih">Aktivasi akun / Lupa password</a></p>
     </div>
@@ -136,7 +144,7 @@
       <div id="pulih2" hidden>
         <p class="ket" style="margin:0 0 .6rem" id="infoKode"></p>
         <label class="f">Kode 6 angka<input id="pKode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        <label class="f">Password baru (minimal 4 karakter)<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Password baru<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <label class="f">Ulangi password<div class="sandi"><input id="pSandi2" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <button class="utama" id="btnPakaiKode" type="button">Simpan password dan masuk</button>
       </div>
@@ -218,7 +226,7 @@
       <div class="judul"><h2>Ubah Password</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <form id="formSandi" autocomplete="off">
         <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <label class="f">Password baru (minimal 4 karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="4" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Password baru<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
         <button class="utama" type="submit">Simpan password</button>
         <p class="pesan" id="pesanSandi" role="status"></p>
       </form>
@@ -232,7 +240,9 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inisial = n => n.split(",")[0].trim().split(/\s+/).slice(0,2).map(k => k[0]).join("").toUpperCase();
 const normWA = v => { let d = String(v || "").replace(/\D/g, ""); return d.startsWith("0") ? "62" + d.slice(1) : d; };
-let token = ""; try { token = sessionStorage.getItem("tokenGuru") || ""; } catch (e) {}
+let token = "";      // sesi harian dipakai lebih dulu: berlaku sampai 23.59 walau tab ditutup
+try { const s = JSON.parse(localStorage.getItem("sesiHadir") || "null"); if (s && s.token && !(s.sampai < Date.now())) token = s.token; } catch (e) {}
+try { token = token || sessionStorage.getItem("tokenGuru") || ""; } catch (e) {}
 
 async function api(aksi, isi) {
   const r = await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -252,8 +262,9 @@ async function sambungHadir(username, password) {
   try { localStorage.removeItem("sesiHadir"); } catch (e) {}      // jangan sampai sesi orang sebelumnya terpakai
   try {
     const j = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"masukhadir", data:{ username, password } }) })).json();
-    if (j.ok) localStorage.setItem("sesiHadir", JSON.stringify({ token:j.token, sampai:j.sampai }));
+    if (j.ok) { localStorage.setItem("sesiHadir", JSON.stringify({ token:j.token, sampai:j.sampai })); return j.token; }
   } catch (e) {}
+  return "";
 }
 function setToken(t) { token = t; try { t ? sessionStorage.setItem("tokenGuru", t) : sessionStorage.removeItem("tokenGuru"); } catch (e) {} }
 
@@ -347,19 +358,25 @@ async function mulai() {
   if (token) { try { await muatProfil(); return; } catch (e) { setToken(""); } }
   tampilkan("masuk");
 }
+/* Tawarkan simpan password ke browser (Chrome/Edge). Safari dan Firefox memakai deteksi formulir bawaan. */
+function simpanSandi(id, sandi) {
+  try { if (window.PasswordCredential) navigator.credentials.store(new PasswordCredential({ id, password: sandi })).catch(() => {}); } catch (e) {}
+}
 async function masuk() {
   pesan("pesanMasuk", "Memeriksa...");
   $("btnMasuk").disabled = true;
   try {
     token = "";
     const j = await api("masuk", { username:$("user").value, password:$("sandi").value });
-    await sambungHadir($("user").value, $("sandi").value);
-    setToken(j.token); $("sandi").value = ""; sembunyikanSandi(); pesan("pesanMasuk", "");
-    await muatProfil();
+    const harian = await sambungHadir($("user").value, $("sandi").value);
+    setToken(harian || j.token); sembunyikanSandi(); pesan("pesanMasuk", "");
+    const id = $("user").value.trim(); try { localStorage.setItem("idMasuk", id); } catch (e) {}
+    simpanSandi(id, $("sandi").value);
+    await muatProfil(); $("sandi").value = "";
   } catch (e) { pesan("pesanMasuk", e.message, "salah"); }
   $("btnMasuk").disabled = false;
 }
-$("btnMasuk").onclick = masuk;
+$("formMasuk").addEventListener("submit", ev => { ev.preventDefault(); if (!$("btnMasuk").disabled) masuk(); });
 /* Aktivasi akun dan lupa password lewat kode email */
 function bukaPulih(b) { $("pulih").hidden = !b; document.querySelector("#masuk .kartu").hidden = b; pesan("pesanPulih", ""); if (b) { $("pulih1").hidden = false; $("pulih2").hidden = true; $("pNip").value = $("user").value.replace(/\D/g, ""); } }
 $("bukaPulih").onclick = e => { e.preventDefault(); bukaPulih(true); };
@@ -376,16 +393,17 @@ $("btnKode").onclick = async () => {
   $("btnKode").disabled = false;
 };
 $("btnPakaiKode").onclick = async () => {
+  if (!sandiKuat($("pSandi").value)) return pesan("pesanPulih", "Password belum memenuhi semua syarat.", "salah");
   if ($("pSandi").value !== $("pSandi2").value) return pesan("pesanPulih", "Password tidak sama.", "salah");
   $("btnPakaiKode").disabled = true; pesan("pesanPulih", "Menyimpan...");
   try {
     token = ""; const j = await api("pakaikode", { nip: $("pNip").value.replace(/\D/g, ""), kode: $("pKode").value, sandi: $("pSandi").value });
-    await sambungHadir(j.username, $("pSandi").value);
-    setToken(j.token); ["pKode", "pSandi", "pSandi2"].forEach(i => $(i).value = ""); bukaPulih(false); await muatProfil();
+    const harian = await sambungHadir(j.username, $("pSandi").value);
+    simpanSandi($("pNip").value.replace(/\D/g, ""), $("pSandi").value);
+    setToken(harian || j.token); ["pKode", "pSandi", "pSandi2"].forEach(i => $(i).value = ""); bukaPulih(false); await muatProfil();
   } catch (e) { pesan("pesanPulih", e.message, "salah"); }
   $("btnPakaiKode").disabled = false;
 };
-$("sandi").addEventListener("keydown", e => { if (e.key === "Enter") masuk(); });
 
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -401,15 +419,16 @@ $("form").addEventListener("submit", async ev => {
 $("formSandi").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = $("formSandi").elements;
+  if (!sandiKuat(f.baru.value)) return pesan("pesanSandi", "Password belum memenuhi semua syarat.", "salah");
   pesan("pesanSandi", "Menyimpan...");
-  try { const baru = f.baru.value; await api("gantisandi", { lama:f.lama.value, baru }); await sambungHadir((await api("profil")).data.username, baru); $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", ""); $("dSandi").close(); pesan("pesanAtas", "Password berhasil diganti.", "baik"); }
+  try { const baru = f.baru.value, nama = (await api("profil")).data.username; await api("gantisandi", { lama:f.lama.value, baru }); const harian = await sambungHadir(nama, baru); if (harian) setToken(harian); let id = nama; try { id = localStorage.getItem("idMasuk") || nama; } catch (e) {} simpanSandi(id, baru); $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", ""); $("dSandi").close(); pesan("pesanAtas", "Password berhasil diganti.", "baik"); }
   catch (e) { pesan("pesanSandi", e.message, "salah"); }
 });
 
 /* Lembar (dialog) */
 function buka(id) { pesan("pesanAtas", ""); $(id).showModal(); }
 $("bukaProfil").onclick = () => { pesan("pesanProfil", ""); buka("dProfil"); };
-$("bukaSandi").onclick = () => { $("formSandi").reset(); sembunyikanSandi(); pesan("pesanSandi", ""); buka("dSandi"); };
+$("bukaSandi").onclick = () => { $("formSandi").reset(); sembunyikanSandi(); $("formSandi").elements.baru.ukur(); pesan("pesanSandi", ""); buka("dSandi"); };
 $("btnAv").onclick = () => { aturUlangFoto(); buka("dFoto"); };
 document.querySelectorAll("dialog").forEach(d => {
   d.querySelector(".tutup").onclick = () => d.close();
@@ -532,8 +551,26 @@ function setMata(b, lihat) {
   b.setAttribute("aria-pressed", String(lihat));
   b.setAttribute("aria-label", lihat ? "Sembunyikan password" : "Tampilkan password");
 }
+/* Pengukur kekuatan password: Lemah, Sedang, Kuat, Sangat kuat */
+const SYARAT = [["6 karakter", s => s.length >= 6], ["Huruf besar", s => /[A-Z]/.test(s)], ["Huruf kecil", s => /[a-z]/.test(s)], ["Angka", s => /[0-9]/.test(s)], ["Simbol (!@#$)", s => /[^A-Za-z0-9]/.test(s)]];
+const sandiKuat = s => SYARAT.every(x => x[1](s));
+function pasangMeter(inp) {
+  const m = document.createElement("div"); m.className = "meter";
+  m.innerHTML = `<div class="bar"><i></i><i></i><i></i><i></i></div><p class="tk" aria-live="polite"></p><ul class="syarat">${SYARAT.map(x => `<li>${x[0]}</li>`).join("")}</ul>`;
+  inp.closest("label").after(m);
+  const ukur = () => {
+    const s = inp.value, n = SYARAT.filter(x => x[1](s)).length;
+    const tk = !s ? 0 : sandiKuat(s) ? (s.length >= 10 ? 4 : 3) : (n >= 4 || (n === 3 && s.length >= 6)) ? 2 : 1;
+    const warna = ["", "var(--merah)", "#f08c00", "var(--hijau)", "var(--hijau)"][tk];
+    m.querySelectorAll(".bar i").forEach((b, i) => b.style.background = i < tk ? warna : "");
+    const t = m.querySelector(".tk"); t.textContent = ["", "Lemah", "Sedang", "Kuat", "Sangat kuat"][tk]; t.style.color = warna;
+    m.querySelectorAll("li").forEach((li, i) => li.classList.toggle("ok", SYARAT[i][1](s)));
+  };
+  inp.addEventListener("input", ukur); inp.ukur = ukur;
+}
 function sembunyikanSandi() { document.querySelectorAll(".mata").forEach(b => setMata(b, false)); }
 document.querySelectorAll(".mata").forEach(b => { setMata(b, false); b.onclick = () => setMata(b, b.previousElementSibling.type === "password"); });
+pasangMeter($("pSandi")); pasangMeter($("formSandi").elements.baru);
 mulai();
 </script>
 </body>

@@ -67,7 +67,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.", KEPSEK_NIP = "197212302008012017";   // ubah di sini bila kepala sekolah berganti
+const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.";   // ubah di sini bila kepala sekolah berganti
+let KEPSEK_NIP = "";   // diambil dari Data Guru setelah masuk
 const BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 const WARNA_CADANGAN = "#8e8e93";
 
@@ -326,7 +327,33 @@ function aktif() {
   $("btnUnduh").disabled = !(window.jspdf && window.jspdf.jsPDF);
   if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
 }
-$("btnUnduh").onclick = () => {
+/* Unduh khusus guru: NIP utuh untuk tanda tangan hanya diberikan server kepada yang sudah masuk */
+let bolehUnduh = false;
+const mintaMasuk = () => {      // kartu di paling atas, langsung terlihat
+  let k = $("khusus");
+  if (!k) {
+    k = document.createElement("div"); k.id = "khusus"; k.setAttribute("role", "status");
+    k.style.cssText = "background:rgba(10,91,216,.12);border-radius:18px;padding:1.1rem;margin:0 0 1rem;text-align:center;line-height:1.45";
+    k.innerHTML = '<b>Unduh PDF khusus guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
+    $("sub").after(k);
+  }
+  k.scrollIntoView({ behavior:"smooth", block:"center" });
+};
+async function cekMasuk() {
+  try {
+    const s = JSON.parse(localStorage.getItem("sesiHadir") || "null");
+    if (!s || !s.token || typeof API_URL === "undefined") return mintaMasuk();
+    const u = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"nipguru", token:s.token }) })).json();
+    if (!u.ok) return mintaMasuk();
+    bolehUnduh = true;
+    const k = u.data.find(o => /kepala sekolah/i.test(o.peran) && !/wakil/i.test(o.peran));
+    KEPSEK_NIP = (k && String(k.nip).replace(/\s+/g, "")) || "...............................";
+  } catch (e) { $("pesan").textContent = "Belum bisa memeriksa akun. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
+}
+const siapAkun = cekMasuk();
+$("btnUnduh").onclick = async () => {
+  await siapAkun;
+  if (!bolehUnduh) return mintaMasuk();
   try {
     $("btnUnduh").disabled = true; $("pesan").classList.remove("salah"); $("pesan").textContent = "Membuat PDF...";
     logoSiap.then(() => setTimeout(() => {

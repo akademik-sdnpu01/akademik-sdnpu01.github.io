@@ -82,7 +82,8 @@
 const $ = id => document.getElementById(id);
 const HARI = ["Senin","Selasa","Rabu","Kamis","Jumat"];
 const ROM = { I:1, II:2, III:3, IV:4, V:5, VI:6 }, ROMAWI = ["", "I", "II", "III", "IV", "V", "VI"];
-const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.", KEPSEK_NIP = "197212302008012017";   // ubah di sini bila kepala sekolah berganti
+const KEPSEK_NAMA = "SUSI YUNIAR, M.Pd.";   // ubah di sini bila kepala sekolah berganti
+let KEPSEK_NIP = "";   // diambil dari Data Guru setelah masuk
 let J = null, LOGO = null, logoSiap = Promise.resolve(), nipSiap = Promise.resolve(), NIP = {};
 
 /* ---------- Data (aturan sama dengan halaman Jadwal) ---------- */
@@ -380,7 +381,34 @@ function pdfSemua() {
 }
 
 /* ---------- Tombol dan data ---------- */
-function unduh(btn, buat) {
+/* Unduh khusus guru: NIP utuh untuk tanda tangan hanya diberikan server kepada yang sudah masuk */
+let bolehUnduh = false;
+const mintaMasuk = () => {      // kartu di paling atas, langsung terlihat
+  let k = $("khusus");
+  if (!k) {
+    k = document.createElement("div"); k.id = "khusus"; k.setAttribute("role", "status");
+    k.style.cssText = "background:rgba(10,91,216,.12);border-radius:18px;padding:1.1rem;margin:0 0 1rem;text-align:center;line-height:1.45";
+    k.innerHTML = '<b>Unduh PDF khusus guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
+    $("sub").after(k);
+  }
+  k.scrollIntoView({ behavior:"smooth", block:"center" });
+};
+async function cekMasuk() {
+  try {
+    const s = JSON.parse(localStorage.getItem("sesiHadir") || "null");
+    if (!s || !s.token || typeof API_URL === "undefined") return mintaMasuk();
+    const u = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"nipguru", token:s.token }) })).json();
+    if (!u.ok) return mintaMasuk();
+    bolehUnduh = true;
+    const k = u.data.find(o => /kepala sekolah/i.test(o.peran) && !/wakil/i.test(o.peran));
+    KEPSEK_NIP = (k && String(k.nip).replace(/\s+/g, "")) || "...............................";
+    u.data.forEach(o => { if (o.nama && o.nip) NIP[kunci(o.nama)] = String(o.nip).replace(/\s+/g, ""); });
+  } catch (e) { $("pesan").textContent = "Belum bisa memeriksa akun. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
+}
+const siapAkun = cekMasuk();
+async function unduh(btn, buat) {
+  await siapAkun;
+  if (!bolehUnduh) return mintaMasuk();
   try {
     btn.disabled = true; $("pesan").classList.remove("salah"); $("pesan").textContent = "Membuat PDF...";
     Promise.all([logoSiap, nipSiap]).then(() => setTimeout(() => {
@@ -413,7 +441,7 @@ function aktif() {
   if (awal) { J = norm(awal); terapDataGuru(J, GURU_WEB); aktif(); } else { $("sub").textContent = "File jadwal-data.js belum ada di GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
   nipSiap = (async () => {   // NIP guru dari Data Guru (data publik)
-    try { const g = await (await fetch(API_URL)).json(); if (g.ok && Array.isArray(g.data)) g.data.forEach(o => { if (o.nama) NAMA[kunci(o.nama)] = o.nama; if (o.nama && o.nip) NIP[kunci(o.nama)] = String(o.nip).replace(/\s+/g, ""); }); GURU_WEB = Array.isArray(g.data) ? g.data : []; if (J && terapDataGuru(J, GURU_WEB).ubah) aktif(); } catch (e) {}
+    try { const g = await (await fetch(API_URL)).json(); if (g.ok && Array.isArray(g.data)) g.data.forEach(o => { if (o.nama) NAMA[kunci(o.nama)] = o.nama; }); GURU_WEB = Array.isArray(g.data) ? g.data : []; if (J && terapDataGuru(J, GURU_WEB).ubah) aktif(); } catch (e) {}
   })();
   try {
     const j = await (await fetch(API_URL + "?aksi=jadwal")).json();

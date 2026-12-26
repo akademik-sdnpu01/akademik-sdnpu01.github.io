@@ -305,7 +305,7 @@ function baris(g, aktif) {
   d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama))}</b>
-      ${g.nip ? `<small class="nip">${/^\d{18}$/.test(g.nip) ? "NIP " + esc(g.nip) : esc(g.nip)}</small>` : ""}
+      ${g.nip ? `<small class="nip">${/^[\d*]{18}$/.test(g.nip) ? "NIP " + esc(g.nip) : esc(g.nip)}</small>` : ""}
       ${jab ? `<small>${jab}</small>` : ""}</span><i class="chev"></i>`;
   d.onclick = () => bukaProfil(g);
   d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bukaProfil(g); } };
@@ -328,7 +328,7 @@ function bukaProfil(g) {
   elProfil.innerHTML = `<div class="isi">
     <div class="besar">${foto}</div>
     <h2>${esc(fmtNama(g.nama))}</h2>
-    ${kv(/^\d{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
+    ${kv(/^[\d*]{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
     ${kv("NUPTK", ada(g.nuptk))}
     ${kv("Status", ada(g.status))}
     ${kv("Golongan", ada(g.golongan))}
@@ -360,6 +360,17 @@ function tampil() {
 }
 
 /* ---------- Memuat data ---------- */
+/* Guru yang sudah masuk (sampai 23.59) melihat NIP utuh. Tidak disimpan di perangkat. */
+async function nipUtuh() {
+  try {
+    const s = JSON.parse(localStorage.getItem("sesiHadir") || "null"); if (!s || !s.token || s.sampai < Date.now()) return;
+    const u = await (await fetch(API_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify({ aksi:"nipguru", token:s.token }) })).json();
+    if (!u.ok) return;
+    const peta = {}; u.data.forEach(o => { if (o.nip) peta[String(o.nama || "").trim()] = bersihNIP(o.nip); });
+    GURU.forEach(g => { if (peta[g.nama]) g.nip = peta[g.nama]; });
+    tampil();
+  } catch (e) {}
+}
 async function muat() {
   if (!API_URL) { GURU = urutkan(GURU_CONTOH.map(buatGuru)); buatChips(); tampil(); return; }
   let simpanan = null;
@@ -377,6 +388,7 @@ async function muat() {
     catatan = " (data tersimpan, belum terhubung ke spreadsheet)";
   }
   buatChips(); tampil();
+  const utuh = nipUtuh();
   await jadwal; tampil();                                                           // urutan dan pencarian kelas memakai rombel terbaru
 }
 elCari.addEventListener("input", tampil);

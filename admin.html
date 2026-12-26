@@ -129,6 +129,14 @@
   .sis { display:flex; gap:.7rem; align-items:center; padding:.6rem 0; border-top:1px solid rgba(128,128,128,.2); line-height:1.35; }
   .sis b { font-weight:600; }
   .sis small { display:block; color:var(--teks2, #6c6c70); font-size:.85rem; }
+  .bingkai { width:min(100%, 17rem); margin:0 auto; aspect-ratio:1; border-radius:14px; overflow:hidden; position:relative; }
+  .bingkai canvas { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  .bingkai::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 99px rgba(0,0,0,.55); border:2px solid #fff; pointer-events:none; }
+  #zum { width:100%; margin:.6rem 0 .8rem; padding:0; background:transparent; accent-color:var(--aksen); }
+  .fotoatas { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
+  .fotoav { flex:none; width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:rgba(128,128,128,.18); font-weight:700; font-size:1.5rem; }
+  .fotoav img { width:100%; height:100%; object-fit:cover; }
+  .fotoatas button.bahaya { width:auto; padding:.4rem .2rem; margin-left:.6rem; }
 </style>
 </head>
 <body>
@@ -370,6 +378,19 @@
 <dialog id="dlg">
   <h2 id="dlgJudul">Tambah Guru</h2>
   <form id="form" autocomplete="off">
+    <div id="fotoBox" hidden>
+      <div class="fotoatas"><span class="fotoav" id="fotoAv"></span>
+        <div><input id="berkasFoto" type="file" accept="image/*" hidden>
+          <button type="button" class="abu kecil" id="btnFoto">Ganti foto</button>
+          <button type="button" class="bahaya" id="btnHapusFoto">Hapus foto</button></div></div>
+      <div id="atur" hidden>
+        <div class="bingkai"><canvas id="kanvas" width="400" height="400" aria-label="Geser untuk mengatur posisi"></canvas></div>
+        <p class="ket" style="text-align:center">Geser foto, pas-kan wajah di lingkaran.</p>
+        <input id="zum" type="range" min="1" max="4" step="0.01" aria-label="Perbesar">
+        <button type="button" class="utama" id="btnSimpanFoto" style="width:100%">Simpan foto</button>
+      </div>
+      <p class="pesan" id="pesanFoto" role="status"></p>
+    </div>
     <label class="f">Nama (wajib)<input name="nama" required></label>
     <label class="f">NIP (atau NIKKI)<input name="nip" placeholder="18 digit NIP, atau tulis: NIKKI 1234567"></label>
     <label class="f">NUPTK<input name="nuptk" inputmode="numeric"></label>
@@ -384,15 +405,9 @@
     <label class="f">Tugas tambahan<input name="tambahan"></label>
     <label class="f">Nomor WhatsApp<input name="wa" inputmode="tel" placeholder="Contoh: 081234567890"></label>
     <label class="f">Email (untuk kode verifikasi, tidak tampil di web)<input name="email" type="email" inputmode="email" autocapitalize="none" placeholder="nama@gmail.com"></label>
-    <label class="f">Alamat foto (terisi otomatis)<input name="foto" placeholder="Terisi sendiri setelah foto diunggah"></label>
+    <input type="hidden" name="foto">
     <label class="f">Urutan (angka, boleh kosong)<input name="urutan" inputmode="numeric"></label>
     <input type="hidden" name="id">
-    <div class="kartu" id="fotoBox" hidden style="margin-top:.4rem">
-      <p class="ket" style="margin:0 0 .6rem">Foto profil: pilih dari galeri atau kamera, otomatis dipotong dan tersimpan.</p>
-      <input id="berkasFoto" type="file" accept="image/*" hidden>
-      <button type="button" class="abu kecil" id="btnFoto">Pilih dan unggah foto</button>
-      <p class="pesan" id="pesanFoto" role="status"></p>
-    </div>
     <div class="kartu" id="akunBox" hidden style="margin-top:.4rem">
       <p class="ket" id="akunInfo" style="margin:0 0 .6rem"></p>
       <div id="akunBaru" hidden>
@@ -490,8 +505,9 @@ async function buka() { tampilkan("panel"); pesan($("pesanMasuk"), ""); $("infoA
 async function muat() {
   pesan($("pesanPanel"), "Memuat data...");
   try {
-    data = (await api("daftar")).data;
-    akun = {}; const ra = await api("daftarakun"); ra.data.forEach(a => akun[a.id] = a.username); yatim = ra.yatim || [];
+    const jd = await api("daftar"); data = jd.data;
+    const ra = jd.akun ? jd : await api("daftarakun");      // server lama: akun diambil terpisah
+    akun = {}; (jd.akun || ra.data).forEach(a => akun[a.id] = a.username); yatim = ra.yatim || [];
     pesan($("pesanPanel"), ""); gambar();
     if (jad) gambarJad(); if (sisDimuat) gambarSiswa();      // jabatan berubah: wali dan guru mapel ikut
   }
@@ -529,7 +545,7 @@ function bukaForm(g) {
   ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","email","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
   if (!g) f.elements.kelompok.value = "Guru Kelas";
   $("akunBox").hidden = !g; $("akunHasil").textContent = "";
-  $("fotoBox").hidden = !g; pesan($("pesanFoto"), "");
+  $("fotoBox").hidden = !g; aturUlangFoto();
   if (g) tataAkun(g.id);
   $("dlg").showModal();
 }
@@ -620,26 +636,74 @@ async function keluar(alasan) {
   bersihkan();
   tampilkan("masuk"); pesan($("pesanMasuk"), alasan || "");
 }
-/* Foto: dipotong persegi dan dikecilkan di perangkat sebelum dikirim */
-async function kecilkan(berkas) {
-  const img = await createImageBitmap(berkas), s = Math.min(img.width, img.height);
-  const c = document.createElement("canvas"); c.width = c.height = 400;
-  c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 400, 400);
-  return c.toDataURL("image/jpeg", 0.82);
+/* Foto guru: diatur di dalam lingkaran, lalu dikecilkan di perangkat sebelum dikirim */
+let gbr = null, pot = { z:1, x:0, y:0 }, hapusSiap = false;
+const kanvas = $("kanvas"), U = 400;
+function tampilFoto() {
+  const f = $("form").elements, url = f.foto.value;
+  $("fotoAv").innerHTML = url ? `<img src="${esc(url)}" alt="Foto guru">` : esc(f.nama.value.slice(0, 1));
+  $("btnHapusFoto").hidden = !url;
 }
+function aturUlangFoto() { gbr = null; hapusSiap = false; $("atur").hidden = true; $("berkasFoto").value = ""; $("btnHapusFoto").textContent = "Hapus foto"; pesan($("pesanFoto"), ""); tampilFoto(); }
+function lukis() {      // x, y = titik foto yang berada di tengah lingkaran
+  const s = U / Math.min(gbr.width, gbr.height) * pot.z, sp = U / s / 2;
+  pot.x = Math.min(Math.max(pot.x, sp), gbr.width - sp); pot.y = Math.min(Math.max(pot.y, sp), gbr.height - sp);
+  kanvas.getContext("2d").drawImage(gbr, pot.x - sp, pot.y - sp, sp * 2, sp * 2, 0, 0, U, U);
+}
+async function cariWajah(g) {      // otomatis di perangkat yang mendukung; selain itu digeser manual
+  try {
+    if (!window.FaceDetector) return null;
+    const a = await Promise.race([new FaceDetector({ fastMode:true }).detect(g), new Promise(r => setTimeout(() => r([]), 1500))]);
+    return a.map(w => w.boundingBox).sort((p, q) => q.width * q.height - p.width * p.height)[0] || null;
+  } catch (e) { return null; }
+}
+let tarik = null;
+kanvas.addEventListener("pointerdown", e => { tarik = { x:e.clientX, y:e.clientY }; kanvas.setPointerCapture(e.pointerId); });
+kanvas.addEventListener("pointermove", e => {
+  if (!tarik || !gbr) return;
+  const s = U / Math.min(gbr.width, gbr.height) * pot.z, f = U / kanvas.clientWidth / s;
+  pot.x -= (e.clientX - tarik.x) * f; pot.y -= (e.clientY - tarik.y) * f; tarik = { x:e.clientX, y:e.clientY }; lukis();
+});
+["pointerup", "pointercancel"].forEach(n => kanvas.addEventListener(n, () => tarik = null));
 $("btnFoto").onclick = () => $("berkasFoto").click();
 $("berkasFoto").addEventListener("change", async () => {
-  const b = $("berkasFoto").files[0], id = $("form").elements.id.value;
-  if (!b || !id) return;
-  pesan($("pesanFoto"), "Mengunggah...");
+  const b = $("berkasFoto").files[0]; if (!b) return;
+  pesan($("pesanFoto"), "Membuka foto...");
   try {
-    const j = await api("fotoguru", { id, foto: await kecilkan(b) });
-    $("form").elements.foto.value = j.url;
-    const g = data.find(x => x.id === id); if (g) g.foto = j.url;
-    pesan($("pesanFoto"), "Foto tersimpan dan langsung tampil di Data Guru.");
-  } catch (e) { pesan($("pesanFoto"), e.message, true); }
+    let g = await createImageBitmap(b, { imageOrientation:"from-image" });
+    const k = Math.min(1, 1600 / Math.max(g.width, g.height));
+    if (k < 1) { const c = document.createElement("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); c.getContext("2d").drawImage(g, 0, 0, c.width, c.height); g = c; }
+    const w = await cariWajah(g);
+    gbr = g;
+    pot = w ? { z:Math.min(4, Math.max(1, Math.min(g.width, g.height) / (w.height * 1.9))), x:w.x + w.width / 2, y:w.y + w.height / 2 }
+            : { z:1, x:g.width / 2, y:g.height > g.width ? g.height * .4 : g.height / 2 };
+    $("zum").value = pot.z; $("atur").hidden = false;     lukis(); pesan($("pesanFoto"), w ? "Wajah ditemukan dan sudah ditengahkan." : "");
+  } catch (e) { pesan($("pesanFoto"), "Foto tidak bisa dibuka. Pilih file JPG atau PNG.", true); }
   $("berkasFoto").value = "";
 });
+$("zum").addEventListener("input", () => { if (gbr) { pot.z = +$("zum").value; lukis(); } });
+function pakaiFoto(id, url) {
+  if ($("form").elements.id.value === id) { $("form").elements.foto.value = url; aturUlangFoto(); }
+  const g = data.find(x => x.id === id); if (g) g.foto = url;
+  gambar();
+}
+$("btnSimpanFoto").onclick = async () => {
+  const id = $("form").elements.id.value; if (!id || !gbr) return;
+  $("btnSimpanFoto").disabled = true; pesan($("pesanFoto"), "Mengunggah...");
+  try {
+    const j = await api("fotoguru", { id, foto: kanvas.toDataURL("image/jpeg", 0.82) });
+    pakaiFoto(id, j.url); pesan($("pesanFoto"), "Foto tersimpan.");
+  } catch (e) { pesan($("pesanFoto"), e.message, true); }
+  $("btnSimpanFoto").disabled = false;
+};
+$("btnHapusFoto").onclick = async () => {
+  const b = $("btnHapusFoto"), id = $("form").elements.id.value;
+  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk lagi untuk menghapus"; return; }
+  b.disabled = true; pesan($("pesanFoto"), "Menghapus...");
+  try { await api("hapusfotoguru", { id }); pakaiFoto(id, ""); pesan($("pesanFoto"), "Foto dihapus."); }
+  catch (e) { pesan($("pesanFoto"), e.message, true); }
+  b.disabled = false;
+};
 $("btnKeluar").onclick = () => keluar("Anda sudah keluar.");
 /* Ganti password admin */
 $("btnSandi").onclick = () => { $("formSandi").reset(); pesan($("pesanSandi"), ""); sembunyikanSandi(); $("dlgSandi").showModal(); };
