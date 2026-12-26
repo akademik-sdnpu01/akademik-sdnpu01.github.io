@@ -83,6 +83,11 @@
   .isi h2 { margin:0; font-size:1.25rem; line-height:1.3; overflow-wrap:anywhere; }
   .kv { text-align:left; background:var(--card2); border-radius:12px; padding:.65rem .85rem; margin-bottom:.5rem; }
   .kv span { display:block; color:var(--teks2); font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; }
+  .jab { list-style:none; margin:.15rem 0 0; padding:0; font-size:.98rem; }
+  .jab li { position:relative; padding:.4rem 0 .4rem .9rem; line-height:1.35; }
+  .jab li::before { content:""; position:absolute; left:0; top:calc(.4rem + .42em); width:.42rem; height:.42rem; border-radius:50%; background:currentColor; opacity:.45; }
+  .jab li + li { border-top:1px solid rgba(128,128,128,.3); }
+  .jab li:last-child { padding-bottom:0; }
   .kv p { margin:.15rem 0 0; font-size:.98rem; overflow-wrap:anywhere; }
   .pil { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
   .kls { border:0; border-radius:99px; padding:.35rem .75rem; font:inherit; font-size:.85rem; font-weight:600;
@@ -111,13 +116,28 @@
 
   /* Kartu 3 berjajar: foto besar, nama tanpa gelar, jabatan. Gelar dan NIP ada di profil. */
   .daftar { background:none; overflow:visible; border-radius:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.5rem; }
-  .daftar .row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0; min-height:0; background:var(--card); border-radius:13px; overflow:hidden; text-align:center; }
+  .daftar .row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0; min-height:0; background:var(--card); border-radius:13px; overflow:hidden; text-align:center; border:1px solid rgba(128,128,128,.28); }
   .daftar .row::after, .daftar .chev, .daftar .nip { display:none; }
   .daftar .row:active { transform:scale(.97); }
   .daftar .avatar { width:100%; height:auto; aspect-ratio:1; border-radius:0; font-size:1.8rem; }
-  .daftar .teks { flex:none; align-content:start; justify-items:center; gap:.1rem; padding:.45rem .25rem .6rem; }
+  .daftar .teks { flex:1; min-height:3.6rem; align-content:center; justify-items:center; gap:.15rem; padding:.4rem .25rem .5rem; }
+  .daftar .teks b, .daftar .teks small { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; max-width:100%; }
+  .daftar .teks b { -webkit-line-clamp:2; }
+  .daftar .teks small { -webkit-line-clamp:1; }
   .daftar .teks b { font-size:.72rem; font-weight:700; line-height:1.25; }
   .daftar .teks small { font-size:.66rem; line-height:1.25; overflow-wrap:anywhere; }
+  /* Latar suasana untuk guru tanpa foto: pagi, siang, sore, malam, subuh */
+  .pemandangan { background:center/cover; font-weight:700; }
+  .suasana0 { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23a9d6ef%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23fdeec4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2268%22%20r%3D%2212%22%20fill%3D%22%23fff3b0%22/%3E%3Cpath%20transform%3D%22translate%2824%2018%29%20scale%28.7%29%22%20d%3D%22M-18%206C-25%206-24-4-16-3C-17-11-6-13-3-7C0-17%2015-15%2014-5C23-8%2027%206%2017%206Z%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M-4%2078Q26%2062%2062%2076Q82%2068%20104%2074V100H-4Z%22%20fill%3D%22%23a5c984%22/%3E%3Cpath%20d%3D%22M-4%2090Q36%2076%20104%2090V100H-4Z%22%20fill%3D%22%23bfdc8c%22/%3E%3C/svg%3E"); color:#1f4e68; text-shadow:0 0 .35em #fff, 0 0 .15em #fff; }
+  .suasana1 { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2379c0ec%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23e8f6f8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2217%22%20r%3D%228%22%20fill%3D%22%23ffe27a%22/%3E%3Cpath%20transform%3D%22translate%2877%2019%29%20scale%28.7%29%22%20d%3D%22M-18%206C-25%206-24-4-16-3C-17-11-6-13-3-7C0-17%2015-15%2014-5C23-8%2027%206%2017%206Z%22%20fill%3D%22%23fff%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M-4%2078Q26%2062%2062%2076Q82%2068%20104%2074V100H-4Z%22%20fill%3D%22%239cc77a%22/%3E%3Cpath%20d%3D%22M-4%2090Q36%2076%20104%2090V100H-4Z%22%20fill%3D%22%23b4d67f%22/%3E%3C/svg%3E"); color:#1f4e68; text-shadow:0 0 .35em #fff, 0 0 .15em #fff; }
+  .suasana2 { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23e99a7a%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23fbd99b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2268%22%20r%3D%2213%22%20fill%3D%22%23fff0c2%22/%3E%3Cpath%20transform%3D%22translate%2824%2019%29%20scale%28.7%29%22%20d%3D%22M-18%206C-25%206-24-4-16-3C-17-11-6-13-3-7C0-17%2015-15%2014-5C23-8%2027%206%2017%206Z%22%20fill%3D%22%23fde3cf%22%20opacity%3D%221%22/%3E%3Cpath%20d%3D%22M-4%2078Q26%2062%2062%2076Q82%2068%20104%2074V100H-4Z%22%20fill%3D%22%23a8875f%22/%3E%3Cpath%20d%3D%22M-4%2090Q36%2076%20104%2090V100H-4Z%22%20fill%3D%22%238d7352%22/%3E%3C/svg%3E"); color:#6b2f16; text-shadow:0 0 .35em #fff1dc, 0 0 .15em #fff1dc; }
+  .suasana3 { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23232a57%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%235c619a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23s%29%22/%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2219%22%20r%3D%229%22%20fill%3D%22%23fbeaa8%22/%3E%3Ccircle%20cx%3D%2273.5%22%20cy%3D%2216%22%20r%3D%228%22%20fill%3D%22%232b3262%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214%22%20r%3D%221.1%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%228%22%20r%3D%220.7%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2216%22%20r%3D%220.9%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2242%22%20r%3D%220.7%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2244%22%20r%3D%220.9%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%228%22%20r%3D%220.7%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-4%2078Q26%2062%2062%2076Q82%2068%20104%2074V100H-4Z%22%20fill%3D%22%2334525c%22/%3E%3Cpath%20d%3D%22M-4%2090Q36%2076%20104%2090V100H-4Z%22%20fill%3D%22%2346696b%22/%3E%3C/svg%3E"); color:#ffffff; text-shadow:0 0 .35em #14183a, 0 0 .15em #14183a; }
+  .suasana4 { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237d79b5%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23f6c3c4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23s%29%22/%3E%3Cpath%20transform%3D%22translate%2876%2021%29%20scale%28.7%29%22%20d%3D%22M-18%206C-25%206-24-4-16-3C-17-11-6-13-3-7C0-17%2015-15%2014-5C23-8%2027%206%2017%206Z%22%20fill%3D%22%23f9dbe2%22%20opacity%3D%220.9%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2214%22%20r%3D%22.9%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%229%22%20r%3D%22.7%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M-4%2078Q26%2062%2062%2076Q82%2068%20104%2074V100H-4Z%22%20fill%3D%22%237f8f8a%22/%3E%3Cpath%20d%3D%22M-4%2090Q36%2076%20104%2090V100H-4Z%22%20fill%3D%22%2398a892%22/%3E%3C/svg%3E"); color:#35295c; text-shadow:0 0 .35em #fff, 0 0 .15em #fff; }
+  .daftar .avatar.pemandangan { box-sizing:border-box; padding-bottom:12%; font-size:2rem; }
+  /* Menyulitkan simpan foto lewat tekan lama, klik kanan, atau seret (tidak bisa mencegah screenshot) */
+  .avatar, .besar { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .avatar img, .besar img { pointer-events:none; -webkit-user-drag:none; }
+  @media print { .avatar img, .besar img { display:none !important; } }
   .kosong { text-align:center; color:var(--teks2); padding:2.5rem 1rem; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
   @media (prefers-reduced-motion: reduce) { .chev, .row { transition:none; } }
@@ -308,13 +328,24 @@ function buatChips() {
   });
 }
 
+/* Jabatan di kartu: satu baris pendek. Lengkapnya ada di profil. */
+function jabatanKartu(list) {
+  const wakil = list.find(p => /^(wakil|wakasek|kepala\s+sekolah)/i.test(p));
+  if (wakil) return wakil.replace(/^wakil\s+kepala\s+sekolah(\s+bidang)?/i, "Wakasek");
+  if (list.length < 2) return list[0] || "";
+  return list.map((p, i) => i ? p.replace(/^guru\s+(kelas\s+)?/i, "").replace(/\s+kelas\s.*$/i, "") : p.replace(/^guru\s+/i, "")).join(" · ");
+}
+
+/* Suasana tetap per orang (menurut urutan di daftar lengkap) */
+const suasana = g => " pemandangan suasana" + Math.max(0, GURU.indexOf(g)) % 5;
+
 function baris(g, aktif) {
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : esc(inisial(g.nama));
-  const jab = jabatanList(g, aktif).map(esc).join("<br>");
+  const jab = esc(jabatanKartu(jabatanList(g, aktif)));
   const d = document.createElement("div");
   d.className = "row"; d.tabIndex = 0; d.setAttribute("role", "button");
   d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
-  d.innerHTML = `<span class="avatar">${avatar}</span>
+  d.innerHTML = `<span class="avatar${g.foto ? "" : suasana(g)}">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama).split(",")[0])}</b>
       ${g.nip ? `<small class="nip">${/^[\d*]{18}$/.test(g.nip) ? "NIP " + esc(g.nip) : esc(g.nip)}</small>` : ""}
       ${jab ? `<small>${jab}</small>` : ""}</span><i class="chev"></i>`;
@@ -324,6 +355,7 @@ function baris(g, aktif) {
 }
 
 const elProfil = document.getElementById("dlgProfil");
+["contextmenu", "dragstart"].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest(".avatar, .besar")) e.preventDefault(); }));
 function cariKelas(k) {
   elCari.value = k; kelompokAktif = "Semua";
   elChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.textContent === "Semua"));
@@ -337,13 +369,13 @@ function bukaProfil(g) {
   const pil = kls.length ? `<div class="kv"><span>Kelas yang Diajar</span><div class="pil">${
     kls.map(k => `<button type="button" class="kls" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>` : "";
   elProfil.innerHTML = `<div class="isi">
-    <div class="besar">${foto}</div>
+    <div class="besar${g.foto ? "" : suasana(g)}">${foto}</div>
     <h2>${esc(fmtNama(g.nama))}</h2>
     ${kv(/^[\d*]{18}$/.test(g.nip) ? "NIP" : "Nomor Induk", g.nip)}
     ${/^\d/.test(g.nuptk) ? kv("NUPTK", g.nuptk) : kv("NUPTK", g.nuptk ? '<i class="cek"><b>✓</b>Terdaftar</i>' : "", true)}
     ${kv("Status", ada(g.status))}
     ${kv("Golongan", ada(g.golongan))}
-    ${kv("Jabatan", jabatanUmum(g).map(esc).join("<br>"), true)}
+    ${jabatanUmum(g).length ? `<div class="kv"><span>Jabatan</span><ul class="jab">${jabatanUmum(g).map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}
     ${pil}
     ${kv("Tugas Tambahan", g.tambahan)}
     <button class="tutup" type="button" id="btnTutup">Tutup</button></div>`;
