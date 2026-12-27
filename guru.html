@@ -82,6 +82,7 @@
   .aku .pesan:empty { display:none; }
   .menu { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; margin-bottom:1rem; }
   .pintas { background:var(--card); color:var(--teks); text-decoration:none; border-radius:18px; padding:.9rem .4rem; font-weight:600; font-size:.85rem; line-height:1.25; display:grid; gap:.5rem; justify-items:center; align-content:start; text-align:center; }
+  .menu > :last-child:nth-child(odd) { grid-column:1 / -1; }
   .pintas svg { width:28px; height:28px; color:var(--aksen); }
   #cari { margin:0 0 .5rem; }
   .pilih { display:flex; gap:.4rem; margin-bottom:.7rem; flex-wrap:wrap; }
@@ -170,6 +171,7 @@
       <a class="pintas" href="hadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3v3M15 3v3M8.500 13.5l2.5 2.5 4.5-5"/></svg>Daftar Hadir</a>
       <a class="pintas" href="terlambat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Siswa Terlambat</a>
       <a class="pintas" href="nilai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h4"/></svg>Buku Nilai</a>
+      <a class="pintas" href="cp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Capaian Pembelajaran</a>
       <button type="button" class="pintas" id="bukaUsul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Usul Jadwal</button>
     </div>
 

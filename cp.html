@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Capaian Pembelajaran | SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --bulat:#f2f2f7; --teks:#000; --teks2:#6c6c70; --pisah:#e5e5ea; --aksen:#0a5bd8; --merah:#e5484d; --hijau:#30a14e; --ubah:#fff7e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --bulat:#2c2c2e; --teks:#fff; --teks2:#9a9aa0; --pisah:#2c2c2e; --aksen:#3d8bf5; --ubah:#2b2416; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding:calc(.8rem + env(safe-area-inset-top)) 0 calc(6.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 30rem); margin:0 auto; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; padding:0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .kembali { color:var(--aksen); text-decoration:none; font-size:1rem; display:inline-block; padding:.4rem 0; }
+  h1 { margin:.3rem 0 .1rem; font-size:1.75rem; letter-spacing:-.02em; }
+  .sub { color:var(--teks2); margin:0 0 .9rem; font-size:.9rem; }
+  .lbl { font-size:.8rem; color:var(--teks2); margin:1rem .3rem .4rem; }
+  .c { background:var(--card); border-radius:14px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:.55rem; width:100%; text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--pisah); min-height:52px; }
+  .row:last-child { border-bottom:0; }
+  .nm { flex:1; min-width:0; font-size:.95rem; line-height:1.3; }
+  .nm small { display:block; color:var(--teks2); font-size:.76rem; }
+  .no { width:1.3rem; color:var(--teks2); font-size:.78rem; flex:none; }
+  .ka { font-size:.8rem; color:var(--teks2); text-align:right; }
+  .pc { font-size:.85rem; font-weight:700; min-width:2.8rem; text-align:right; }
+  .pnh::after { content:"\203A"; color:var(--teks2); opacity:.5; font-size:1.2rem; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; background:var(--isian); }
+  .dot.merah { background:var(--merah); } .dot.hijau { background:var(--hijau); }
+  .b { width:38px; height:38px; border-radius:50%; background:var(--bulat); flex:none; display:grid; place-items:center; font-size:.85rem; font-weight:700; color:var(--teks2); }
+  .b.S { background:#f59e0b; color:#fff; } .b.I { background:#1d6fe8; color:#fff; } .b.A { background:#e5484d; color:#fff; }
+  .row.ubah { background:var(--ubah); }
+  .kotak { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-bottom:.6rem; }
+  .kotak.dua { grid-template-columns:1fr 1fr; }
+  .kotak div { background:var(--card); border-radius:12px; text-align:center; padding:.45rem 0; font-size:.72rem; color:var(--teks2); }
+  .kotak b { display:block; font-size:1.3rem; color:var(--teks); }
+  .nav { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:.95rem; margin:0 .1rem .4rem; }
+  .nav button { color:var(--aksen); font-size:1.6rem; line-height:1; padding:.2rem .9rem; }
+  .nav button:disabled { opacity:.3; }
+  .hari { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:.6rem; }
+  .hari.sedikit { grid-template-columns:repeat(5,1fr); }
+  .d { background:var(--card); border-radius:12px; text-align:center; padding:.35rem 0; font-size:.7rem; color:var(--teks2); }
+  .d b { display:block; font-size:1.05rem; color:var(--teks); }
+  .d u { display:block; text-decoration:none; font-size:.65rem; height:.8rem; color:var(--hijau); }
+  .d[aria-pressed="true"] { background:var(--aksen); color:#fff; } .d[aria-pressed="true"] b, .d[aria-pressed="true"] u { color:#fff; }
+  .d:disabled { opacity:.4; cursor:default; }
+  .seg { display:flex; background:var(--isian); border-radius:10px; padding:2px; margin-bottom:.6rem; }
+  .seg button { flex:1; padding:.4rem; font-size:.85rem; border-radius:8px; }
+  .seg button[aria-pressed="true"] { background:var(--card); font-weight:700; }
+  .bawah { position:fixed; left:0; right:0; bottom:0; padding:.6rem 0 calc(.8rem + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); }
+  .bawah .kolom { display:flex; gap:.5rem; }
+  .utama { flex:1; background:var(--aksen); color:#fff; border-radius:14px; padding:.9rem; font-weight:700; font-size:1rem; width:100%; }
+  .utama:disabled { opacity:.55; cursor:default; }
+  input[type=text], input[type=password] { width:100%; border:0; background:transparent; padding:.9rem; border-bottom:1px solid var(--pisah); }
+  .pesan { margin:.6rem .2rem; font-size:.9rem; color:var(--teks2); min-height:1.2em; text-align:center; }
+  .pesan.salah { color:var(--merah); }
+  .keluar { display:block; margin:1.2rem auto 0; color:var(--merah); padding:.6rem 1rem; }
+  .info { background:var(--card); border-radius:14px; padding:1rem; color:var(--teks2); text-align:center; font-size:.92rem; }
+  .pill { display:inline-block; background:rgba(229,72,77,.14); color:var(--merah); border-radius:8px; padding:.1rem .45rem; font-size:.75rem; margin:.25rem .25rem 0 0; }
+  [hidden] { display:none !important; }
+  .sandi { position:relative; } .sandi input { padding-right:3.2rem !important; }
+  .mata { position:absolute; right:.4rem; top:50%; transform:translateY(-50%); color:var(--teks2); padding:.5rem; line-height:0; }
+  .mata svg { width:22px; height:22px; } .mata .coret { display:none; } .mata[aria-pressed="true"] .coret { display:inline; }
+  h1 { font-size:1.6rem; }
+  .pilih { width:100%; border:0; background:var(--card); border-radius:12px; padding:.75rem .8rem; margin-bottom:.5rem; font-weight:700; }
+  .cari { width:100%; border:0; background:var(--isian); border-radius:12px; padding:.7rem .8rem; margin-bottom:.5rem; }
+  .chips { display:flex; gap:.4rem; overflow-x:auto; padding-bottom:.5rem; scrollbar-width:none; }
+  .chips button { flex:none; background:var(--card); border-radius:999px; padding:.4rem .8rem; font-size:.82rem; }
+  .chips button[aria-pressed="true"] { background:var(--aksen); color:#fff; font-weight:700; }
+  .kartu { background:var(--card); border-radius:14px; margin-bottom:.6rem; overflow:hidden; }
+  .kartu h3 { margin:0; padding:.65rem .8rem .1rem; font-size:.95rem; }
+  .kartu h3 small { display:block; font-weight:400; color:var(--teks2); font-size:.74rem; }
+  .poin { display:flex; gap:.6rem; width:100%; text-align:left; padding:.55rem .8rem; border-top:1px solid var(--pisah); font-size:.9rem; line-height:1.45; }
+  .poin:first-of-type { border-top:0; }
+  .poin i { flex:none; width:1.15rem; height:1.15rem; margin-top:.1rem; border-radius:6px; border:1.5px solid var(--teks2); opacity:.55; font-style:normal; font-size:.8rem; line-height:1rem; text-align:center; }
+  .poin[aria-pressed="true"] { background:rgba(10,91,216,.10); }
+  .poin[aria-pressed="true"] i { background:var(--aksen); border-color:var(--aksen); color:#fff; opacity:1; }
+  .terj { padding:0 .8rem .6rem 2.55rem; font-size:.76rem; color:var(--teks2); font-style:italic; line-height:1.4; }
+  mark { background:rgba(245,190,11,.4); color:inherit; border-radius:3px; }
+  .bawah button.dua { flex:none; background:var(--card); border-radius:14px; padding:0 1rem; font-weight:700; }
+</style>
+</head>
+<body>
+<main class="kolom" id="isi"><p class="pesan">Memuat...</p></main>
+<div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
+
+<script src="cp-data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FASE = { A:"Kelas 1\u20132", B:"Kelas 3\u20134", C:"Kelas 5\u20136" };
+const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const q0 = new URLSearchParams(location.search);
+let S = Object.assign({ m:"PA", f:"", e:"", susun:"fase", v:"materi", k:"", smt:"" }, baca("cp_saring", {}));
+if (CP_DATA.some(m => m.k === q0.get("mapel"))) S.m = q0.get("mapel");
+if (+q0.get("kelas")) { S.f = "AABBCC"[+q0.get("kelas") - 1] || ""; S.k = q0.get("kelas"); }
+let cari = "", dipilih = new Set(baca("cp_pilih", []));
+
+/* kompetensi = potongan CP pada tanda ; atau akhir kalimat; kata-katanya tidak diubah */
+const poin = t => t.split(/(?<=;)\s+|(?<=\.\)?)\s+(?=[A-Z\u25cf(])|\s+(?=\u25cf)/).filter(Boolean);
+const SEMUA = {};      // id -> data poin
+CP_DATA.forEach(m => Object.keys(m.f).forEach(f => m.f[f].forEach((x, i) => {
+  x.poin = []; poin(x.t).forEach((p, j) => {
+    if (p[0] === "(") { x.terj = (x.terj ? x.terj + " " : "") + p; return; }
+    const id = [m.k, f, i, j].join("."); x.poin.push({ id, p }); SEMUA[id] = { m, f, x, p };
+  });
+})));
+/* materi per kelas & semester (bila mapelnya punya) */
+CP_DATA.forEach(m => Object.entries(m.materi || {}).forEach(([e, v]) => v.forEach((butir, i) => butir.forEach((p, j) => { SEMUA["M." + [m.k, e, i, j].join(".")] = p; }))));
+const pakaiMateri = () => { const m = CP_DATA.find(m => m.k === S.m); return m && m.materi && S.v !== "cp" ? m : null; };
+function saringMateri(m) {
+  const kata = cari.toLowerCase(), hasil = [];
+  for (let i = 0; i < 12; i++) {
+    const kls = (i >> 1) + 1, smt = i % 2 + 1;
+    if ((S.k && +S.k !== kls) || (S.smt && +S.smt !== smt)) continue;
+    Object.entries(m.materi).forEach(([e, v]) => {
+      if (S.e && e !== S.e) return;
+      const pn = v[i].map((p, j) => ({ id: "M." + [m.k, e, i, j].join("."), p })).filter(x => !kata || (e + " " + x.p).toLowerCase().includes(kata));
+      if (pn.length) hasil.push({ judul: e, kecil: `Kelas ${kls} \u00b7 Semester ${smt}`, pn });
+    });
+  }
+  return hasil;
+}
+const tandai = t => { let h = esc(t); if (cari) h = h.replace(new RegExp("(" + esc(cari).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"), "<mark>$1</mark>"); return h; };
+
+function saring() {
+  const kata = cari.toLowerCase(), hasil = [];
+  CP_DATA.forEach(m => {
+    if (S.m && m.k !== S.m) return;
+    Object.keys(m.f).sort().forEach(f => {
+      if (S.f && f !== S.f) return;
+      m.f[f].forEach((x, i) => {
+        if (S.e && x.e !== S.e) return;
+        const pn = !kata || (x.e + " " + (x.s || "")).toLowerCase().includes(kata) ? x.poin : x.poin.filter(p => p.p.toLowerCase().includes(kata));
+        if (pn.length) hasil.push({ m, f, x, i, pn });
+      });
+    });
+  });
+  if (S.susun === "elemen") {      // elemen yang sama berurutan dari Fase A ke C
+    const urut = {}; hasil.forEach(h => { const k = h.m.k + "|" + h.x.e + "|" + (h.x.s || ""); if (!(k in urut)) urut[k] = Object.keys(urut).length; h.u = urut[k]; });
+    hasil.sort((a, b) => a.u - b.u || (a.f < b.f ? -1 : 1));
+  }
+  return hasil;
+}
+const chips = (id, isi, nilai) => `<div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${esc(v)}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div>`;
+function kerangka() {
+  const m = CP_DATA.find(m => m.k === S.m), mm = pakaiMateri();
+  const fase = m ? Object.keys(m.f).sort() : ["A","B","C"];
+  if (S.f && fase.indexOf(S.f) < 0) S.f = "";
+  const elemen = mm ? Object.keys(mm.materi) : m ? [...new Set([].concat(...fase.filter(f => !S.f || f === S.f).map(f => m.f[f].map(x => x.e))))] : [];
+  if (S.e && elemen.indexOf(S.e) < 0) S.e = "";
+  const seg = (k, isi, nilai) => `<div class="seg">${isi.map(([v, n]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v === nilai}">${n}</button>`).join("")}</div>`;
+  $("isi").innerHTML = `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>Capaian Pembelajaran</h1><p class="sub">SD Fase A, B, C. Ketuk kalimat untuk memilih.</p>
+    <select class="pilih" id="mapel" aria-label="Mata pelajaran"><option value="">Semua mata pelajaran</option>${CP_DATA.map(x => `<option value="${x.k}"${x.k === S.m ? " selected" : ""}>${esc(x.p)}</option>`).join("")}</select>
+    ${m && m.materi ? seg("v", [["materi", "Materi per semester"], ["cp", "Teks CP (fase)"]], mm ? "materi" : "cp") : ""}
+    <input class="cari" id="cari" type="search" placeholder="Cari materi, mis. zakat, pecahan" aria-label="Cari materi" value="${esc(cari)}">
+    ${mm ? chips("kelas", [["", "Semua kelas"]].concat([1,2,3,4,5,6].map(k => [String(k), "Kelas " + k])), S.k) + seg("smt", [["", "Semua"], ["1", "Semester 1"], ["2", "Semester 2"]], S.smt)
+         : chips("fase", [["", "Semua kelas"]].concat(fase.map(f => [f, FASE[f]])), S.f)}
+    ${m ? chips("elemen", [["", "Semua elemen"]].concat(elemen.map(e => [e, e])), S.e) : ""}
+    ${!mm && !S.f ? seg("susun", [["fase", "Urut per kelas"], ["elemen", "Urut per elemen"]], S.susun) : ""}
+    ${m && !m.materi ? `<p class="pesan">CP mapel ini hanya per fase. Pembagian per kelas dan semester belum ada.</p>` : ""}
+    <div id="hasil"></div>`;
+  $("mapel").onchange = e => { S.m = e.target.value; S.e = ""; segar(true); };
+  $("cari").oninput = e => { cari = e.target.value.trim(); daftar(); };
+  [["fase", "f"], ["elemen", "e"], ["kelas", "k"]].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest("button"); if (b) { S[k] = b.dataset.v; segar(true); } }; });
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { S[b.dataset.k] = b.dataset.v; if (b.dataset.k === "v") S.e = ""; segar(true); });
+}
+function daftar() {
+  const mm = pakaiMateri();
+  const h = mm ? saringMateri(mm) : saring().map(({ m, f, x, pn }) => ({ judul: x.s ? x.e + " \u00b7 " + x.s : x.e, kecil: (S.m ? "" : m.n + " \u00b7 ") + `${FASE[f]} (Fase ${f})`, pn, terj: x.terj, sk: m.sk }));
+  $("hasil").innerHTML = h.length ? h.map(({ judul, kecil, pn, terj }) => `<div class="kartu"><h3>${esc(judul)}<small>${esc(kecil)}</small></h3>` +
+      pn.map(({ id, p }) => `<button class="poin" data-id="${id}" aria-pressed="${dipilih.has(id)}"><i>${dipilih.has(id) ? "\u2713" : ""}</i><span>${tandai(p.replace(/^\u25cf\s*/, ""))}</span></button>`).join("") +
+      (terj ? `<p class="terj">${esc(terj)}</p>` : "") + `</div>`).join("") + `<p class="pesan">${mm ? esc(mm.sumberMateri) : [...new Set(h.map(x => x.sk))].map(esc).join("<br>")}</p>`
+    : `<div class="info">Tidak ada yang cocok.</div>`;
+}
+function bilah() {
+  const n = dipilih.size; $("bawah").hidden = !n;
+  $("tombol").innerHTML = n ? `<button class="utama" id="salin">Salin ${n} pilihan</button><button class="dua" id="kosong">Hapus</button>` : "";
+  if (!n) return;
+  $("kosong").onclick = () => { if (confirm("Hapus semua pilihan?")) { dipilih.clear(); simpan("cp_pilih", []); daftar(); bilah(); } };
+  $("salin").onclick = async () => {
+    const kelompok = {};
+    CP_DATA.forEach(m => Object.keys(m.f).sort().forEach(f => m.f[f].forEach(x => x.poin.forEach(({ id, p }) => {
+      if (dipilih.has(id)) (kelompok[`${m.p} - Fase ${f} - ${x.s ? x.e + ", " + x.s : x.e}`] = kelompok[`${m.p} - Fase ${f} - ${x.s ? x.e + ", " + x.s : x.e}`] || []).push(p);
+    }))));
+    CP_DATA.forEach(m => Object.entries(m.materi || {}).forEach(([e, v]) => v.forEach((butir, i) => butir.forEach((p, j) => {
+      const k = `${m.p} - Kelas ${(i >> 1) + 1} Semester ${i % 2 + 1} - ${e}`;
+      if (dipilih.has("M." + [m.k, e, i, j].join("."))) (kelompok[k] = kelompok[k] || []).push(p);
+    }))));
+    const teks = Object.keys(kelompok).map(k => k + "\n" + kelompok[k].map(p => "- " + p.replace(/^\u25cf\s*/, "").replace(/;$/, "")).join("\n")).join("\n\n");
+    try { await navigator.clipboard.writeText(teks); $("salin").textContent = "Tersalin \u2713"; setTimeout(bilah, 1500); } catch (e) { prompt("Salin teks ini:", teks); }
+  };
+}
+function segar(semua) { simpan("cp_saring", S); if (semua) kerangka(); daftar(); bilah(); }
+$("isi").addEventListener("click", e => {
+  const b = e.target.closest(".poin"); if (!b) return;
+  const id = b.dataset.id, ya = !dipilih.has(id); ya ? dipilih.add(id) : dipilih.delete(id);
+  b.setAttribute("aria-pressed", ya); b.querySelector("i").textContent = ya ? "\u2713" : "";
+  simpan("cp_pilih", [...dipilih]); bilah();
+});
+dipilih = new Set([...dipilih].filter(id => SEMUA[id]));
+segar(true);
+</script>
+</body>
+</html>
