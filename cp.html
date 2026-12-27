@@ -74,7 +74,13 @@
   h1 { font-size:1.6rem; }
   .pilih { width:100%; border:0; background:var(--card); border-radius:12px; padding:.75rem .8rem; margin-bottom:.5rem; font-weight:700; }
   .cari { width:100%; border:0; background:var(--isian); border-radius:12px; padding:.7rem .8rem; margin-bottom:.5rem; }
-  .chips { display:flex; gap:.4rem; overflow-x:auto; padding-bottom:.5rem; scrollbar-width:none; }
+  .geser { position:relative; margin-bottom:.5rem; }
+  .chips { display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
+  .chips::-webkit-scrollbar { display:none; }
+  .geser > button { position:absolute; top:0; bottom:0; width:3.4rem; display:flex; align-items:center; font-size:1.5rem; line-height:1; font-weight:700; color:var(--aksen); }
+  .geser > button[hidden] { display:none; }
+  .geser > .ki { left:0; justify-content:flex-start; padding-left:.15rem; background:linear-gradient(90deg,var(--bg) 35%,transparent); }
+  .geser > .ka { right:0; justify-content:flex-end; padding-right:.15rem; background:linear-gradient(270deg,var(--bg) 35%,transparent); }
   .chips button { flex:none; background:var(--card); border-radius:999px; padding:.4rem .8rem; font-size:.82rem; }
   .chips button[aria-pressed="true"] { background:var(--aksen); color:#fff; font-weight:700; }
   .kartu { background:var(--card); border-radius:14px; margin-bottom:.6rem; overflow:hidden; }
@@ -153,7 +159,22 @@ function saring() {
   }
   return hasil;
 }
-const chips = (id, isi, nilai) => `<div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${esc(v)}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div>`;
+const chips = (id, isi, nilai) => `<div class="geser"><div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${esc(v)}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke kanan">\u203a</button></div>`;
+/* panah + bayangan hanya muncul bila masih ada pilihan yang terpotong */
+function pasangGeser(posisi) {
+  document.querySelectorAll(".geser").forEach(g => {
+    const c = g.firstElementChild, [ki, ka] = g.querySelectorAll(":scope > button");
+    const cek = () => { ki.hidden = c.scrollLeft < 4; ka.hidden = c.scrollLeft > c.scrollWidth - c.clientWidth - 4; };
+    ki.onclick = () => c.scrollBy({ left:-c.clientWidth * .7 }); ka.onclick = () => c.scrollBy({ left:c.clientWidth * .7 });
+    c.style.scrollBehavior = "auto";
+    c.scrollLeft = posisi[c.id] || 0;
+    const a = c.querySelector('[aria-pressed="true"]');      // pilihan aktif harus kelihatan
+    if (a) { const x = a.offsetLeft - c.offsetLeft; if (x < c.scrollLeft) c.scrollLeft = x - 40; else if (x + a.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = x + a.offsetWidth - c.clientWidth + 40; }
+    c.style.scrollBehavior = "";
+    c.onscroll = cek; cek();
+  });
+}
+addEventListener("resize", () => document.querySelectorAll(".chips").forEach(c => c.onscroll && c.onscroll()));
 function kerangka() {
   const m = CP_DATA.find(m => m.k === S.m), mm = pakaiMateri();
   const fase = m ? Object.keys(m.f).sort() : ["A","B","C"];
@@ -161,6 +182,7 @@ function kerangka() {
   const elemen = mm ? Object.keys(mm.materi) : m ? [...new Set([].concat(...fase.filter(f => !S.f || f === S.f).map(f => m.f[f].map(x => x.e))))] : [];
   if (S.e && elemen.indexOf(S.e) < 0) S.e = "";
   const seg = (k, isi, nilai) => `<div class="seg">${isi.map(([v, n]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v === nilai}">${n}</button>`).join("")}</div>`;
+  const posisi = {}; document.querySelectorAll(".chips").forEach(c => posisi[c.id] = c.scrollLeft);
   $("isi").innerHTML = `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>Capaian Pembelajaran</h1><p class="sub">SD Fase A, B, C. Ketuk kalimat untuk memilih.</p>
     <select class="pilih" id="mapel" aria-label="Mata pelajaran"><option value="">Semua mata pelajaran</option>${CP_DATA.map(x => `<option value="${x.k}"${x.k === S.m ? " selected" : ""}>${esc(x.p)}</option>`).join("")}</select>
     ${m && m.materi ? seg("v", [["materi", "Materi per semester"], ["cp", "Teks CP (fase)"]], mm ? "materi" : "cp") : ""}
@@ -171,6 +193,7 @@ function kerangka() {
     ${!mm && !S.f ? seg("susun", [["fase", "Urut per kelas"], ["elemen", "Urut per elemen"]], S.susun) : ""}
     ${m && !m.materi ? `<p class="pesan">CP mapel ini hanya per fase. Pembagian per kelas dan semester belum ada.</p>` : ""}
     <div id="hasil"></div>`;
+  pasangGeser(posisi);
   $("mapel").onchange = e => { S.m = e.target.value; S.e = ""; segar(true); };
   $("cari").oninput = e => { cari = e.target.value.trim(); daftar(); };
   [["fase", "f"], ["elemen", "e"], ["kelas", "k"]].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest("button"); if (b) { S[k] = b.dataset.v; segar(true); } }; });
@@ -211,6 +234,7 @@ $("isi").addEventListener("click", e => {
 });
 dipilih = new Set([...dipilih].filter(id => SEMUA[id]));
 segar(true);
+document.fonts && document.fonts.ready.then(() => dispatchEvent(new Event("resize")));
 </script>
 </body>
 </html>
