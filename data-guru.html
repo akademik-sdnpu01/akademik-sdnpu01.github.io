@@ -325,7 +325,8 @@ function jabatanKartu(list) {
   const wakil = list.find(p => /^(wakil|wakasek|kepala\s+sekolah)/i.test(p));
   if (wakil) return wakil.replace(/^wakil\s+kepala\s+sekolah(\s+bidang)?/i, "Wakasek");
   if (list.length < 2) return list[0] || "";
-  return list.map((p, i) => i ? p.replace(/^guru\s+(kelas\s+)?/i, "").replace(/\s+kelas\s.*$/i, "") : p.replace(/^guru\s+/i, "")).join(" · ");
+  // rangkap: satu baris, mis. "Guru Kelas II-B & PAK"
+  return list[0] + " &\u00a0" + list.slice(1).map(p => p.replace(/^guru\s+/i, "").replace(/\s+kelas\s.*$/i, "")).join(", ");
 }
 
 /* Suasana tetap per orang (menurut urutan di daftar lengkap) */
