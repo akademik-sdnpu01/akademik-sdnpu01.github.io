@@ -175,8 +175,8 @@ function deskripsi(bab, v) {
   const kecil = s => s.charAt(0).toLowerCase() + s.slice(1);
   const hi = a[0], lo = a[a.length - 1];
   const panjang = (bab[hi].tujuan + (lo === hi ? "" : bab[lo].tujuan)).length > 230;
-  const sebut = i => bab[i].tujuan && !panjang ? kecil(bab[i].tujuan.replace(/[.\s]+$/, "")) : "materi " + bab[i].materi;
-  let t = `${r.isi[hi] >= 85 ? "Sangat baik" : r.isi[hi] >= KKTP ? "Baik" : "Mulai berkembang"} dalam ${bab[hi].tujuan && !panjang ? "" : "memahami "}${sebut(hi)}.`;
+  const sebut = i => bab[i].tujuan && !panjang ? kecil(bab[i].tujuan.replace(/[.\s]+$/, "").replace(/^(murid|peserta didik)\s+(mampu|dapat)\s+/i, "")) : "materi " + bab[i].materi;
+  let t = `${r.isi[hi] >= 85 ? "Sangat baik" : r.isi[hi] >= KKTP ? "Baik" : "Mulai berkembang"} dalam ${sebut(hi)}.`;
   if (lo !== hi && r.isi[lo] < 90) t += ` Perlu ${r.isi[lo] < KKTP ? "bimbingan" : "latihan lagi"} ${bab[lo].tujuan && !panjang ? "dalam" : "pada"} ${sebut(lo)}.`;
   return t;
 }

@@ -209,9 +209,9 @@ function daftar() {
 }
 function bilah() {
   const n = dipilih.size; $("bawah").hidden = !n;
-  $("tombol").innerHTML = n ? `<button class="utama" id="salin">Salin ${n} pilihan</button><button class="dua" id="kosong">Hapus</button>` : "";
+  $("tombol").innerHTML = n ? `<button class="utama" id="salin">Salin Teks (${n} kalimat)</button><button class="dua" id="kosong">Batal Pilih</button>` : "";
   if (!n) return;
-  $("kosong").onclick = () => { if (confirm("Hapus semua pilihan?")) { dipilih.clear(); simpan("cp_pilih", []); daftar(); bilah(); } };
+  $("kosong").onclick = () => { if (confirm("Batalkan semua pilihan?")) { dipilih.clear(); simpan("cp_pilih", []); daftar(); bilah(); } };
   $("salin").onclick = async () => {
     const kelompok = {};
     CP_DATA.forEach(m => Object.keys(m.f).sort().forEach(f => m.f[f].forEach(x => x.poin.forEach(({ id, p }) => {
