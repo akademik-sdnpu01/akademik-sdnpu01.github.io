@@ -141,6 +141,7 @@
   #zum { width:100%; margin:.6rem 0 .8rem; padding:0; background:transparent; accent-color:var(--aksen); }
   .fotoatas { display:flex; align-items:center; gap:1rem; margin-bottom:.8rem; }
   .fotoav { flex:none; width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:rgba(128,128,128,.18); font-weight:700; font-size:1.5rem; }
+  .fotoav.awal { border-radius:20px; }
   .fotoav img { width:100%; height:100%; object-fit:cover; }
   .fotoatas button.bahaya { width:auto; padding:.4rem .2rem; margin-left:.6rem; }
 </style>
@@ -407,6 +408,7 @@
     </div>
     <label class="f">Nama (wajib)<input name="nama" required></label>
     <label class="f">NIP (atau NIKKI)<input name="nip" placeholder="18 digit NIP, atau tulis: NIKKI 1234567"></label>
+    <label class="f">Jenis kelamin (untuk foto awal)<select name="jk"><option value="">Otomatis dari NIP</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label>
     <label class="f">NUPTK<input name="nuptk" inputmode="numeric"></label>
     <label class="f">Status (PNS, PPPK, KKI, dst)<input name="status"></label>
     <label class="f">Golongan<input name="golongan" placeholder="Contoh: Penata Muda Tingkat I / III/b"></label>
@@ -470,6 +472,7 @@ window.addEventListener("error", function (e) {
 }, true);
 </script>
 <script src="config.js"></script>
+<script src="avatar.js"></script>
 <script src="menu-data.js"></script>
 <script src="kalender-data.js"></script>
 <script src="jadwal-data.js?v=9"></script>
@@ -556,7 +559,7 @@ function bukaForm(g) {
   const f = $("form"); f.reset(); pesan($("pesanForm"), "");
   $("dlgJudul").textContent = g ? "Ubah Data" : "Tambah Guru";
   $("btnHapus").hidden = !g;
-  ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","email","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
+  ["nama","nip","jk","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","email","foto","urutan","id"].forEach(k => f.elements[k].value = g ? (g[k] || "") : "");
   if (!g) f.elements.kelompok.value = "Guru Kelas";
   $("akunBox").hidden = !g; $("akunHasil").textContent = "";
   $("fotoBox").hidden = !g; aturUlangFoto();
@@ -608,7 +611,7 @@ async function kelolaAkun() {
 async function simpan(ev) {
   ev.preventDefault();
   const f = $("form"), d = {};
-  ["nama","nip","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","email","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
+  ["nama","nip","jk","nuptk","status","golongan","kelompok","peran","tugas","tambahan","wa","email","foto","urutan","id"].forEach(k => d[k] = f.elements[k].value.trim());
   d.wa = normWA(d.wa); if (/^[\d\s]+$/.test(d.nip)) d.nip = d.nip.replace(/\s/g, "");
   $("btnSimpan").disabled = true; pesan($("pesanForm"), "Menyimpan...");
   try { await api("simpan", d); $("dlg").close(); await muat(); pesan($("pesanPanel"), "Tersimpan."); }
@@ -655,7 +658,8 @@ let gbr = null, pot = { z:1, x:0, y:0 }, hapusSiap = false;
 const kanvas = $("kanvas"), U = 400;
 function tampilFoto() {
   const f = $("form").elements, url = f.foto.value;
-  $("fotoAv").innerHTML = url ? `<img src="${esc(url)}" alt="Foto guru">` : esc(f.nama.value.slice(0, 1));
+  $("fotoAv").innerHTML = url ? `<img src="${esc(url)}" alt="Foto guru">` : `<img src="${fotoAwal({ nip:f.nip.value, jk:f.jk.value })}" alt="">`;
+  $("fotoAv").classList.toggle("awal", !url);
   $("btnHapusFoto").hidden = !url;
 }
 function aturUlangFoto() { gbr = null; hapusSiap = false; $("atur").hidden = true; $("berkasFoto").value = ""; $("btnHapusFoto").textContent = "Hapus foto"; pesan($("pesanFoto"), ""); tampilFoto(); }

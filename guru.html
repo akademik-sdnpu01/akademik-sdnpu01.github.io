@@ -72,6 +72,7 @@
   .aku h2 { margin:.7rem 0 0; font-size:1.2rem; } .aku .ket { margin-top:.15rem; }
   .avb { position:relative; background:transparent; padding:0; border-radius:50%; }
   .av { width:104px; height:104px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--lembut); color:var(--aksen); font-weight:700; font-size:2rem; }
+  .av.awal { border-radius:24px; }
   .av img { width:100%; height:100%; object-fit:cover; }
   .kam { position:absolute; right:0; bottom:0; width:32px; height:32px; border-radius:50%; background:var(--aksen); color:#fff; border:3px solid var(--card); display:grid; place-items:center; }
   .kam svg { width:15px; height:15px; }
@@ -80,7 +81,7 @@
   .aksi svg { width:22px; height:22px; color:var(--aksen); }
   .aksi .merah, .aksi .merah svg { color:var(--merah); }
   .aku .pesan:empty { display:none; }
-  .menu { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin-bottom:1rem; }
+  .menu { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; margin-bottom:1rem; }
   .pintas { background:var(--card); color:var(--teks); text-decoration:none; border-radius:18px; padding:.9rem .4rem; font-weight:600; font-size:.85rem; line-height:1.25; display:grid; gap:.5rem; justify-items:center; align-content:start; text-align:center; }
   .pintas svg { width:28px; height:28px; color:var(--aksen); }
   #cari { margin:0 0 .5rem; }
@@ -169,6 +170,7 @@
     <div class="menu">
       <a class="pintas" href="hadir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 3v3M15 3v3M8.500 13.5l2.5 2.5 4.5-5"/></svg>Daftar Hadir</a>
       <a class="pintas" href="terlambat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Siswa Terlambat</a>
+      <a class="pintas" href="nilai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h4"/></svg>Buku Nilai</a>
       <button type="button" class="pintas" id="bukaUsul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg>Usul Jadwal</button>
     </div>
 
@@ -235,6 +237,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="avatar.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -269,9 +272,11 @@ async function sambungHadir(username, password) {
 function setToken(t) { token = t; try { t ? sessionStorage.setItem("tokenGuru", t) : sessionStorage.removeItem("tokenGuru"); } catch (e) {} }
 
 let fotoAda = false;
+let aku = {};
 function isiAvatar(nama, foto) {
   fotoAda = !!foto;
-  $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto profil">` : esc(inisial(nama || "?"));
+  $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto profil">` : aku.nip === undefined ? esc(inisial(nama || "?")) : `<img src="${fotoAwal(aku)}" alt="">`;
+  $("av").classList.toggle("awal", !foto && aku.nip !== undefined);
   $("btnHapusFoto").hidden = !fotoAda;
 }
 function isiKepala(nama, peran) { $("namaAku").textContent = nama || ""; $("jabAku").textContent = peran || ""; }
@@ -279,7 +284,7 @@ async function muatProfil() {
   const d = (await api("profil")).data, f = $("form").elements;
   ["nama","tugas","tambahan","wa"].forEach(k => f[k].value = d[k] || "");
   $("info").innerHTML = `Akun: <b>${esc(d.username)}</b><br>Kelompok: <b>${esc(d.kelompok || "-")}</b> &middot; Jabatan: <b>${esc(d.peran || "-")}</b><br>Kelompok dan jabatan diatur oleh admin.`;
-  isiAvatar(d.nama, d.foto); isiKepala(d.nama, d.peran);
+  aku = d; isiAvatar(d.nama, d.foto); isiKepala(d.nama, d.peran);
   tampilkan("profil");
   muatSiswaKelas();
 }
