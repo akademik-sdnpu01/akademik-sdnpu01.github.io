@@ -117,13 +117,13 @@
   /* Kartu 3 berjajar: foto besar, nama tanpa gelar, jabatan. Gelar dan NIP ada di profil. */
   .daftar { background:none; overflow:visible; border-radius:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.5rem; }
   .daftar .row { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0; min-height:0; background:var(--card); border-radius:13px; overflow:hidden; text-align:center; border:1px solid rgba(128,128,128,.28); }
-  .daftar .row::after, .daftar .chev, .daftar .nip { display:none; }
+  .daftar .row::after, .daftar .chev { display:none; }
   .daftar .row:active { transform:scale(.97); }
   .daftar .avatar { width:100%; height:auto; aspect-ratio:1; border-radius:0; font-size:1.8rem; }
   .daftar .teks { flex:1; min-height:3.6rem; align-content:center; justify-items:center; gap:.15rem; padding:.4rem .25rem .5rem; }
   .daftar .teks b, .daftar .teks small { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; max-width:100%; }
   .daftar .teks b { -webkit-line-clamp:2; }
-  .daftar .teks small { -webkit-line-clamp:1; }
+  .daftar .teks small { -webkit-line-clamp:3; }
   .daftar .teks b { font-size:.72rem; font-weight:700; line-height:1.25; }
   .daftar .teks small { font-size:.66rem; line-height:1.25; overflow-wrap:anywhere; }
   /* Menyulitkan simpan foto lewat tekan lama, klik kanan, atau seret (tidak bisa mencegah screenshot) */
@@ -332,13 +332,12 @@ function jabatanKartu(list) {
 
 function baris(g, aktif) {
   const avatar = g.foto ? `<img src="${esc(g.foto)}" alt="" loading="lazy">` : `<img src="${fotoAwal(g)}" alt="">`;
-  const jab = esc(jabatanKartu(jabatanList(g, aktif)));
+  const jab = esc(jabatanKartu(jabatanList(g, aktif))).replace(/ dan /g, "&nbsp;&amp;&nbsp;").replace(/\b[IV]+-[A-Z]+\b/g, m => `<span class="nip">${m}</span>`);
   const d = document.createElement("div");
   d.className = "row"; d.tabIndex = 0; d.setAttribute("role", "button");
   d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama).split(",")[0])}</b>
-      ${g.nip ? `<small class="nip">${/^[\d*]{18}$/.test(g.nip) ? "NIP " + esc(g.nip) : esc(g.nip)}</small>` : ""}
       ${jab ? `<small>${jab}</small>` : ""}</span><i class="chev"></i>`;
   d.onclick = () => bukaProfil(g);
   d.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bukaProfil(g); } };
