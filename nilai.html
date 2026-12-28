@@ -105,6 +105,7 @@
 
 <script src="config.js"></script>
 <script src="cp-data.js"></script>
+<script src="tp-data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,27 +115,24 @@ const nm = k => (MAPEL[k] || [k, k])[0], nmP = k => (MAPEL[k] || [k, k])[1];
 const TEKNIK = ["Tes tulis","Tes lisan","Praktik","Proyek","Penugasan","Portofolio"];
 const judul = t => String(t || "").replace(/(^| )[a-z]/g, h => h.toUpperCase());   // "Tes tulis" -> "Tes Tulis"
 const KKTP = 75, BOBOT_BAB = 70, BOBOT_SAS = 30, JB = 5;
-/* Tujuan otomatis PAI dari materi CP semester itu (cp-data.js), bisa diubah sebelum disimpan */
-const KATA = { "Al-Qur\u2019an Hadis":["Membaca dan menghafal","Membaca, menghafal, dan menjelaskan","Membaca, menulis, dan menjelaskan","Tes lisan","Al-Qur\u2019an Hadis"],
-  "Akidah":["Menjelaskan dan meyakini","Menjelaskan dan meyakini","Menjelaskan dan meyakini","Tes tulis"],
-  "Akhlak":["Menerapkan","Menerapkan","Menerapkan","Praktik"],
-  "Fikih":["Menerapkan","Menerapkan","Menerapkan","Praktik"],
-  "Sejarah Peradaban Islam":["Menceritakan","Menceritakan dan menjelaskan","Menceritakan","Penugasan"] };
-function drafBab(tingkat, smt) {
-  const m = (typeof CP_DATA !== "undefined" ? CP_DATA : []).find(x => x.k === "PA");
-  if (!m || !m.materi || !tingkat) return null;
-  const i = (tingkat - 1) * 2 + smt - 1, fase = (tingkat - 1) >> 1, hasil = {};
-  Object.keys(KATA).forEach(e => {
-    const kecil = t => t[0].toLowerCase() + t.slice(1), isi = m.materi[e][i].map(kecil);
-    hasil[e] = { tujuan:(KATA[e][fase] + " " + (e === "Al-Qur\u2019an Hadis" ? isi.join(", ") : isi[0])).slice(0, 200), teknik:KATA[e][3] };
+/* Saran Lingkup Materi: bab buku (bila daftar isinya ada) atau elemen CP, beserta TP-nya (tp-data.js).
+   TP yang diubah guru di halaman TP pada perangkat ini dipakai menggantikan TP bawaan. */
+const TEKNIK_PAI = { "Al-Qur\u2019an Hadis":"Tes lisan", "Akidah":"Tes tulis", "Akhlak":"Praktik", "Fikih":"Praktik", "Sejarah Peradaban Islam":"Penugasan" };
+const teknikTP = t => /mempraktikkan|mendemonstrasikan|memperagakan/i.test(t) ? "Praktik" : /melafalkan|membaca|menghafal/i.test(t) ? "Tes lisan" : /membuat|merancang/i.test(t) ? "Proyek" : "Tes tulis";
+function saranLM(mapel, tingkat, smt) {
+  const siap = ((typeof TP_SIAP !== "undefined" && TP_SIAP[mapel + "|" + tingkat]) || []).filter(x => x[0] === String(smt));
+  let milik = [];
+  try { milik = ((JSON.parse(localStorage.getItem("tp_contoh")) || {})[mapel + "|" + tingkat] || []).filter(x => x.s === String(smt)); } catch (e) {}
+  const grup = new Map(), tambah = (e, t) => { if (!grup.has(e)) grup.set(e, []); grup.get(e).push(t.trim().replace(/[.\s]+$/, "")); };
+  milik.forEach(x => { if (x.e !== "TP Sendiri" && x.t.trim().length > 15) tambah(x.e, x.t); });
+  const diubah = new Set(grup.keys());
+  siap.forEach(x => { if (!diubah.has(x[1])) tambah(x[1], x[2]); });
+  const urut = [...new Set(siap.map(x => x[1]).concat([...diubah]))];
+  return urut.map(e => {
+    let tujuan = "";          // beberapa TP digabung selama muat 200 huruf
+    grup.get(e).forEach(t => { const g = tujuan ? tujuan.slice(0, -1) + "; " + t.replace(/^Murid mampu\s+/i, "") + "." : t + "."; if (g.length <= 200) tujuan = g; });
+    return { materi:e.slice(0, 80), tujuan:tujuan.slice(0, 200), teknik:(mapel === "PA" && TEKNIK_PAI[e]) || teknikTP(tujuan) };
   });
-  return hasil;
-}
-/* lingkup materi = elemen CP mapel itu pada fasenya */
-function elemenCP(mapel, tingkat) {
-  const m = (typeof CP_DATA !== "undefined" ? CP_DATA : []).find(x => x.k === mapel);
-  const f = m && m.f["AABBCC"[tingkat - 1]];
-  return f ? [...new Set(f.map(x => x.e))] : [];
 }
 
 /* ---------- sesi (sama dengan Daftar Hadir) ---------- */
@@ -236,30 +234,28 @@ async function buka(a) {
 
 /* ---------- isi lingkup materi (dipakai lagi untuk Prota dan Promes) ---------- */
 function layarBab(o) {
-  const tingkat = ROM[o.r.split("-")[0]], draf = o.m === "PA" ? drafBab(tingkat, o.smt) : null, elemen = elemenCP(o.m, tingkat);
+  const tingkat = ROM[o.r.split("-")[0]], saran = saranLM(o.m, tingkat, o.smt);
   const awal = !babAktif(o.D.bab).length;
-  const pilihan = v => `<select data-f="materi"><option value="">Tidak dipakai</option>${elemen.concat(v && elemen.indexOf(v) < 0 ? [v] : []).map(e => `<option value="${esc(e)}"${e === v ? " selected" : ""}>${esc(e)}</option>`).join("")}</select>`;
+  const cari = v => saran.find(x => x.materi === v);
+  const pilihan = v => { const sendiri = v && !cari(v);
+    return `<select data-pilih><option value="">Tidak dipakai</option>${saran.length ? `<optgroup label="Saran">${saran.map(x => `<option value="${esc(x.materi)}"${x.materi === v ? " selected" : ""}>${esc(x.materi)}</option>`).join("")}</optgroup>` : ""}<option value="__sendiri"${sendiri ? " selected" : ""}>\u270e Tulis Sendiri</option></select><input data-f="materi" maxlength="80" value="${esc(v)}" placeholder="Nama lingkup materi" aria-label="Nama lingkup materi"${sendiri ? "" : " hidden"}>`; };
   let html = `<h1>Lingkup Materi</h1><p class="sub">${esc(nm(o.m))} \u00b7 ${o.m === "PA" || o.m === "PAK" || o.m === "PJOK" ? "Semua Kelas " + tingkat : "Kelas " + esc(o.r)} \u00b7 Semester ${o.smt}</p>`;
-  if (elemen.length) html += `<button class="tautan" id="draf">Isi Otomatis dari CP</button>`;
+  if (saran.length) html += `<p class="sub">Pilih saran atau tulis sendiri. Saran masih draf, boleh diubah.</p>`;
   html += o.D.bab.map((b, i) => `<div class="lbl">LM${i + 1}</div><div class="c" data-bab="${i}">
-    <label class="isian">${elemen.length ? "Elemen" + pilihan(b.materi) : `Lingkup Materi<input data-f="materi" maxlength="80" value="${esc(b.materi)}" placeholder="Kosongkan bila tidak dipakai">`}</label>
-    <label class="isian">Tujuan Pembelajaran<textarea data-f="tujuan" rows="2" maxlength="200" placeholder="Boleh dikosongkan">${esc(b.tujuan)}</textarea></label>
+    <label class="isian">Lingkup Materi${pilihan(b.materi)}</label>
+    <label class="isian">Tujuan Pembelajaran<textarea data-f="tujuan" rows="3" maxlength="200" placeholder="Boleh dikosongkan">${esc(b.tujuan)}</textarea></label>
     <label class="isian">Teknik Penilaian<select data-f="teknik">${TEKNIK.map(t => `<option value="${t}"${t === b.teknik ? " selected" : ""}>${judul(t)}</option>`).join("")}</select></label></div>`).join("");
   html += `<p class="pesan" id="ps" role="status"></p>`;
   layar(html, `<button class="utama" id="simpan">Simpan</button>`, awal ? layarAwal : () => layarKelas(o));
   const kartu = [...document.querySelectorAll("[data-bab]")], f = (k, x) => k.querySelector(`[data-f="${x}"]`);
-  /* tujuan yang diketik guru sendiri tidak ditimpa */
-  const isiOtomatis = k => {
-    const d = draf && draf[f(k, "materi").value], t = f(k, "tujuan");
-    if (t.value && !Object.values(draf || {}).some(x => x.tujuan === t.value)) return;
-    t.value = d ? d.tujuan : ""; if (d) f(k, "teknik").value = d.teknik;
-  };
   $("isi").oninput = () => belumSimpan = true;
-  kartu.forEach(k => f(k, "materi").onchange = () => { belumSimpan = true; if (draf) isiOtomatis(k); });
-  if ($("draf")) $("draf").onclick = () => {
-    kartu.forEach((k, i) => { f(k, "materi").value = elemen[i] || ""; isiOtomatis(k); });
+  kartu.forEach(k => k.querySelector("[data-pilih]").onchange = e => {
     belumSimpan = true;
-  };
+    const v = e.target.value, m = f(k, "materi"), t = f(k, "tujuan"), d = cari(v), dariSaran = saran.some(x => x.tujuan === t.value);
+    m.hidden = v !== "__sendiri"; m.value = v === "__sendiri" ? "" : v;
+    if (!t.value || dariSaran) { t.value = d ? d.tujuan : ""; if (d) f(k, "teknik").value = d.teknik; }   // tujuan ketikan guru tidak ditimpa
+    if (!m.hidden) m.focus();
+  });
   $("simpan").onclick = async () => {
     const bab = kartu.map((k, i) => { const x = { bulan:o.D.bab[i].bulan, pertemuan:o.D.bab[i].pertemuan }; k.querySelectorAll("[data-f]").forEach(el => x[el.dataset.f] = el.value.trim()); return x; });
     if (!bab.some(b => b.materi)) { $("ps").textContent = "Pilih minimal satu lingkup materi."; $("ps").className = "pesan salah"; return; }
@@ -290,7 +286,7 @@ function layarKelas(o) {
     html += `<div class="c">${D.siswa.map((s, i) => { const r = rekap(D.bab, nilaiSiswa(o, s.k));
       return `<button class="row pnh" data-siswa="${esc(s.k)}"><span class="no">${i + 1}</span><span class="nm">${esc(s.nama)}<small>Rerata LM ${r.rata == null ? "-" : Math.round(r.rata)} \u00b7 SAS ${r.sas == null ? "-" : r.sas}</small></span><span class="nil${r.rapor != null && r.rapor < KKTP ? " kurang" : ""}">${r.rapor == null ? "\u2013" : r.rapor}</span></button>`; }).join("")}</div>
       <p class="pesan">Rapor = rerata LM ${BOBOT_BAB}% + SAS ${BOBOT_SAS}%. Tanda \u2013 berarti belum lengkap.</p>`;
-  } else if (typeof t === "number" && !D.bab[t].materi) html += `<div class="info">${bisa ? "Pilih elemen dulu lewat tombol Ubah." : "Lingkup materi ini belum dipakai."}</div>`;
+  } else if (typeof t === "number" && !D.bab[t].materi) html += `<div class="info">${bisa ? "Pilih lingkup materi dulu lewat tombol Ubah." : "Lingkup materi ini belum dipakai."}</div>`;
   else html += `<div class="c" id="murid">${t === "sas" ? "" : `<div class="kepala"><div class="empat"><span>Nilai</span><span>R1</span><span>R2</span><span>NA</span></div></div>`}${D.siswa.map((s, i) => `<div class="row" data-k="${esc(s.k)}"><span class="no">${i + 1}</span><span class="nm">${esc(s.nama)}<small></small></span><span class="kolomNilai" style="display:flex;gap:.35rem;align-items:flex-end"></span></div>`).join("")}</div>`;
   html += `<p class="pesan" id="ps" role="status">${D.waktu ? "Diisi " + esc(D.oleh) + " \u00b7 " + esc(D.waktu.slice(8, 10) + "/" + D.waktu.slice(5, 7) + " " + D.waktu.slice(11)) : ""}</p>`;
   const adaSimpan = bisa && t !== "rekap" && D.siswa.length && (t === "sas" || D.bab[t].materi);
