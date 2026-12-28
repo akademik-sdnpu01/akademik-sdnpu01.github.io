@@ -57,21 +57,41 @@
   th, td { text-align:center; padding:.32rem .1rem; font-size:.78rem; line-height:1.2; border-radius:7px; overflow:hidden; }
   thead th { font-size:.7rem; font-weight:700; color:var(--teks2); text-transform:uppercase; letter-spacing:.03em; padding:.3rem 0; }
   thead th.ini { color:var(--aksen); }
-  tbody th { width:3.4rem; font-weight:500; font-size:.64rem; color:var(--teks2); background:transparent; white-space:nowrap; }
-  tbody th b { display:block; font-size:.78rem; color:var(--teks); font-weight:700; }
-  .semua tbody th, .semua thead th:first-child { position:sticky; left:0; background:var(--card); z-index:1; }
-  .semua td { min-width:2.7rem; }
+  thead th.no, tbody th.no { width:1.5rem; }
+  thead th.wk, tbody th.wk { width:3rem; }
+  tbody th { font-weight:500; color:var(--teks2); background:transparent; white-space:nowrap; padding-left:0; padding-right:0; }
+  tbody th.no { font-size:.8rem; color:var(--teks); font-weight:700; }
+  tbody th.wk { font-size:.8rem; line-height:1.3; }
+  tbody th.wk b { font-weight:700; color:var(--teks); }
+  tbody th, tbody td { height:2.9rem; }   /* semua baris sama tinggi, termasuk pagi dan istirahat */
   td.m { background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 42%, var(--teks)); font-weight:700; }
   td.m small { display:block; font-weight:500; font-size:.62rem; opacity:.85; }
   td.lain { background:var(--card2); color:var(--teks2); font-weight:500; }
   td.kosong { background:transparent; color:var(--teks2); }
-  tr.pg td { background:var(--card2); color:var(--teks2); font-size:.56rem; font-weight:500; }
-  td.lekat { text-align:left; padding-left:.6rem; }
-  td.lekat span { position:sticky; left:4.2rem; }
-  tr.ist td.lekat span { left:.6rem; }
-  .semua tr.ist td.lekat span { left:.6rem; }
-  tr.ist td { background:transparent; color:var(--teks2); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; padding:.15rem 0; border:1px dashed var(--pisah); }
+  tr.pg td { background:var(--card2); color:var(--teks2); font-size:clamp(.5rem, 2.1vw, .64rem); font-weight:500; padding-left:0; padding-right:0; }
+  tr.ist td { background:var(--card2); color:var(--teks2); font-size:.74rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; }
   tr.skrg td, tr.skrg th { outline:2px solid var(--aksen); outline-offset:-2px; }
+
+  @media (max-width:380px) {   /* HP kecil: ruang untuk lima hari */
+    .kartu:not(.semua) { padding:.3rem .2rem; }
+    .kartu:not(.semua) th.no { width:1.1rem; }
+    .kartu:not(.semua) th.wk { width:2.85rem; }
+    tr.pg td { font-size:.48rem; }
+  }
+
+  /* tab Semua: kolom Ke dan Waktu menempel, isi digeser ke samping */
+  .semua { position:relative; }
+  .semua td { min-width:2.9rem; }
+  .semua thead th.no, .semua tbody th.no, .semua thead th.wk, .semua tbody th.wk { border-radius:0; }   /* sudut lancip: isi di belakang tidak mengintip */
+  .semua thead th.no, .semua tbody th.no { position:sticky; left:0; width:1.5rem; min-width:1.5rem; max-width:1.5rem; background:var(--card); z-index:2; overflow:visible; box-shadow:0 0 0 2px var(--card); }
+  .semua thead th.wk, .semua tbody th.wk { position:sticky; left:calc(1.5rem + 2px); min-width:3rem; background:var(--card); z-index:2; box-shadow:0 0 0 2px var(--card), 2px 0 0 2px var(--card); }
+  .semua tr td.lekat { overflow:visible; text-align:left; padding:0; font-size:.8rem; letter-spacing:normal; }
+  .semua tr.ist td.lekat { letter-spacing:.08em; font-size:.74rem; }
+  .semua td.lekat span { position:sticky; left:calc(4.5rem + 6px); display:inline-block; text-align:center; }
+  .semua > .panah { position:absolute; top:.5rem; bottom:.5rem; width:3rem; display:flex; align-items:center; border:0; padding:0 .2rem; font:700 1.8rem/1 inherit; font-size:1.8rem; color:var(--aksen); cursor:pointer; z-index:3; }
+  .semua > .panah[hidden] { display:none; }
+  .semua > .ki { left:calc(.5rem + 4.5rem + 6px); justify-content:flex-start; background:linear-gradient(90deg, var(--card) 25%, transparent); }
+  .semua > .ka { right:0; justify-content:flex-end; border-radius:0 16px 16px 0; background:linear-gradient(270deg, var(--card) 35%, transparent); }
 
   .ringkas { display:flex; flex-wrap:wrap; gap:.35rem; padding:.2rem .1rem .1rem; }
   .ringkas .t { display:inline-flex; align-items:center; gap:.3rem; font-size:.76rem; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--card)); }
@@ -113,7 +133,7 @@
   <p class="pesan" id="pesan" role="status"></p>
 
   <p style="text-align:center;margin:1rem 0 0"><a href="jadwal-pdf" style="color:var(--aksen);text-decoration:none;font-weight:500">Unduh PDF</a></p>
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.24.001</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.28.006</footer>
 </div>
 
 <script src="config.js"></script>
@@ -137,7 +157,7 @@ function guruDari(r, k) {
   return g ? g.guru : (m.jenis === "mapel" ? (J.wali[r] || "") : "");
 }
 const paralelDari = (k, r) => (J.paralel || []).filter(p => p.kode === k && (!r || !Array.isArray(p.kelas) || p.kelas.indexOf(r) >= 0));
-const ajarkah = (r, k, g) => !!k && (guruDari(r, k) === g || paralelDari(k, r).some(p => p.guru === g));
+const ajarkah = (r, k, g, mode) => !!k && ((mode !== "pak" && guruDari(r, k) === g) || (mode !== "kelas" && paralelDari(k, r).some(p => p.guru === g)));
 const guruTeks = (r, k) => { const g = guruDari(r, k), pr = paralelDari(k, r); return pr.length ? ["Islam: " + pendek(g)].concat(pr.map(p => p.label + ": " + pendek(p.guru))).join(" · ") : g; };
 const pendek = n => { const a = String(n).split(","); return a[0].trim().split(/\s+/).slice(0, 2).join(" "); };
 const warnaKode = k => { const i = J.mapel.findIndex(m => m.kode === k); const m = mapelDari(k); if (m && /^#[0-9a-f]{6}$/i.test(m.warna || "")) return `--c:${m.warna}`; return m && m.jenis === "lain" ? "" : `--c:hsl(${(i * 47 + 205) % 360} 68% 46%)`; };
@@ -149,7 +169,34 @@ function daftarGuru() {
   HARI.forEach((h, hi) => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(hi, r, i), g = guruDari(r, k); if (g) s.add(g); paralelDari(k).forEach(p => s.add(p.guru)); })));
   return [...s].sort((a, b) => a.localeCompare(b, "id"));
 }
-function pilihan(daftar, nilai, ket) { return `<select id="${ket}" aria-label="Pilih">${daftar.map(d => `<option${d === nilai ? " selected" : ""}>${esc(d)}</option>`).join("")}</select>`; }
+function pilihan(daftar, nilai, ket) { return `<select id="${ket}" aria-label="Pilih">${daftar.map(d => { const v = d.v || d, t = d.label || d; return `<option value="${esc(v)}"${v === nilai ? " selected" : ""}>${esc(t)}</option>`; }).join("")}</select>`; }
+/* Guru dengan dua peran dipisah (sama dengan PDF): wali dua kelas = per kelas; wali kelas sekaligus guru PAK = dua jadwal */
+function opsiGuru() {
+  const o = [];
+  daftarGuru().forEach(g => {
+    const wl = J.rombel.filter(r => J.wali[r] === g), pak = (J.paralel || []).some(p => p.guru === g);
+    const lain = J.rombel.some(r => J.wali[r] !== g && HARI.some(h => jp().some((x, i) => guruDari(r, sel(h, r, i)) === g)));   // mengajar di kelas orang lain
+    const tambah = (mode, ket) => o.push({ v: mode ? g + "|" + mode : g, label: ket ? g + " (" + ket + ")" : g, g, mode });
+    if ((wl.length ? 1 : 0) + (lain ? 1 : 0) + (pak ? 1 : 0) < 2 && wl.length < 2) return tambah("");
+    wl.forEach(r => tambah("kls:" + r, "Guru Kelas " + r));
+    if (lain) tambah("mapel", "Guru Mapel");
+    if (pak) tambah("pak", "Guru PAK");
+  });
+  return o;
+}
+const opsiDari = v => opsiGuru().find(o => o.v === v);
+/* Jam ke-i pada hari hi untuk pilihan guru o, dikelompokkan per mapel agar tidak tercampur */
+function ajarGuru(o, hi, i) {
+  const satu = /^kls:/.test(o.mode) ? o.mode.slice(4) : "", m = satu || o.mode === "mapel" ? "kelas" : o.mode, grup = [];
+  J.rombel.forEach(r => {
+    const k = sel(hi, r, i); if ((satu && r !== satu) || (o.mode === "mapel" && J.wali[r] === o.g) || !ajarkah(r, k, o.g, m)) return;
+    const pak = m !== "kelas" && guruDari(r, k) !== o.g, kunci = pak ? "PAK" : k;
+    let x = grup.find(y => y.tampil === kunci);
+    if (!x) grup.push(x = { k, tampil: kunci, nama: pak ? "Pendidikan Agama Kristen dan Budi Pekerti" : (mapelDari(k) || {}).nama || k, kelas: [] });
+    x.kelas.push(r);
+  });
+  return grup;
+}
 
 /* ---------- sel tabel ---------- */
 function selMapel(k, bawah) {
@@ -158,20 +205,34 @@ function selMapel(k, bawah) {
   if (m && m.jenis === "lain" && !warnaKode(k)) return `<td class="lain" title="${esc(m.nama)}">${esc(k)}</td>`;
   return `<td class="m" style="${warnaKode(k)}" title="${esc(m ? m.nama : k)}">${esc(k)}${bawah ? `<small>${esc(bawah)}</small>` : ""}</td>`;
 }
+const jamTh = x => `<th class="no">${x.jenis === "istirahat" ? "" : esc(x.ke)}</th><th class="wk"><b>${x.mulai}</b><br>${x.selesai}</th>`;
+const kepalaJam = `<th class="no"></th><th class="wk">Waktu</th>`;
 function barisJam(fnSel, hariAktif, kolom) {
   const now = sekarang(); let h = "";
   J.jam.forEach(x => {
-    if (x.jenis === "istirahat") { h += `<tr class="ist"><td colspan="${kolom + 1}">Istirahat ${x.mulai}-${x.selesai}</td></tr>`; return; }
-    if (x.jenis === "pagi") {
-      h += `<tr class="pg"><th><b>${x.mulai}</b>Pagi</th>${HARI.map(d => `<td>${esc(J.pagi[d] || "")}</td>`).join("")}</tr>`; return;
-    }
+    if (x.jenis === "istirahat") { h += `<tr class="ist">${jamTh(x)}<td colspan="${kolom}">Istirahat</td></tr>`; return; }
+    if (x.jenis === "pagi") { h += `<tr class="pg">${jamTh(x)}${HARI.map(d => `<td>${esc(J.pagi[d] || "")}</td>`).join("")}</tr>`; return; }
     const i = jp().indexOf(x);
     const aktif = hariAktif != null && hariAktif === now.w - 1 && now.m >= menit(x.mulai) && now.m < menit(x.selesai);
-    h += `<tr${aktif ? ' class="skrg"' : ""}><th><b>${x.ke}</b>${x.mulai}<br>${x.selesai}</th>${fnSel(i)}</tr>`;
+    h += `<tr${aktif ? ' class="skrg"' : ""}>${jamTh(x)}${fnSel(i)}</tr>`;
   });
   return h;
 }
-const kepalaHari = () => `<thead><tr><th></th>${SING.map((d, i) => `<th${sekarang().w - 1 === i ? ' class="ini"' : ""}>${d}</th>`).join("")}</tr></thead>`;
+const kepalaHari = () => `<thead><tr>${kepalaJam}${SING.map((d, i) => `<th${sekarang().w - 1 === i ? ' class="ini"' : ""}>${d}</th>`).join("")}</tr></thead>`;
+/* Panah dan bayangan di tab Semua: hanya muncul bila masih ada kelas yang tertutup */
+let posGeser = 0;
+function aturGeser() {
+  const w = document.querySelector(".semua"); if (!w) return;
+  const c = w.querySelector(".gulung"), ki = w.querySelector(".ki"), ka = w.querySelector(".ka"), no = c.querySelector("th.no"), wk = c.querySelector("th.wk");
+  const tempel = no.offsetWidth + wk.offsetWidth + 6;
+  c.querySelectorAll("td.lekat span").forEach(s => s.style.width = Math.max(0, c.clientWidth - tempel - 8) + "px");
+  const cek = () => { posGeser = c.scrollLeft; ki.hidden = c.scrollLeft < 4; ka.hidden = c.scrollLeft > c.scrollWidth - c.clientWidth - 4; };
+  const langkah = () => (c.clientWidth - tempel) * .8;
+  ki.onclick = () => c.scrollBy({ left:-langkah(), behavior:"smooth" }); ka.onclick = () => c.scrollBy({ left:langkah(), behavior:"smooth" });
+  c.addEventListener("scroll", cek, { passive:true });
+  c.scrollLeft = posGeser; cek();
+}
+addEventListener("resize", aturGeser);
 
 /* ---------- tampilan ---------- */
 function tampilKelas() {
@@ -185,38 +246,37 @@ function tampilKelas() {
   <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(k)}" title="${esc(mapelDari(k).nama)}">${esc(k)} <b>${cnt[k]}</b></span>`).join("")}</div>`;
 }
 function tampilGuru() {
-  const g = S.guru, cnt = {}; let total = 0;
+  const o = opsiDari(S.guru), cnt = {}; let total = 0;
   const cell = (hi, i) => {
-    const hasil = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => ajarkah(o.r, o.k, g));
-    if (!hasil.length) return `<td class="kosong">-</td>`;
-    hasil.forEach(o => { cnt[o.k] = (cnt[o.k] || 0) + 1; total++; });
-    const k = hasil[0].k;
-    return `<td class="m" style="${warnaKode(k)}">${esc(hasil.map(o => o.r).join(", "))}<small>${esc(k)}</small></td>`;
+    const grup = o ? ajarGuru(o, hi, i) : [];
+    if (!grup.length) return `<td class="kosong">-</td>`;
+    grup.forEach(x => { cnt[x.tampil] = cnt[x.tampil] || { n: 0, k: x.k }; cnt[x.tampil].n += 1; }); total++;
+    return `<td class="m" style="${warnaKode(grup[0].k)}">${grup.map(x => `${esc(x.kelas.join(", "))}<small>${esc(x.tampil)}</small>`).join("")}</td>`;
   };
   const baris = barisJam(i => HARI.map((h, hi) => cell(hi, i)).join(""), null, 5);
-  const rk = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-  return `<div class="alat">${pilihan(daftarGuru(), g, "pilG")}</div>
+  const rk = Object.keys(cnt).sort((a, b) => cnt[b].n - cnt[a].n);
+  return `<div class="alat">${pilihan(opsiGuru(), S.guru, "pilG")}</div>
   <div class="kartu"><table>${kepalaHari()}<tbody>${baris}</tbody></table></div>
-  <p class="jml"><b>${total}</b> pertemuan per pekan</p>
-  <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(k)}">${esc(k)} <b>${cnt[k]}</b></span>`).join("")}</div>`;
+  <p class="jml"><b>${total}</b> JP per pekan</p>
+  <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(cnt[k].k)}">${esc(k)} <b>${cnt[k].n}</b></span>`).join("")}</div>`;
 }
 function tampilSemua() {
   const hi = S.hari, now = sekarang();
   const chips = `<div class="chips">${SING.map((d, i) => `<button class="chip${now.w - 1 === i ? " ini" : ""}" data-h="${i}" aria-pressed="${i === hi}">${d}</button>`).join("")}</div>`;
-  const kepala = `<thead><tr><th></th>${J.rombel.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
+  const kepala = `<thead><tr>${kepalaJam}${J.rombel.map(r => `<th>${esc(r)}</th>`).join("")}</tr></thead>`;
   const isi = J.jam.map(x => {
-    if (x.jenis === "istirahat") return `<tr class="ist"><td class="lekat" colspan="${J.rombel.length + 1}"><span>Istirahat ${x.mulai}-${x.selesai}</span></td></tr>`;
-    if (x.jenis === "pagi") return `<tr class="pg"><th><b>${x.mulai}</b></th><td class="lekat" colspan="${J.rombel.length}"><span>${esc(J.pagi[HARI[hi]] || "Pagi")}</span></td></tr>`;
+    if (x.jenis === "istirahat") return `<tr class="ist">${jamTh(x)}<td class="lekat" colspan="${J.rombel.length}"><span>Istirahat</span></td></tr>`;
+    if (x.jenis === "pagi") return `<tr class="pg">${jamTh(x)}<td class="lekat" colspan="${J.rombel.length}"><span>${esc(J.pagi[HARI[hi]] || "Pagi")}</span></td></tr>`;
     const i = jp().indexOf(x), aktif = hi === now.w - 1 && now.m >= menit(x.mulai) && now.m < menit(x.selesai);
-    return `<tr${aktif ? ' class="skrg"' : ""}><th><b>${x.ke}</b>${x.mulai}<br>${x.selesai}</th>${J.rombel.map(r => selMapel(sel(hi, r, i))).join("")}</tr>`;
+    return `<tr${aktif ? ' class="skrg"' : ""}>${jamTh(x)}${J.rombel.map(r => selMapel(sel(hi, r, i))).join("")}</tr>`;
   }).join("");
-  return `<div class="alat">${chips}</div><div class="kartu gulung semua"><table>${kepala}<tbody>${isi}</tbody></table></div>`;
+  return `<div class="alat">${chips}</div><div class="kartu semua"><div class="gulung"><table>${kepala}<tbody>${isi}</tbody></table></div><button type="button" class="panah ki" hidden aria-label="Geser ke kiri">&lsaquo;</button><button type="button" class="panah ka" hidden aria-label="Geser ke kanan">&rsaquo;</button></div>`;
 }
 function tampilHariIni() {
   const now = sekarang(), libur = now.w < 1 || now.w > 5;
   if (S.hari == null || S.hariManual !== true) S.hari = libur ? 0 : now.w - 1;
   const hi = S.hari, tampilHariIniAsli = !libur && hi === now.w - 1;
-  const mode = S.mode, daftar = mode === "guru" ? daftarGuru() : J.rombel;
+  const mode = S.mode, daftar = mode === "guru" ? opsiGuru() : J.rombel;
   const nilai = mode === "guru" ? S.guru : S.rombel;
   const chips = `<div class="chips">${SING.map((d, i) => `<button class="chip${now.w - 1 === i ? " ini" : ""}" data-h="${i}" aria-pressed="${i === hi}">${d}</button>`).join("")}</div>`;
   const toggle = `<div class="alat"><div class="chips"><button class="chip" data-m="kelas" aria-pressed="${mode === "kelas"}">Kelas</button><button class="chip" data-m="guru" aria-pressed="${mode === "guru"}">Guru</button></div></div>`;
@@ -232,10 +292,9 @@ function tampilHariIni() {
       if (!k) return;
       isi = `<div class="i"><b>${esc(m ? m.nama : k)}</b><small>${esc(guruTeks(nilai, k))}</small></div><span class="k" style="${warnaKode(k)}">${esc(k)}</span>`;
     } else {
-      const h = J.rombel.map(r => ({ r, k:sel(hi, r, i) })).filter(o => ajarkah(o.r, o.k, nilai));
-      if (!h.length) return;
-      const m = mapelDari(h[0].k);
-      isi = `<div class="i"><b>${esc(m ? m.nama : h[0].k)}</b><small>Kelas ${esc(h.map(o => o.r).join(", "))}</small></div><span class="k" style="${warnaKode(h[0].k)}">${esc(h[0].k)}</span>`;
+      const o = opsiDari(nilai), grup = o ? ajarGuru(o, hi, i) : [];
+      if (!grup.length) return;
+      isi = `<div class="i">${grup.map(x => `<b>${esc(x.nama)}</b><small>Kelas ${esc(x.kelas.join(", "))}</small>`).join("")}</div><span class="k" style="${warnaKode(grup[0].k)}">${esc(grup[0].tampil)}</span>`;
     }
     baris += `<div class="brs${aktif ? " skrg" : ""}"><div class="w"><b>${x.mulai}</b>${x.selesai}</div>${isi}</div>`;
   });
@@ -246,10 +305,11 @@ function tampilHariIni() {
 function gambar() {
   if (!J) return;
   if (!S.rombel || J.rombel.indexOf(S.rombel) < 0) S.rombel = J.rombel[0];
-  const dg = daftarGuru(); if (!S.guru || dg.indexOf(S.guru) < 0) S.guru = dg[0] || "";
+  const dg = opsiGuru(); if (!opsiDari(S.guru)) S.guru = (dg.find(o => o.g === String(S.guru).split("|")[0]) || dg[0] || {}).v || "";
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
   $("isi").innerHTML = { hariini:tampilHariIni, kelas:tampilKelas, guru:tampilGuru, semua:tampilSemua }[S.tab]();
   $("sub").textContent = "Tahun Ajaran " + (J.tahun || "");
+  aturGeser();
   simpanPilih();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { S.tab = b.dataset.t; gambar(); } });

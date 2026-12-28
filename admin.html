@@ -480,7 +480,7 @@ window.addEventListener("error", function (e) {
 <script src="avatar.js"></script>
 <script src="menu-data.js"></script>
 <script src="kalender-data.js"></script>
-<script src="jadwal-data.js?v=10"></script>
+<script src="jadwal-data.js?v=11"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -1167,6 +1167,8 @@ function gambarJad() {
   if (!jadR || jad.rombel.indexOf(jadR) < 0) jadR = jad.rombel[0];
   const { ubah, wali: pw, kode } = terapDataGuru(jad, data);
   jadKd = kode; jadSinkron = ubah; if (ubah) tandaiJad(true);
+  let pr = $("jadPeran"); if (!pr) { $("jadGrid").insertAdjacentHTML("beforebegin", '<div id="jadPeran" role="status" style="margin:0 0 .75rem;padding:.6rem .8rem;border-radius:.75rem;background:rgba(255,159,10,.16);font-size:.9rem"></div>'); pr = $("jadPeran"); }
+  const psn = data.length ? cekPeran(jad, data) : []; pr.hidden = !psn.length; pr.innerHTML = psn.length ? "<b>Cek pembagian tugas</b>" + psn.map(t => `<div>${esc(t)}</div>`).join("") : "";
   $("jadWali").readOnly = !!pw[jadR]; $("jadWaliKet").hidden = !pw[jadR];
   $("jadRombel").innerHTML = jad.rombel.map(r => `<option${r === jadR ? " selected" : ""}>${esc(r)}</option>`).join("");
   $("jadWali").value = jad.wali[jadR] || "";

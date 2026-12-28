@@ -50,6 +50,21 @@ function terapDataGuru(j, daftar) {
   return { ubah, wali, kode };
 }
 
+/* Peran yang dipegang lebih dari satu guru, atau tidak dipegang siapa pun (biasanya sisa pergantian guru) */
+function cekPeran(j, daftar) {
+  const klaim = {}, catat = (k, n) => { (klaim[k] = klaim[k] || new Set()).add(n); };
+  (daftar || []).forEach(o => { if (!o.nama) return;
+    Object.keys(petaWali([o])).forEach(r => catat("Guru Kelas " + r, o.nama));
+    const pm = petaMapel([o]); if (pm.pak) catat("Guru PAK", o.nama);
+    pm.gm.forEach(x => x.tingkat.forEach(t => catat("Guru " + (x.kode === "PA" ? "PAI" : x.kode) + " tingkat " + t, o.nama)));
+  });
+  const pesan = Object.keys(klaim).filter(k => klaim[k].size > 1).map(k => k + " dipegang " + [...klaim[k]].join(" dan ") + ". Hapus dari Jabatan guru yang sudah diganti.");
+  if (Object.keys(klaim).some(k => /^Guru Kelas/.test(k))) j.rombel.forEach(r => { if (!klaim["Guru Kelas " + r]) pesan.push("Guru Kelas " + r + " belum ada di Data Guru" + (j.wali[r] ? "; jadwal masih memakai " + j.wali[r] : "") + "."); });
+  const pak = (j.paralel || []).find(p => p.kode === "PA" && p.guru);
+  if (pak && !klaim["Guru PAK"]) pesan.push("Guru PAK belum ada di Data Guru; jadwal masih memakai " + pak.guru + ".");
+  return pesan;
+}
+
 /* ---------- Cek JP: struktur kurikulum SD (Permendikdasmen 13/2025), JP intrakurikuler per TAHUN.
    Per pekan = JP tahun : 36 (kelas VI : 32). Muatan lokal (PLBJ) hanya dibatasi maksimal 2 JP sepekan.
    KKA mapel pilihan (kelas V dan VI): tidak ditandai bila memang tidak ada di jadwal. ---------- */

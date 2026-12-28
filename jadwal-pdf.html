@@ -107,13 +107,14 @@ function daftarGuru() {
   HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i), g = guruDari(r, k); if (g) s.add(g); paralelDari(k).forEach(p => s.add(p.guru)); })));
   return [...s].sort((a, b) => a.localeCompare(b, "id"));
 }
-function opsiGuru() {   // guru yang juga wali kelas dan guru PAK punya dua jadwal
+function opsiGuru() {   // tiap peran satu halaman: guru kelas (per kelas), guru mapel, guru PAK
   const o = [];
   daftarGuru().forEach(g => {
-    const wl = J.rombel.filter(r => J.wali[r] === g), w = wl.length > 0, p = (J.paralel || []).some(q => q.guru === g);
-    if (wl.length > 1 && !p) o.push({ v: g, label: g, g, modes: wl.map(r => "kls:" + r) });   // satu PDF, satu halaman per kelas
-    else if (w && p) o.push({ v: g, label: g, g, modes: ["kelas", "pak"] });                    // satu PDF, 2 halaman
-    else o.push({ v: g, label: g, g, modes: [""] });
+    const wl = J.rombel.filter(r => J.wali[r] === g), pak = (J.paralel || []).some(p => p.guru === g);
+    const lain = J.rombel.some(r => J.wali[r] !== g && HARI.some(h => jp().some((x, i) => guruDari(r, sel(h, r, i)) === g)));   // mengajar di kelas orang lain
+    let modes = [""];
+    if ((wl.length ? 1 : 0) + (lain ? 1 : 0) + (pak ? 1 : 0) > 1 || wl.length > 1) modes = wl.map(r => "kls:" + r).concat(lain ? ["mapel"] : [], pak ? ["pak"] : []);
+    o.push({ v: g, label: g, g, modes });
   });
   return o;
 }
@@ -252,16 +253,17 @@ function halamanKelas(P, r, awal) {
 function halamanGuru(P, g, awal, mode) {
   if (!awal) { P.doc.addPage(); kepala(P); }
   const tunggal = /^kls:/.test(mode || "") ? mode.slice(4) : "";   // satu wali dengan dua kelas: satu halaman per kelas
-  if (tunggal) mode = "kelas";
-  const wali = J.rombel.filter(r => J.wali[r] === g && (!tunggal || r === tunggal)), guruKelas = wali.length > 0 && mode !== "pak";
+  const khususMapel = mode === "mapel", ikut = r => (!tunggal || r === tunggal) && !(khususMapel && J.wali[r] === g);
+  if (tunggal || khususMapel) mode = "kelas";
+  const wali = J.rombel.filter(r => J.wali[r] === g && ikut(r)), guruKelas = wali.length > 0 && mode !== "pak";
   const baris = barisDasar(i => HARI.map(h => {
-    const a = J.rombel.filter(r => (!tunggal || r === tunggal) && ajarkah(r, sel(h, r, i), g, mode)); if (!a.length) return null;
+    const a = J.rombel.filter(r => ikut(r) && ajarkah(r, sel(h, r, i), g, mode)); if (!a.length) return null;
     const own = a.filter(r => wali.indexOf(r) >= 0), pakai = own.length ? own : a;
     const kd = sel(h, pakai[0], i), m = mapelDari(kd);
     if (guruKelas && own.length) return { nama: [...new Set(own.map(r => namaTabel(sel(h, r, i))))].join(" / "), warna: m && m.warna };   // guru kelas: hanya mapel
     return { nama: "Kelas " + a.join(", "), warna: m && m.warna };                                                                  // guru mapel: hanya kelas
   }));
-  const mp = new Set(); HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i); if (ajarkah(r, k, g, mode)) mp.add(k); })));
+  const mp = new Set(); HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i); if (ikut(r) && ajarkah(r, k, g, mode)) mp.add(k); })));
   const namaPel = [...mp].map(k => { const pr = paralelDari(k).filter(q => q.guru === g)[0]; return k === "PA" ? "Pendidikan Agama " + (pr && mode !== "kelas" && !(guruDari("", k) === g) ? pr.label : "Islam") + " dan Budi Pekerti" : namaMapel(k); }).join(", ");
   judulBlok(P, guruKelas ? "GURU KELAS " + (tunggal || wali.join(" dan ")) : ("MATA PELAJARAN: " + namaPel).toUpperCase());
   grid(P, P.M, P.y, P.W - 2 * P.M, baris);
