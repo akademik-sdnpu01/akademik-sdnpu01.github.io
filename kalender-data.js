@@ -505,3 +505,13 @@ const KALENDER_BAWAAN = {
   "Ujian": "#f0b429"
  }
 };
+
+/* Kelas yang ikut sebuah agenda ([] = semua kelas). Selain pilihan manual: kategori "... Kelas 6" hanya kelas VI,
+   MPLS (dan hari pertama masuk yang jatuh di pekan MPLS) hanya kelas I. Kelas lain tetap belajar. */
+function kelasAgenda(a, semua) {
+  if (/kelas\s*(6|vi)\b/i.test(a.kategori)) return [6];
+  const akhir = x => x.selesai || x.mulai;
+  if (/^mpls$/i.test(a.kategori) || (/^awal masuk$/i.test(a.kategori) && (semua || []).some(m => /^mpls$/i.test(m.kategori) && m.mulai <= akhir(a) && akhir(m) >= a.mulai))) return [1];
+  return Array.isArray(a.kelas) ? a.kelas : [];
+}
+const namaKelas = k => "Kelas " + k.map(n => ["", "I", "II", "III", "IV", "V", "VI"][n]).join(", ") + " saja";

@@ -157,7 +157,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="kalender-data.js"></script>
+<script src="kalender-data.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -190,7 +190,7 @@ function siapkan(data) {
   (data.agenda || []).forEach(a => {
     const mn = nomor(a.mulai); if (isNaN(mn) || !a.judul || !kat[a.kategori]) return;
     let mx = nomor(a.selesai); if (isNaN(mx) || mx < mn) mx = mn;
-    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true, kelas: Array.isArray(a.kelas) ? a.kelas : [] });
+    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true, kelas: kat[a.kategori].libur ? [] : kelasAgenda(a, data.agenda) });
   });
   k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
   K = k; ev = k.agenda;
@@ -299,7 +299,7 @@ function gambarDaftar() {
       <div class="isi"><b>${esc(e.judul)}</b>
         ${e.mn !== e.mx ? `<div class="rentang">${rentang(e)}${lanjutan ? " (lanjutan)" : ""}</div>` : ""}
         ${e.ket ? `<div class="ket">${esc(e.ket)}</div>` : ""}
-        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span>${tampilNb(e) ? '<span class="nb">Tanpa pembelajaran normal</span>' : ""}${e.kelas.length ? '<span class="nb">Kelas VI saja</span>' : ""}</div></div>`;
+        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span>${tampilNb(e) ? '<span class="nb">Tanpa pembelajaran normal</span>' : ""}${e.kelas.length ? `<span class="nb">${namaKelas(e.kelas)}</span>` : ""}</div></div>`;
   }).join("") : `<div class="kosong">Tidak ada agenda${filter === "Semua" ? "" : " " + filter.toLowerCase()} di bulan ini.</div>`;
 
   let info = "Agenda " + BULAN[bulan] + " " + tahun;

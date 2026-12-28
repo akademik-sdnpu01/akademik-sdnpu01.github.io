@@ -61,7 +61,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="kalender-data.js"></script>
+<script src="kalender-data.js?v=2"></script>
 <script src="font-roboto.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -85,7 +85,7 @@ function siapkan(data) {
   (data.agenda || []).forEach(a => {
     const mn = nomor(a.mulai); if (isNaN(mn) || !a.judul || !kat[a.kategori]) return;
     let mx = nomor(a.selesai); if (isNaN(mx) || mx < mn) mx = mn;
-    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true, kelas: Array.isArray(a.kelas) ? a.kelas : [] });
+    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true, kelas: kat[a.kategori].libur ? [] : kelasAgenda(a, data.agenda) });
   });
   k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
   K = k; ev = k.agenda;
@@ -277,7 +277,7 @@ function buatPdf() {
     doc.setFont(FP, "normal"); doc.setFontSize(7.8);
     const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
     doc.setFont(FP, "normal"); doc.setFontSize(6.4);
-    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : [], e.kelas.length ? ["Kelas VI saja"] : []);
+    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : [], e.kelas.length ? [namaKelas(e.kelas)] : []);
     doc.setFontSize(7);
     const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
     const tinggiKiri = (tglBaris.length * 3 + 3.4) * sk + 1.1, tinggiKanan = (judulBaris.length * 3.5 + ketBaris.length * 2.8) * sk + 1;

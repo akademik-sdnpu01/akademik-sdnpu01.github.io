@@ -132,7 +132,7 @@
 
 <script src="config.js"></script>
 <script src="jadwal-data.js"></script>
-<script src="kalender-data.js"></script>
+<script src="kalender-data.js?v=2"></script>
 <script src="tp-data.js"></script>
 <script src="prota-unduh.js"></script>
 <script>
@@ -201,7 +201,7 @@ function statusHari(t, tingkat) {
   if ((k.awal && t < k.awal) || (k.akhir && t > k.akhir)) return { w, ok:false, ket:"" };
   const hr = (k.agenda || []).filter(a => kat[a.kategori] && t >= a.mulai && t <= (a.selesai || a.mulai));
   const dihitung = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
-  const x = hr.find(a => kat[a.kategori].libur) || hr.find(a => a.judul && (!a.kelas || !a.kelas.length || a.kelas.includes(tingkat)) && (a.nb || (kat[a.kategori].kelompok !== "Libur" && !dihitung(kat[a.kategori]))));
+  const x = hr.find(a => kat[a.kategori].libur) || hr.find(a => a.judul && (k => !k.length || k.includes(tingkat))(kelasAgenda(a, I.kalender.agenda)) && (a.nb || (kat[a.kategori].kelompok !== "Libur" && !dihitung(kat[a.kategori]))));
   return x ? { w, ok:false, ket:x.judul } : { w, ok:true, ket:"" };
 }
 const kodeJadwal = m => m === "PAK" ? "PA" : m;
