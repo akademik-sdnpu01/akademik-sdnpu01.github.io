@@ -185,7 +185,7 @@ const seg = (k, isi) => `<div class="seg">${isi.map(([v, n]) => `<button data-k=
 function kepala() {
   const adaKelas = CP_DATA.filter(m => m.f[FASE(+S.k)]);
   if (!adaKelas.some(m => m.k === S.m)) S.m = adaKelas[0].k;
-  return `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>TP, ATP, dan KKTP</h1><p class="sub">Contoh. Isian hanya tersimpan di perangkat ini.</p>
+  return `<a class="kembali" href="${new URLSearchParams(location.search).get("dari") === "guru" ? 'guru">&lsaquo; Ruang Guru' : './">&lsaquo; Beranda'}</a><h1>TP, ATP, dan KKTP</h1><p class="sub">Contoh. Isian hanya tersimpan di perangkat ini.</p>
   <select class="pilih" id="mapel" aria-label="Mata pelajaran">${adaKelas.map(m => `<option value="${m.k}"${m.k === S.m ? " selected" : ""}>${esc(m.p)}</option>`).join("")}</select>
   <select class="pilih" id="kelas" aria-label="Kelas">${[1,2,3,4,5,6].map(k => `<option value="${k}"${String(k) === S.k ? " selected" : ""}>Kelas ${k} (Fase ${FASE(k)})</option>`).join("")}</select>
   <p class="ket"><a href="bahan-ajar?mapel=${S.m}&kelas=${S.k}" target="_blank" style="color:var(--aksen)">Buka buku ${esc(mapel().n)} kelas ${S.k}</a></p>

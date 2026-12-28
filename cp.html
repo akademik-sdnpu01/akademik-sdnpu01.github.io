@@ -183,7 +183,7 @@ function kerangka() {
   if (S.e && elemen.indexOf(S.e) < 0) S.e = "";
   const seg = (k, isi, nilai) => `<div class="seg">${isi.map(([v, n]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v === nilai}">${n}</button>`).join("")}</div>`;
   const posisi = {}; document.querySelectorAll(".chips").forEach(c => posisi[c.id] = c.scrollLeft);
-  $("isi").innerHTML = `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>Capaian Pembelajaran</h1><p class="sub">SD Fase A, B, C. Ketuk kalimat untuk memilih.</p>
+  $("isi").innerHTML = `<a class="kembali" href="${new URLSearchParams(location.search).get("dari") === "guru" ? 'guru">&lsaquo; Ruang Guru' : './">&lsaquo; Beranda'}</a><h1>Capaian Pembelajaran</h1><p class="sub">SD Fase A, B, C. Ketuk kalimat untuk memilih.</p>
     <select class="pilih" id="mapel" aria-label="Mata pelajaran"><option value="">Semua mata pelajaran</option>${CP_DATA.map(x => `<option value="${x.k}"${x.k === S.m ? " selected" : ""}>${esc(x.p)}</option>`).join("")}</select>
     ${m && m.materi ? seg("v", [["materi", "Materi per semester"], ["cp", "Teks CP (fase)"]], mm ? "materi" : "cp") : ""}
     <input class="cari" id="cari" type="search" placeholder="Cari materi, mis. zakat, pecahan" aria-label="Cari materi" value="${esc(cari)}">
