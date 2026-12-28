@@ -183,7 +183,7 @@ function deskripsi(bab, v) {
 let I = null, kembaliKe = null, belumSimpan = false;
 function layar(html, tombol, kembali) {
   kembaliKe = kembali || null;
-  $("isi").innerHTML = `<a class="kembali" href="guru" id="kembali">&lsaquo; ${kembali ? "Kembali" : "Ruang Guru"}</a>` + html;
+  $("isi").innerHTML = `<a class="kembali" href="${sesi ? "guru" : "./"}" id="kembali">&lsaquo; ${kembali ? "Kembali" : sesi ? "Ruang Guru" : "Beranda"}</a>` + html;
   $("tombol").innerHTML = tombol || ""; $("bawah").hidden = !tombol;
   $("kembali").onclick = e => { if (kembaliKe) { e.preventDefault(); if (bolehTinggal()) kembaliKe(); } else if (!bolehTinggal()) e.preventDefault(); };
 }
