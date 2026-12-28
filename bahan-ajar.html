@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Bahan Ajar | SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --bulat:#f2f2f7; --teks:#000; --teks2:#6c6c70; --pisah:#e5e5ea; --aksen:#0a5bd8; --merah:#e5484d; --hijau:#30a14e; --ubah:#fff7e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --bulat:#2c2c2e; --teks:#fff; --teks2:#9a9aa0; --pisah:#2c2c2e; --aksen:#3d8bf5; --ubah:#2b2416; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding:calc(.8rem + env(safe-area-inset-top)) 0 calc(6.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 30rem); margin:0 auto; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; padding:0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .kembali { color:var(--aksen); text-decoration:none; font-size:1rem; display:inline-block; padding:.4rem 0; }
+  h1 { margin:.3rem 0 .1rem; font-size:1.75rem; letter-spacing:-.02em; }
+  .sub { color:var(--teks2); margin:0 0 .9rem; font-size:.9rem; }
+  .seg { display:flex; background:var(--isian); border-radius:10px; padding:2px; margin-bottom:.6rem; }
+  .seg button { flex:1; padding:.4rem; font-size:.85rem; border-radius:8px; }
+  .seg button[aria-pressed="true"] { background:var(--card); font-weight:700; }
+  .pilih { width:100%; border:0; background:var(--card); border-radius:12px; padding:.75rem .8rem; margin-bottom:.5rem; font-weight:700; }
+  .cari { width:100%; border:0; background:var(--isian); border-radius:12px; padding:.7rem .8rem; margin-bottom:.5rem; }
+  .geser { position:relative; margin-bottom:.5rem; }
+  .chips { display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
+  .chips::-webkit-scrollbar { display:none; }
+  .geser > button { position:absolute; top:0; bottom:0; width:3.4rem; display:flex; align-items:center; font-size:1.5rem; line-height:1; font-weight:700; color:var(--aksen); }
+  .geser > button[hidden] { display:none; }
+  .geser > .ki { left:0; justify-content:flex-start; padding-left:.15rem; background:linear-gradient(90deg,var(--bg) 35%,transparent); }
+  .geser > .ka { right:0; justify-content:flex-end; padding-right:.15rem; background:linear-gradient(270deg,var(--bg) 35%,transparent); }
+  .chips button { flex:none; background:var(--card); border-radius:999px; padding:.4rem .8rem; font-size:.82rem; }
+  .chips button[aria-pressed="true"] { background:var(--aksen); color:#fff; font-weight:700; }
+  [hidden] { display:none !important; }
+  h1 { font-size:1.6rem; }
+  .info { background:var(--card); border-radius:14px; padding:1rem; color:var(--teks2); text-align:center; font-size:.92rem; }
+  .pesan { margin:1rem .2rem; font-size:.8rem; color:var(--teks2); text-align:center; }
+  .kolom { width:min(92%, 44rem); }
+  h2 { font-size:1rem; margin:1.1rem .1rem .5rem; }
+  .rak { display:grid; grid-template-columns:repeat(auto-fill, minmax(6.2rem, 1fr)); gap:.9rem .7rem; }
+  .bk { display:block; text-align:left; font-size:.78rem; line-height:1.3; min-width:0; }
+  .bk img, .atas img { display:block; width:100%; height:auto; aspect-ratio:151/212; object-fit:cover; object-position:top; border-radius:8px; background:var(--isian); box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .bk b { display:block; margin-top:.4rem; }
+  .bk span { color:var(--teks2); }
+  dialog { border:0; padding:0; color:var(--teks); background:var(--bg); width:min(100%, 30rem); max-width:none; max-height:88vh; margin:auto auto 0; border-radius:18px 18px 0 0; overflow:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .lembar { padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); }
+  .atas { display:flex; gap:.9rem; align-items:flex-start; }
+  .atas img { width:7rem; flex:none; }
+  .atas h2 { margin:.1rem 0 .3rem; font-size:1.1rem; line-height:1.3; }
+  .atas p { margin:0; color:var(--teks2); font-size:.85rem; }
+  .atas div { flex:1; min-width:0; }
+  .tutup { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; background:var(--isian); font-size:1.2rem; line-height:1; }
+  .tmb { display:grid; gap:.5rem; margin:1rem 0 .2rem; }
+  .tmb a { display:block; text-align:center; text-decoration:none; border-radius:14px; padding:.8rem; font-weight:700; background:var(--card); color:var(--aksen); }
+  .tmb a.utama { background:var(--aksen); color:#fff; }
+  .isi { list-style:none; margin:0; padding:0; background:var(--card); border-radius:14px; }
+  .isi li { display:flex; gap:.6rem; padding:.6rem .8rem; border-top:1px solid var(--pisah); font-size:.9rem; line-height:1.35; }
+  .isi li:first-child { border-top:0; }
+  .isi i { font-style:normal; color:var(--teks2); width:1.2rem; flex:none; font-size:.82rem; }
+  .isi small { display:block; color:var(--teks2); font-size:.78rem; margin-top:.1rem; }
+  @media (min-width:36rem) { dialog { margin:auto; border-radius:18px; } }
+</style>
+</head>
+<body>
+<main class="kolom" id="isi"></main>
+<dialog id="dlg" aria-label="Rincian buku"><div class="lembar" id="lembar"></div></dialog>
+
+<script src="buku-data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIBI = "https://buku.kemendikdasmen.go.id/katalog/";
+const PDF = "https://static-sc.cloudapp.web.id/content/pdf/bukuteks/kurikulum21/";
+let S = { k:"1", m:"", j:"" }, cari = "";
+try { Object.assign(S, JSON.parse(localStorage.getItem("buku_saring")) || {}); } catch (e) {}
+const q = new URLSearchParams(location.search);
+if (/^[1-6]$/.test(q.get("kelas"))) S.k = q.get("kelas");
+if (q.has("mapel")) S.m = BUKU_DATA.some(m => m.k === q.get("mapel")) ? q.get("mapel") : "";
+const dariRG = q.get("dari") === "guru";
+
+const SEMUA = BUKU_DATA.flatMap(m => Object.entries(m.b).flatMap(([k, [s, g]]) => [[s, "s"], [g, "g"]].filter(x => x[0])
+  .map(([id, j]) => ({ id, j, k, m, r:BUKU_RINCI[id] || {}, jenis:j === "s" ? "Buku Siswa" : "Buku Guru" }))));
+const teks = b => [b.m.n, b.m.p, b.jenis, "kelas " + b.k, ...(b.r.isi || []).flat()].join(" ").toLowerCase();
+
+const geser = (id, isi, nilai) => `<div class="geser"><div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke kanan">\u203a</button></div>`;
+$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Bahan Ajar</h1><p class="sub">Ketuk cover untuk membuka buku.</p>
+  <select class="pilih" id="mapel" aria-label="Mata pelajaran"><option value="">Semua mata pelajaran</option>${BUKU_DATA.map(m => `<option value="${m.k}">${esc(m.p.split(":")[0])}</option>`).join("")}</select>
+  <input class="cari" id="cari" type="search" placeholder="Cari buku atau materi, mis. pecahan" aria-label="Cari buku atau materi">
+  ${geser("kelas", [["", "Semua kelas"], ...[1,2,3,4,5,6].map(k => [String(k), "Kelas " + k])], S.k)}
+  <div class="seg" id="jenis" role="group">${[["", "Semua"], ["s", "Buku Siswa"], ["g", "Buku Guru"]].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("")}</div>
+  <div id="hasil"></div><p class="pesan">Sumber: SIBI, Pusat Perbukuan Kemendikdasmen.</p>`;
+
+function gambar() {
+  try { localStorage.setItem("buku_saring", JSON.stringify(S)); } catch (e) {}
+  $("mapel").value = S.m;
+  $("kelas").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.k));
+  $("jenis").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.j));
+  const L = SEMUA.filter(b => (!S.m || b.m.k === S.m) && (!S.k || b.k === S.k) && (!S.j || b.j === S.j) && (!cari || cari.split(/\s+/).every(w => teks(b).includes(w))));
+  $("hasil").innerHTML = BUKU_DATA.map(m => {
+    const d = L.filter(b => b.m === m);
+    return d.length ? `<h2>${esc(m.p.split(":")[0])}</h2><div class="rak">${d.map(b => `<button class="bk" data-id="${b.id}"><img src="buku/${b.id}.webp" alt="" loading="lazy" width="151" height="212"><b>${b.jenis}</b><span>Kelas ${b.k}</span></button>`).join("")}</div>` : "";
+  }).join("") || `<div class="info">${S.m === "KKA" && !cari ? "Buku KKA yang ada baru kelas 5." : "Tidak ada buku yang cocok."}</div>`;
+}
+$("mapel").onchange = e => { S.m = e.target.value; gambar(); };
+$("cari").oninput = e => { cari = e.target.value.trim().toLowerCase(); gambar(); };
+$("kelas").onclick = e => { const b = e.target.closest("button"); if (b) { S.k = b.dataset.v; gambar(); } };
+$("jenis").onclick = e => { const b = e.target.closest("button"); if (b) { S.j = b.dataset.v; gambar(); } };
+$("hasil").onclick = e => {
+  const t = e.target.closest(".bk"); if (!t) return;
+  const b = SEMUA.find(x => x.id === +t.dataset.id), r = b.r;
+  $("lembar").innerHTML = `<div class="atas"><img src="buku/${b.id}.webp" alt="Cover buku" width="151" height="212"><div><h2>${esc(b.m.p)}</h2><p>${b.jenis} \u00b7 Kelas ${b.k}${r.th ? " \u00b7 " + r.th : ""}</p></div><button class="tutup" aria-label="Tutup">\u00d7</button></div>
+    <div class="tmb">${r.pdf ? `<a class="utama" href="${PDF + r.pdf}.pdf" target="_blank" rel="noopener">Buka PDF</a>` : ""}<a class="${r.pdf ? "" : "utama"}" href="${SIBI + b.id}" target="_blank" rel="noopener">${r.pdf ? "Halaman SIBI" : "Baca atau Unduh di SIBI"}</a></div>
+    ${r.isi ? `<h2>Daftar Isi</h2><ol class="isi">${r.isi.map(([j, s], i) => `<li><i>${i + 1}</i><span>${esc(j)}${s ? `<small>${esc(s)}</small>` : ""}</span></li>`).join("")}</ol>` : ""}`;
+  $("dlg").showModal(); $("dlg").scrollTop = 0;
+};
+$("dlg").onclick = e => { if (e.target === $("dlg") || e.target.closest(".tutup")) $("dlg").close(); };
+
+/* panah geser hanya muncul bila ada pilihan yang terpotong */
+document.querySelectorAll(".geser").forEach(g => {
+  const c = g.firstElementChild, [ki, ka] = g.querySelectorAll(":scope > button");
+  const cek = () => { ki.hidden = c.scrollLeft < 4; ka.hidden = c.scrollLeft > c.scrollWidth - c.clientWidth - 4; };
+  ki.onclick = () => c.scrollBy({ left:-c.clientWidth * .7 }); ka.onclick = () => c.scrollBy({ left:c.clientWidth * .7 });
+  c.onscroll = cek; addEventListener("resize", cek); cek();
+  document.fonts && document.fonts.ready.then(cek);
+});
+gambar();
+{ const a = $("kelas").querySelector('[aria-pressed="true"]'); if (a) $("kelas").scrollLeft = a.offsetLeft - 60; }
+</script>
+</body>
+</html>

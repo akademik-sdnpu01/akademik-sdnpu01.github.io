@@ -25,7 +25,7 @@ const MENU_BAWAAN = [
       { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian per semester", url:"#" },
       { ikon:"lampu",    judul:"RPM",                            ket:"Rencana Pembelajaran Mendalam",      url:"#" },
     ]},
-    { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Materi, soal, dan rubrik", url:"#" },
+    { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Buku siswa dan buku guru", url:"bahan-ajar" },
     { ikon:"berkas",judul:"SK dan Laporan",         ket:"Arsip dokumen akademik",   url:"#" },
   ]},
   { grup:"Hubungi", item:[
