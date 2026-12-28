@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<title>TP dan ATP | SDN Petukangan Utara 01</title>
+<title>TP, ATP, dan KKTP | SDN Petukangan Utara 01</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -114,6 +114,8 @@
   .urut button:disabled { opacity:.25; }
   .tambah { width:100%; background:var(--card); color:var(--aksen); border-radius:14px; padding:.8rem; font-weight:700; margin-bottom:.6rem; }
   .kosong { margin-bottom:.6rem; }
+  .kal { margin:0 0 .5rem; font-size:.95rem; line-height:1.4; }
+  .aturan { margin-bottom:.6rem; } .aturan b { width:4rem; flex:none; font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -121,6 +123,7 @@
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
 <script src="cp-data.js"></script>
+<script src="tp-data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -166,6 +169,12 @@ const daftarTP = () => DATA[S.m + "|" + S.k] || (DATA[S.m + "|" + S.k] = []);
 const semIni = () => daftarTP().filter(x => x.s === S.smt);
 const tulis = () => { simpan("tp_contoh", DATA); simpan("tp_saring", S); };
 
+/* TP siap pakai yang belum ada di daftar semester ini */
+const siap = () => { const ada = new Set(semIni().map(x => x.asal));
+  return ((typeof TP_SIAP !== "undefined" && TP_SIAP[S.m + "|" + S.k]) || []).filter(x => x[0] === S.smt).map(([s, e, t, k]) => ({ s, e, t, k:[...k], asal:"siap|" + t })).filter(x => !ada.has(x.asal)); };
+/* kriteria KKTP; TP lama yang belum punya kriteria diambilkan dari data siap pakai */
+const kriteria = x => x.k || ((((typeof TP_SIAP !== "undefined" && TP_SIAP[S.m + "|" + S.k]) || []).find(y => "siap|" + y[2] === x.asal) || [])[3] || []);
+const ATURAN = typeof KKTP_ATURAN !== "undefined" ? KKTP_ATURAN : [];
 function sumber() {
   const m = mapel(), f = FASE(+S.k);
   if (m.materi) return Object.entries(m.materi).map(([e, v]) => ({ e, butir: v[(S.k - 1) * 2 + (+S.smt - 1)] })).filter(x => x.butir.length);
@@ -176,7 +185,7 @@ const seg = (k, isi) => `<div class="seg">${isi.map(([v, n]) => `<button data-k=
 function kepala() {
   const adaKelas = CP_DATA.filter(m => m.f[FASE(+S.k)]);
   if (!adaKelas.some(m => m.k === S.m)) S.m = adaKelas[0].k;
-  return `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>TP dan ATP</h1><p class="sub">Contoh. Isian hanya tersimpan di perangkat ini.</p>
+  return `<a class="kembali" href="guru">&lsaquo; Ruang Guru</a><h1>TP, ATP, dan KKTP</h1><p class="sub">Contoh. Isian hanya tersimpan di perangkat ini.</p>
   <select class="pilih" id="mapel" aria-label="Mata pelajaran">${adaKelas.map(m => `<option value="${m.k}"${m.k === S.m ? " selected" : ""}>${esc(m.p)}</option>`).join("")}</select>
   <select class="pilih" id="kelas" aria-label="Kelas">${[1,2,3,4,5,6].map(k => `<option value="${k}"${String(k) === S.k ? " selected" : ""}>Kelas ${k} (Fase ${FASE(k)})</option>`).join("")}</select>
   <p class="ket"><a href="bahan-ajar?mapel=${S.m}&kelas=${S.k}" target="_blank" style="color:var(--aksen)">Buka buku ${esc(mapel().n)} kelas ${S.k}</a></p>
@@ -197,7 +206,7 @@ function layar() {
         return `<button class="poin" data-e="${esc(g.e)}" data-b="${esc(b)}" aria-pressed="${a}" ${a ? "disabled" : ""}><i>${a ? "\u2713" : ""}</i><span>${esc(b.replace(/^\u25cf\s*/, ""))}</span></button>`; }).join("")}</div>`).join("") || `<div class="info">CP tidak tersedia.</div>`);
     bawah = `<button class="utama" id="jadikan" disabled>Jadikan TP</button>`;
   } else {
-    h += seg("tab", [["tp", "TP"], ["atp", "ATP (Urutan)"]]);
+    h += seg("tab", [["tp", "TP"], ["atp", "ATP"], ["kktp", "KKTP"]]);
     if (S.tab === "tp") {
       if (L.some(x => !x.cek)) h += `<p class="ket"><b>Draf</b> = belum diperiksa. Ketuk bila sudah sesuai.</p>`;
       h += L.length ? L.map(x => { const awas = SULIT.exec(x.t);
@@ -207,8 +216,18 @@ function layar() {
         ${buka === x.id ? panelKata() : ""}
         <div class="aksi"><button class="ganti">Kata Kerja</button><button class="buang">Hapus</button></div></div>`; }).join("")
         : `<div class="info kosong">Belum ada TP semester ${S.smt}.</div>`;
+      const sp = siap();
+      if (sp.length) h += `<button class="tambah" id="siap">+ Pakai TP Siap Pakai (${sp.length})</button>`;
       h += `<button class="tambah" id="manual">+ Tulis TP Sendiri</button>`;
       bawah = `<button class="utama" id="dari">+ Ambil dari CP</button>`;
+    } else if (S.tab === "kktp") {
+      if (!L.length) h += `<div class="info">Buat TP dulu.</div>`;
+      else {
+        h += `<div class="c aturan">${ATURAN.map(([n, j, t]) => `<div class="row"><b>${esc(n)}</b><span class="nm">${esc(j)}<small>${esc(t)}</small></span></div>`).join("")}</div>`;
+        h += L.map((x, i) => `<div class="kartu tp" data-id="${x.id}"><div class="atas"><span>${i + 1}. ${esc(x.e)}</span></div><p class="kal">${esc(x.t || "(kosong)")}</p>
+          <textarea class="krit" rows="3" aria-label="Kriteria, satu baris satu kriteria" placeholder="Tulis kriteria, satu baris satu kriteria">${esc(kriteria(x).join("\n"))}</textarea></div>`).join("");
+        bawah = `<button class="utama" id="salink">Salin KKTP</button>`;
+      }
     } else {
       h += L.length ? `<div class="c">${L.map((x, i) => `<div class="row urut" data-id="${x.id}"><span class="no">${i + 1}</span><span class="nm">${esc(x.t || "(kosong)")}<small>${esc(x.e)}</small></span>
         <button class="naik" aria-label="Naikkan" ${i ? "" : "disabled"}>\u2191</button><button class="turun" aria-label="Turunkan" ${i < L.length - 1 ? "" : "disabled"}>\u2193</button></div>`).join("")}</div>`
@@ -226,6 +245,7 @@ let nomor = Date.now();
 
 $("isi").addEventListener("input", e => {
   if (e.target.tagName !== "TEXTAREA") return;
+  if (e.target.classList.contains("krit")) { cari(e.target).k = e.target.value.split("\n").map(b => b.trim()).filter(Boolean); tinggi(e.target); return tulis(); }
   const x = cari(e.target), p = e.target.parentNode.querySelector(".awas"), awas = SULIT.exec(e.target.value);
   p.hidden = !awas; if (awas) p.textContent = `Kata "${awas[0]}" sulit dinilai. Ganti kata kerjanya.`;
   x.t = e.target.value; if (x.cek) { x.cek = false; const o = e.target.parentNode.querySelector(".ok"); o.textContent = "Draf"; o.setAttribute("aria-pressed", "false"); }
@@ -241,6 +261,7 @@ $("isi").addEventListener("click", e => {
     const n = document.querySelectorAll('.poin[aria-pressed="true"]:not(:disabled)').length;
     $("jadikan").disabled = !n; $("jadikan").textContent = n ? `Jadikan TP (${n})` : "Jadikan TP"; return;
   }
+  if (b.id === "siap") { siap().forEach(x => daftarTP().push({ id:++nomor, ...x, cek:false })); tulis(); return layar(); }
   if (b.id === "manual") { daftarTP().push({ id:++nomor, s:S.smt, e:"TP Sendiri", t:"Murid mampu ", cek:false }); tulis(); layar(); const t = [...document.querySelectorAll("textarea")].pop(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); return; }
   if (!b.closest("[data-id]")) return;
   const x = cari(b), L = semIni(), semua = daftarTP();
@@ -257,6 +278,10 @@ $("tombol").addEventListener("click", async e => {
   if (b.id === "jadikan") {
     document.querySelectorAll('.poin[aria-pressed="true"]:not(:disabled)').forEach(p => daftarTP().push({ id:++nomor, s:S.smt, e:p.dataset.e, t:draf(p.dataset.e, p.dataset.b), asal:p.dataset.e + "|" + p.dataset.b, cek:false }));
     pilih = false; S.tab = "tp"; tulis(); layar(); scrollTo(0, 0);
+  }
+  if (b.id === "salink") {
+    const teks = `KKTP ${mapel().p}\nKelas ${S.k} Semester ${S.smt}\n\n` + semIni().map((x, i) => `${i + 1}. ${x.t}\n` + kriteria(x).map(k => "   - " + k).join("\n")).join("\n") + "\n\n" + ATURAN.map(a => `${a[0]} = ${a[1]}: ${a[2]}`).join("\n");
+    try { await navigator.clipboard.writeText(teks); b.textContent = "Tersalin \u2713"; setTimeout(() => b.textContent = "Salin KKTP", 1500); } catch (err) { prompt("Salin teks ini:", teks); }
   }
   if (b.id === "salin") {
     if (semIni().some(x => SULIT.test(x.t))) return alert("Masih ada kata yang sulit dinilai. Perbaiki dulu di tab TP.");
