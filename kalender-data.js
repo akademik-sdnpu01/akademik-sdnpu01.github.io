@@ -364,7 +364,8 @@ const KALENDER_BAWAAN = {
    "judul": "Ujian Praktik",
    "ket": "",
    "kategori": "Ujian",
-   "nb": false
+   "nb": false,
+   "kelas": [6]
   },
   {
    "mulai": "2027-05-01",
@@ -396,7 +397,8 @@ const KALENDER_BAWAAN = {
    "judul": "TKA",
    "ket": "",
    "kategori": "Ujian",
-   "nb": false
+   "nb": false,
+   "kelas": [6]
   },
   {
    "mulai": "2027-05-17",
@@ -444,7 +446,8 @@ const KALENDER_BAWAAN = {
    "judul": "Penilaian Sumatif Kelas Akhir",
    "ket": "",
    "kategori": "Ujian",
-   "nb": false
+   "nb": false,
+   "kelas": [6]
   },
   {
    "mulai": "2027-06-01",

@@ -85,7 +85,7 @@ function siapkan(data) {
   (data.agenda || []).forEach(a => {
     const mn = nomor(a.mulai); if (isNaN(mn) || !a.judul || !kat[a.kategori]) return;
     let mx = nomor(a.selesai); if (isNaN(mx) || mx < mn) mx = mn;
-    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true });
+    k.agenda.push({ mn, mx, judul: String(a.judul), ket: String(a.ket || ""), kategori: a.kategori, nb: a.nb === true, kelas: Array.isArray(a.kelas) ? a.kelas : [] });
   });
   k.agenda.sort((a, b) => a.mn - b.mn || a.mx - b.mx);
   K = k; ev = k.agenda;
@@ -108,7 +108,7 @@ function muatLogo() {
 function hitungHariPerPekan(n1, n2) {
   if (isNaN(K.awal) || isNaN(K.akhir) || n2 < K.awal || n1 > K.akhir) return null;
   const libur = ev.filter(e => kat[e.kategori].libur);
-  const tanpa = ev.filter(e => e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori])));
+  const tanpa = ev.filter(e => !e.kelas.length && (e.nb || (kat[e.kategori].kelompok !== "Libur" && !dihitung(kat[e.kategori]))));   // agenda kelas tertentu: kelas lain tetap belajar
   const hw = [0, 0, 0, 0, 0, 0, 0], bw = [0, 0, 0, 0, 0, 0, 0];
   for (let n = Math.max(n1, K.awal); n <= Math.min(n2, K.akhir); n++) {
     const w = dariNomor(n).getUTCDay();
@@ -277,7 +277,7 @@ function buatPdf() {
     doc.setFont(FP, "normal"); doc.setFontSize(7.8);
     const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
     doc.setFont(FP, "normal"); doc.setFontSize(6.4);
-    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : []);
+    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : [], e.kelas.length ? ["Kelas VI saja"] : []);
     doc.setFontSize(7);
     const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
     const tinggiKiri = (tglBaris.length * 3 + 3.4) * sk + 1.1, tinggiKanan = (judulBaris.length * 3.5 + ketBaris.length * 2.8) * sk + 1;

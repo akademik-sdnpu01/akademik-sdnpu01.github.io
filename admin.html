@@ -266,6 +266,10 @@
         <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek bentrok <span id="jadBadge" class="lencana"></span></span></button>
         <div id="jadBentrok" class="ket" style="margin-top:.4rem;font-size:.85rem"></div>
       </div>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek JP <span id="jadJpBadge" class="lencana"></span></span></button>
+        <div id="jadCekJp" class="ket" style="margin-top:.4rem;font-size:.85rem"></div>
+      </div>
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanJad" type="button">Simpan jadwal</button></div>
       <p class="pesan" id="pesanJad" role="status"></p>
       <p style="text-align:center"><button class="bahaya" id="btnJadBawaan" type="button">Kembalikan ke data bawaan</button></p>
@@ -452,6 +456,8 @@
     <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Kosongkan tanggal selesai bila hanya satu hari.</p>
     <label class="f">Kategori<select name="kategori"></select></label>
     <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
+    <label class="f" id="wadahKelas">Berlaku untuk<select name="kelas"><option value="">Semua kelas</option><option value="6">Kelas VI saja (I–V tetap belajar, HBE)</option><option value="1">Kelas I saja (II–VI tetap belajar, HBE)</option></select></label>
+    <p class="ket" id="ketKelas" style="margin:-.5rem 0 .8rem;font-size:.85rem" hidden>Otomatis dari kategorinya.</p>
     <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif, walau kategorinya dihitung.</label>
     <p class="pesan" id="pesanAg" role="status"></p>
     <div class="aksi">
@@ -474,7 +480,7 @@ window.addEventListener("error", function (e) {
 <script src="avatar.js"></script>
 <script src="menu-data.js"></script>
 <script src="kalender-data.js"></script>
-<script src="jadwal-data.js?v=9"></script>
+<script src="jadwal-data.js?v=10"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -976,7 +982,7 @@ function gambarKal() {
     if (b !== bulanSkrg) { if (bulanSkrg) h += "</div></div>"; bulanSkrg = b; const n = kal.agenda.filter(x => x.mulai.slice(0, 7) === b).length;
       h += `<div class="lipat${bulanDibuka.has(b) ? "" : " tutup"}" data-bulan="${esc(b)}"><button type="button" class="judul-lipat bln" aria-expanded="${bulanDibuka.has(b)}"><span>${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)} \u00b7 ${n}</span></button><div class="daftar">`; }
     h += `<button type="button" class="row" data-ag="${i}"><span class="ag-dot" style="background:${esc(warna[a.kategori] || "#8e8e93")}"></span>
-      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · tanpa pembelajaran normal" : ""}</small></span></button>`;
+      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · tanpa pembelajaran normal" : ""}${!katLibur(a.kategori) && kelasAgenda(a, kal.agenda).length ? " · " + namaKelas(kelasAgenda(a, kal.agenda)) : ""}</small></span></button>`;
   });
   $("daftarAgenda").innerHTML = h ? h + "</div></div>" : '<div class="kosong">Belum ada agenda.</div>';
   $("editorKategori").innerHTML = kal.kategori.map((c, i) => `<div class="kartu kat-ed" style="margin-bottom:.6rem">
@@ -1003,11 +1009,20 @@ $("kalAwal").addEventListener("change", () => { if (kal) { kal.awal = $("kalAwal
 $("kalSabtu").addEventListener("change", () => { if (kal) { kal.sabtu = $("kalSabtu").checked; tandaiUbah(true); } });
 $("kalAkhir").addEventListener("change", () => { if (kal) { kal.akhir = $("kalAkhir").value; tandaiUbah(true); } });
 
+const katLibur = n => kal.kategori.some(c => c.nama === n && (c.libur || c.kelompok === "Libur"));          // libur selalu untuk semua kelas
+function aturPilihanKelas() {
+  const f = $("formAgenda"), kat = f.kategori.value, libur = katLibur(kat);
+  const oto = libur ? [] : kelasAgenda({ kategori: kat, mulai: f.mulai.value, selesai: f.selesai.value }, kal.agenda);
+  if (oto.length) f.kelas.value = oto[0]; else if (f.kelas.disabled) f.kelas.value = "";
+  f.kelas.disabled = oto.length > 0; $("wadahKelas").hidden = libur; $("ketKelas").hidden = !oto.length;
+}
+["kategori", "mulai", "selesai"].forEach(n => $("formAgenda")[n].addEventListener("change", aturPilihanKelas));
 function bukaAgenda(i) {
   kalIdx = i; const f = $("formAgenda"), a = i >= 0 ? kal.agenda[i] : { judul: "", mulai: "", selesai: "", kategori: kal.kategori[0].nama, ket: "", nb: false };
   $("agJudul").textContent = i >= 0 ? "Ubah Agenda" : "Tambah Agenda";
   f.kategori.innerHTML = kal.kategori.map(c => `<option>${esc(c.nama)}</option>`).join("");
   ["judul", "mulai", "selesai", "ket", "kategori"].forEach(k => f[k].value = a[k] || ""); f.nb.checked = a.nb === true;
+  f.kelas.value = (a.kelas || [])[0] || ""; aturPilihanKelas();
   $("btnHapusAg").hidden = i < 0; pesan($("pesanAg"), ""); $("dlgAgenda").showModal();
 }
 $("daftarAgenda").addEventListener("click", e => { const b = e.target.closest("[data-ag]"); if (b) bukaAgenda(+b.dataset.ag); });
@@ -1016,6 +1031,7 @@ $("btnBatalAg").onclick = () => $("dlgAgenda").close();
 $("formAgenda").addEventListener("submit", e => {
   e.preventDefault(); const f = e.target;
   const a = { judul: f.judul.value.trim(), mulai: f.mulai.value, selesai: f.selesai.value, kategori: f.kategori.value, ket: f.ket.value.trim(), nb: f.nb.checked };
+  if (f.kelas.value && !f.kelas.disabled && !katLibur(a.kategori)) a.kelas = [+f.kelas.value];
   if (!a.judul) return pesan($("pesanAg"), "Judul wajib diisi.", true);
   if (!a.mulai) return pesan($("pesanAg"), "Tanggal mulai wajib diisi.", true);
   if (a.selesai && a.selesai < a.mulai) return pesan($("pesanAg"), "Tanggal selesai tidak boleh sebelum tanggal mulai.", true);
@@ -1111,11 +1127,41 @@ function jadBentrok() {
   return out;
 }
 function gambarBentrok() {
+  gambarCekJp();
   const o = jadBentrok();
   $("jadBadge").textContent = o.b.length ? o.b.length + " bentrok" : "Aman";
   $("jadBadge").classList.toggle("bahaya2", o.b.length > 0);
   $("jadBentrok").innerHTML = (o.b.length ? "<b>Bentrok</b><br>" + o.b.map(esc).join("<br>") : "Tidak ada bentrok.") + (o.g.length ? `<br><br><b>Kelas berpasangan, guru sama (${o.g.length})</b><br>` + o.g.slice(0, 40).map(esc).join("<br>") + (o.g.length > 40 ? "<br>..." : "") : "");
 }
+/* Peringatan JP yang tidak sesuai struktur kurikulum (tidak menghalangi simpan) */
+let jpSalah = 0;
+function gambarCekJp() {
+  if (typeof cekJP !== "function") return;
+  const a = cekJP(jad).filter(x => x.selisih);
+  jpSalah = a.length;
+  $("jadJpBadge").textContent = a.length ? a.length + " tidak sesuai" : "Sesuai";
+  $("jadJpBadge").classList.toggle("bahaya2", a.length > 0);
+  $("jadCekJp").innerHTML = a.length ? a.map(x => {
+    const k = x.rombel + "|" + x.kode, c = catatanJp[k];
+    return `<div style="display:flex;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid rgba(128,128,128,.18)"><span style="flex:1;min-width:0">${esc(x.rombel)} ${esc(x.kode)}: <b>${x.ada} JP</b> (${x.maks ? "maksimal" : "aturan"} ${x.aturan})${c ? `<br><small>Catatan: ${esc(c.t)}${c.jp !== x.ada ? " (ditulis saat " + c.jp + " JP)" : ""}</small>` : ""}</span><button type="button" class="ik" data-cjp="${esc(k)}" data-jp="${x.ada}">${c ? "Ubah" : "+ Catatan"}</button></div>`;
+  }).join("") : "JP semua mapel sesuai.";
+}
+let catatanJp = {};
+async function muatCatatanJp() {
+  try { catatanJp = (await api("admincatatanjp")).catatan || {}; gambarCekJp(); } catch (e) {}
+}
+$("jadCekJp").addEventListener("click", async e => {
+  const b = e.target.closest("[data-cjp]"); if (!b || !jad) return;
+  const k = b.dataset.cjp, [rombel, kode] = k.split("|"), lama = catatanJp[k];
+  const teks = prompt("Catatan " + rombel + " " + kode + " (kosongkan untuk menghapus)", lama ? lama.t : "");
+  if (teks === null) return;
+  b.disabled = true;
+  try {
+    const j = await api("adminsimpancatatanjp", { rombel, kode, teks, jp: +b.dataset.jp });
+    if (j.catatan) catatanJp[k] = j.catatan; else delete catatanJp[k];
+    gambarCekJp();
+  } catch (err) { alert(err.message); b.disabled = false; }
+});
 let jadSinkron = false, jadKd = new Set();
 function gambarJad() {
   if (!jadR || jad.rombel.indexOf(jadR) < 0) jadR = jad.rombel[0];
@@ -1441,7 +1487,7 @@ async function muatJadwal() {
   try {
     const j = await api("jadwal");
     jad = j.data && Array.isArray(j.data.rombel) ? j.data : salin(JADWAL_BAWAAN);
-    gambarJad(); jadDimuat = true;
+    gambarJad(); jadDimuat = true; muatCatatanJp();
     if (jadSinkron) tandaiJad(true); else pesan($("pesanJad"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan jadwal.");
   } catch (e) { pesan($("pesanJad"), e.message, true); }
 }
@@ -1541,7 +1587,7 @@ $("btnSimpanJad").onclick = async () => {
   try {
     const j = await api("simpanjadwal", { jadwal: jad });
     jad = j.data; gambarJad(); jadUbah = false; if (jadSinkron) tandaiJad(true);
-    pesan($("pesanJad"), "Tersimpan."); $("pesanJad").classList.remove("belum-simpan");
+    pesan($("pesanJad"), "Tersimpan." + (jpSalah ? " Perhatikan: " + jpSalah + " JP tidak sesuai aturan (lihat Cek JP)." : "")); $("pesanJad").classList.remove("belum-simpan");
   } catch (e) { pesan($("pesanJad"), e.message, true); }
   $("btnSimpanJad").disabled = false;
 };

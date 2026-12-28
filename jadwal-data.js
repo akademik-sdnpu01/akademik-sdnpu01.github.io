@@ -49,3 +49,32 @@ function terapDataGuru(j, daftar) {
   }
   return { ubah, wali, kode };
 }
+
+/* ---------- Cek JP: struktur kurikulum SD (Permendikdasmen 13/2025), JP intrakurikuler per TAHUN.
+   Per pekan = JP tahun : 36 (kelas VI : 32). Muatan lokal (PLBJ) hanya dibatasi maksimal 2 JP sepekan.
+   KKA mapel pilihan (kelas V dan VI): tidak ditandai bila memang tidak ada di jadwal. ---------- */
+const JP_ATURAN = {
+  1: { PA:108, PP:144, BIN:252, MTK:144, PJOK:108, SR:108 },
+  2: { PA:108, PP:144, BIN:288, MTK:180, PJOK:108, SR:108 },
+  3: { PA:108, PP:144, BIN:216, MTK:180, IPAS:180, PJOK:108, SR:108, BIG:72 },
+  4: { PA:108, PP:144, BIN:216, MTK:180, IPAS:180, PJOK:108, SR:108, BIG:72 },
+  5: { PA:108, PP:144, BIN:216, MTK:180, IPAS:180, PJOK:108, SR:108, BIG:72, KKA:72 },
+  6: { PA:96, PP:128, BIN:192, MTK:160, IPAS:160, PJOK:96, SR:96, BIG:64, KKA:64 }
+};
+/* Hasil: [{ rombel, kode, ada, aturan, selisih, maks }] ; ada dan aturan dalam JP per pekan */
+function cekJP(j) {
+  const hasil = [];
+  j.rombel.forEach(r => {
+    const tk = RM_[String(r).split("-")[0]], A = JP_ATURAN[tk]; if (!A) return;
+    const ada = {};
+    Object.keys(j.sel).forEach(h => (j.sel[h][r] || []).forEach(k => { if (k) ada[k] = (ada[k] || 0) + 1; }));
+    j.mapel.filter(m => m.jenis === "mapel").forEach(m => {
+      const k = m.kode, n = ada[k] || 0;
+      if (k === "PLBJ") return hasil.push({ rombel: r, kode: k, ada: n, aturan: 2, selisih: Math.max(0, n - 2), maks: true });
+      if (!A[k] || (k === "KKA" && !n)) return;
+      const a = A[k] / (tk === 6 ? 32 : 36);
+      hasil.push({ rombel: r, kode: k, ada: n, aturan: a, selisih: n - a, maks: false });
+    });
+  });
+  return hasil;
+}
