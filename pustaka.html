@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Pustaka Kurikulum | SDN Petukangan Utara 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --isian:#e3e3e8; --bulat:#f2f2f7; --teks:#000; --teks2:#6c6c70; --pisah:#e5e5ea; --aksen:#0a5bd8; --merah:#e5484d; --hijau:#30a14e; --ubah:#fff7e6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --isian:#2c2c2e; --bulat:#2c2c2e; --teks:#fff; --teks2:#9a9aa0; --pisah:#2c2c2e; --aksen:#3d8bf5; --ubah:#2b2416; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--teks); min-height:100vh; -webkit-font-smoothing:antialiased;
+    font-family:"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    padding:calc(.8rem + env(safe-area-inset-top)) 0 calc(6.5rem + env(safe-area-inset-bottom)); }
+  .kolom { width:min(92%, 30rem); margin:0 auto; }
+  button, input, select { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; padding:0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+  .kembali { color:var(--aksen); text-decoration:none; font-size:1rem; display:inline-block; padding:.4rem 0; }
+  h1 { margin:.3rem 0 .1rem; font-size:1.75rem; letter-spacing:-.02em; }
+  .sub { color:var(--teks2); margin:0 0 .9rem; font-size:.9rem; }
+  .seg { display:flex; background:var(--isian); border-radius:10px; padding:2px; margin-bottom:.6rem; }
+  .seg button { flex:1; padding:.4rem; font-size:.85rem; border-radius:8px; }
+  .seg button[aria-pressed="true"] { background:var(--card); font-weight:700; }
+  .pilih { width:100%; border:0; background:var(--card); border-radius:12px; padding:.75rem .8rem; margin-bottom:.5rem; font-weight:700; }
+  .cari { width:100%; border:0; background:var(--isian); border-radius:12px; padding:.7rem .8rem; margin-bottom:.5rem; }
+  .geser { position:relative; margin-bottom:.5rem; }
+  .chips { display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
+  .chips::-webkit-scrollbar { display:none; }
+  .geser > button { position:absolute; top:0; bottom:0; width:3.4rem; display:flex; align-items:center; font-size:1.5rem; line-height:1; font-weight:700; color:var(--aksen); }
+  .geser > button[hidden] { display:none; }
+  .geser > .ki { left:0; justify-content:flex-start; padding-left:.15rem; background:linear-gradient(90deg,var(--bg) 35%,transparent); }
+  .geser > .ka { right:0; justify-content:flex-end; padding-right:.15rem; background:linear-gradient(270deg,var(--bg) 35%,transparent); }
+  .chips button { flex:none; background:var(--card); border-radius:999px; padding:.4rem .8rem; font-size:.82rem; }
+  .chips button[aria-pressed="true"] { background:var(--aksen); color:#fff; font-weight:700; }
+  [hidden] { display:none !important; }
+  h1 { font-size:1.6rem; }
+  .info { background:var(--card); border-radius:14px; padding:1rem; color:var(--teks2); text-align:center; font-size:.92rem; }
+  .pesan { margin:1rem .2rem; font-size:.8rem; color:var(--teks2); text-align:center; }
+  .kolom { width:min(92%, 44rem); }
+  h2 { font-size:1rem; margin:1.1rem .1rem .5rem; }
+  .rak { display:grid; grid-template-columns:repeat(auto-fill, minmax(6.2rem, 1fr)); gap:.9rem .7rem; }
+  .bk { display:block; text-align:left; font-size:.78rem; line-height:1.3; min-width:0; }
+  .bk img, .atas img { display:block; width:100%; height:auto; aspect-ratio:151/212; object-fit:cover; object-position:top; border-radius:8px; background:var(--isian); box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .bk b { display:block; margin-top:.4rem; }
+  .bk span { color:var(--teks2); }
+  dialog { border:0; padding:0; color:var(--teks); background:var(--bg); width:min(100%, 30rem); max-width:none; max-height:88vh; margin:auto auto 0; border-radius:18px 18px 0 0; overflow:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .lembar { padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); }
+  .atas { display:flex; gap:.9rem; align-items:flex-start; }
+  .atas img { width:7rem; flex:none; }
+  .atas h2 { margin:.1rem 0 .3rem; font-size:1.1rem; line-height:1.3; }
+  .atas p { margin:0; color:var(--teks2); font-size:.85rem; }
+  .atas div { flex:1; min-width:0; }
+  .tutup { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; background:var(--isian); font-size:1.2rem; line-height:1; }
+  .tmb { display:grid; gap:.5rem; margin:1rem 0 .2rem; }
+  .tmb a { display:block; text-align:center; text-decoration:none; border-radius:14px; padding:.8rem; font-weight:700; background:var(--card); color:var(--aksen); }
+  .tmb a.utama { background:var(--aksen); color:#fff; }
+  .isi { list-style:none; margin:0; padding:0; background:var(--card); border-radius:14px; }
+  .isi li { display:flex; gap:.6rem; padding:.6rem .8rem; border-top:1px solid var(--pisah); font-size:.9rem; line-height:1.35; }
+  .isi li:first-child { border-top:0; }
+  .isi i { font-style:normal; color:var(--teks2); width:1.2rem; flex:none; font-size:.82rem; }
+  .isi small { display:block; color:var(--teks2); font-size:.78rem; margin-top:.1rem; }
+  @media (min-width:36rem) { dialog { margin:auto; border-radius:18px; } }
+  .bk svg, .atas svg { display:block; width:100%; height:auto; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .atas svg { width:7rem; flex:none; }
+  .bk { align-self:start; }
+  .catat { margin:.9rem 0 0; font-size:.88rem; line-height:1.45; }
+</style>
+</head>
+<body>
+<main class="kolom" id="isi"></main>
+<dialog id="dlg" aria-label="Rincian dokumen"><div class="lembar" id="lembar"></div></dialog>
+
+<script src="pustaka-data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dariRG = new URLSearchParams(location.search).get("dari") === "guru";
+let jenis = "", cari = "";
+const DOK = PUSTAKA.flatMap((g, i) => g.isi.map((d, j) => ({ ...d, g, id:i + "-" + j })));
+
+/* cover digambar sendiri, jadi tidak perlu mengunggah file gambar */
+const cover = d => {
+  const baris = d.sampul.map((t, i) => `<text x="12" y="${92 + i * 21}" font-size="${d.kecil ? 15 : 18}" font-weight="700">${esc(t)}</text>`).join("");
+  return `<svg viewBox="0 0 151 212" role="img" aria-label="${esc(d.judul)}" fill="#fff" font-family="Roboto, sans-serif"><rect width="151" height="212" fill="${d.g.warna}"/><circle cx="135" cy="12" r="56" fill="#fff" opacity=".1"/><circle cx="135" cy="12" r="34" fill="#fff" opacity=".1"/><rect width="5" height="212" fill="#000" opacity=".2"/><text x="12" y="24" font-size="10" font-weight="700" opacity=".85">${esc(d.g.pendek)}</text>${baris}<rect x="12" y="178" width="26" height="3" opacity=".7"/><text x="12" y="197" font-size="11">${esc(d.th)}</text></svg>`;
+};
+
+const geser = `<div class="geser"><div class="chips" id="jenis" role="group">${[["", "Semua"], ...PUSTAKA.map(g => [g.k, g.nama])].map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === ""}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke kanan">\u203a</button></div>`;
+$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Pustaka Kurikulum</h1><p class="sub">Ketuk cover untuk membuka dokumen.</p>
+  <input class="cari" id="cari" type="search" placeholder="Cari, mis. asesmen" aria-label="Cari dokumen">
+  ${geser}<div id="hasil"></div>`;
+
+function gambar() {
+  $("jenis").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === jenis));
+  const L = DOK.filter(d => (!jenis || d.g.k === jenis) && (!cari || cari.split(/\s+/).every(w => [d.judul, d.ket, d.g.nama].join(" ").toLowerCase().includes(w))));
+  $("hasil").innerHTML = PUSTAKA.map(g => {
+    const x = L.filter(d => d.g === g);
+    return x.length ? `<h2>${esc(g.nama)}</h2><div class="rak">${x.map(d => `<button class="bk" data-id="${d.id}">${cover(d)}<b>${esc(d.judul)}</b></button>`).join("")}</div>` : "";
+  }).join("") || `<div class="info">Tidak ada dokumen yang cocok.</div>`;
+}
+$("cari").oninput = e => { cari = e.target.value.trim().toLowerCase(); gambar(); };
+$("jenis").onclick = e => { const b = e.target.closest("button"); if (b) { jenis = b.dataset.v; gambar(); } };
+$("hasil").onclick = e => {
+  const t = e.target.closest(".bk"); if (!t) return;
+  const d = DOK.find(x => x.id === t.dataset.id);
+  $("lembar").innerHTML = `<div class="atas">${cover(d)}<div><h2>${esc(d.judul)}</h2><p>${esc(d.g.nama)} \u00b7 ${esc(d.th)}</p></div><button class="tutup" aria-label="Tutup">\u00d7</button></div>
+    <p class="catat">${esc(d.ket)}</p>
+    <div class="tmb">${d.buka.map(([n, u], i) => `<a class="${i ? "" : "utama"}" href="${esc(u === "cp" && dariRG ? "cp?dari=guru" : u)}"${u.startsWith("https:") ? ' target="_blank" rel="noopener"' : ""}>${esc(n)}</a>`).join("")}</div>`;
+  $("dlg").showModal(); $("dlg").scrollTop = 0;
+};
+$("dlg").onclick = e => { if (e.target === $("dlg") || e.target.closest(".tutup")) $("dlg").close(); };
+
+/* panah geser hanya muncul bila ada pilihan yang terpotong */
+document.querySelectorAll(".geser").forEach(g => {
+  const c = g.firstElementChild, [ki, ka] = g.querySelectorAll(":scope > button");
+  const cek = () => { ki.hidden = c.scrollLeft < 4; ka.hidden = c.scrollLeft > c.scrollWidth - c.clientWidth - 4; };
+  ki.onclick = () => c.scrollBy({ left:-c.clientWidth * .7 }); ka.onclick = () => c.scrollBy({ left:c.clientWidth * .7 });
+  c.onscroll = cek; addEventListener("resize", cek); cek();
+  document.fonts && document.fonts.ready.then(cek);
+});
+gambar();
+</script>
+</body>
+</html>
