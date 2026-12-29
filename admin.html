@@ -351,6 +351,12 @@
         <div class="aksi"><button type="button" id="btnSinkronHE">Sinkronkan ke Spreadsheet</button> <button type="button" id="btnCsvHE">Unduh CSV per Tanggal</button></div>
         <p class="pesan" id="pesanHE" role="status"></p>
       </div>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Kalender HP Guru</span></button>
+        <p class="ket" style="margin:.3rem 0 .7rem">Otomatis ikut berubah saat kalender disimpan.</p>
+        <div class="aksi"><button type="button" id="btnGcal">Sinkronkan Sekarang</button></div>
+        <p class="pesan" id="pesanGcal" role="status"></p>
+      </div>
       <div class="simpanbar">
       <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan Kalender</button></div>
       <p class="pesan" id="pesanKal" role="status"></p>
@@ -1123,9 +1129,15 @@ $("btnSimpanKal").onclick = async () => {
   try {
     const j = await api("simpankalender", { kalender: kal });
     kal = j.data; urutkanKal(); gambarKal(); kalUbah = false;
-    pesan($("pesanKal"), "Tersimpan."); $("pesanKal").classList.remove("belum-simpan");
+    pesan($("pesanKal"), j.kalenderHP === false ? "Tersimpan, tetapi Kalender HP gagal diperbarui." : "Tersimpan.", j.kalenderHP === false); $("pesanKal").classList.remove("belum-simpan");
   } catch (e) { pesan($("pesanKal"), e.message, true); }
   $("btnSimpanKal").disabled = false;
+};
+$("btnGcal").onclick = async () => {
+  $("btnGcal").disabled = true; pesan($("pesanGcal"), "Menyinkronkan...");
+  try { const j = await api("sinkrongcal"); pesan($("pesanGcal"), "Selesai: " + j.baru + " ditambah, " + j.hapus + " dihapus."); }
+  catch (e) { pesan($("pesanGcal"), e.message, true); }
+  $("btnGcal").disabled = false;
 };
 $("btnSinkronHE").onclick = async () => {
   $("btnSinkronHE").disabled = true; pesan($("pesanHE"), "Menulis ke Spreadsheet...");

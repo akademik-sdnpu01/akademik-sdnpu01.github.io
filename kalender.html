@@ -120,6 +120,9 @@
   .kosong { text-align:center; color:var(--teks2); padding:1.6rem 1rem; font-size:.95rem; }
   .pesan { color:var(--teks2); font-size:.85rem; margin:.8rem .3rem 0; text-align:center; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
+  .hp { margin-top:1.2rem; text-align:center; }
+  .hp p { margin:0 0 .5rem; font-weight:700; }
+  .hp a { display:inline-block; margin:.25rem; padding:.65rem 1.1rem; border-radius:99px; border:1px solid rgba(128,128,128,.35); color:inherit; text-decoration:none; font-size:.92rem; }
   [hidden] { display:none !important; }
   @media (prefers-reduced-motion: reduce) { .row { transition:none; } }
 </style>
@@ -152,6 +155,7 @@
   <p class="info" id="infoHari"></p>
   <div class="daftar" id="daftar"></div>
   <p class="pesan" id="pesan" role="status"></p>
+  <div class="hp" id="hp" hidden><p>Tambahkan ke Kalender HP</p><a id="hpAndroid" target="_blank" rel="noopener">Android</a><a id="hpIphone">iPhone</a></div>
 
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.008</footer>
 </div>
@@ -348,6 +352,13 @@ const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.
   if (awal) pakai(awal, true);
   else { $("sub").textContent = ""; $("pesan").textContent = "File kalender-data.js belum ada di GitHub."; }
   if (typeof API_URL === "undefined" || !API_URL) return;
+  fetch(API_URL + "?aksi=gcal").then(r => r.json()).then(j => {
+    const id = j && j.ok && j.data && String(j.data.id || "");
+    if (!id || id.indexOf("@") < 0) return;
+    $("hpAndroid").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(id);
+    $("hpIphone").href = "webcal://calendar.google.com/calendar/ical/" + encodeURIComponent(id) + "/public/basic.ics";
+    $("hp").hidden = false;
+  }).catch(() => {});
   try {
     const r = await fetch(API_URL + "?aksi=kalender"), j = await r.json();
     if (j.ok && valid(j.data)) {
