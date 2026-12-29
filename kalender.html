@@ -56,7 +56,7 @@
 
   .kartu { background:var(--card); border-radius:16px; padding:.8rem .7rem .9rem; }
   .kepala { display:flex; align-items:center; gap:.4rem; padding:0 .2rem .6rem; }
-  .tengah { flex:1; text-align:center; display:grid; justify-items:center; }
+  .tengah { flex:1; text-align:center; }
   .kepala h2 { margin:0; font-size:1.2rem; font-weight:650; letter-spacing:-.01em; }
   .nav { width:38px; height:38px; flex:none; border:0; border-radius:50%; background:var(--aksen-lembut); color:var(--aksen);
     display:grid; place-items:center; cursor:pointer; padding:0; }
@@ -96,7 +96,7 @@
   .tot { grid-column:7; display:grid; place-items:center; border-radius:10px; min-height:2.2rem; font-size:1.1rem; font-weight:800; }
   .tot.he { background:color-mix(in srgb, var(--heB) 26%, transparent); color:var(--heT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--heB) 40%, transparent); }
   .tot.hbe2 { background:color-mix(in srgb, var(--hbB) 27%, transparent); color:var(--hbT); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--hbB) 42%, transparent); }
-  .hr { border:0; background:transparent; color:var(--aksen); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; padding:.1rem .4rem; border-radius:8px; }
+  .hr { position:fixed; z-index:20; right:max(1rem, calc(50% - 17rem)); bottom:calc(2rem + env(safe-area-inset-bottom)); box-sizing:border-box; width:52px; height:52px; padding:0; border:0; border-radius:50%; background:#0a66d6; color:#fff; font:inherit; font-size:1.3rem; line-height:1; font-weight:700; font-variant-numeric:tabular-nums; display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.28); cursor:pointer; }
   .legenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin:.9rem .3rem 0; font-size:.78rem; color:var(--teks2); }
   .legenda span { display:inline-flex; align-items:center; gap:.3rem; }
   .legenda i { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; }
@@ -123,6 +123,7 @@
   .hp { margin-top:1.2rem; text-align:center; }
   .hp p { margin:0 0 .5rem; font-weight:700; }
   .hp a { display:inline-block; margin:.25rem; padding:.65rem 1.1rem; border-radius:99px; border:1px solid rgba(128,128,128,.35); color:inherit; text-decoration:none; font-size:.92rem; }
+  footer { padding-bottom:5.5rem; }
   [hidden] { display:none !important; }
   @media (prefers-reduced-motion: reduce) { .row { transition:none; } }
 </style>
@@ -143,7 +144,7 @@
   <section class="kartu" aria-label="Kalender Bulanan">
     <div class="kepala">
       <button class="nav" id="btnPrev" type="button" aria-label="Bulan Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari Ini</button></div>
+      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2></div>
       <button class="nav" id="btnNext" type="button" aria-label="Bulan Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="minggu" aria-hidden="true"><span class="merah">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span></div>
@@ -156,6 +157,8 @@
   <div class="daftar" id="daftar"></div>
   <p class="pesan" id="pesan" role="status"></p>
   <div class="hp" id="hp" hidden><p>Tambahkan ke Kalender HP</p><a id="hpAndroid" target="_blank" rel="noopener">Android</a><a id="hpIphone">iPhone</a></div>
+
+  <button class="hr" id="btnHariIni" type="button" title="Hari Ini"></button>
 
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.008</footer>
 </div>
@@ -272,6 +275,8 @@ function gambarGrid() {
       <span class="n">${d}</span><span class="titik">${warnaTitik.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`;
   }
   $("grid").innerHTML = h;
+  const tgl = dariNomor(nomorHariIni()).getUTCDate();
+  $("btnHariIni").textContent = tgl; $("btnHariIni").setAttribute("aria-label", "Ke Hari Ini, tanggal " + tgl);
   const hr = hitungHari(n1, n1 + jml - 1);
   const pita = a => [1, 2, 3, 4, 5].map(w => `<span>${a[w]}</span>`).join("");
   $("hbe").innerHTML = hr == null ? "" :
@@ -335,7 +340,7 @@ $("grid").addEventListener("click", e => {
 });
 $("btnPrev").onclick = () => geser(-1);
 $("btnNext").onclick = () => geser(1);
-$("btnHariIni").onclick = keHariIni;
+$("btnHariIni").onclick = () => { keHariIni(); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
 /* Muat: cache/bawaan dulu agar langsung tampil, lalu data terbaru dari spreadsheet */
 function pakai(data, awal) {
