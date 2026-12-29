@@ -143,15 +143,15 @@
 <main class="kolom" id="isi"></main>
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
-<script src="cp-data.js"></script>
-<script src="tp-data.js"></script>
+<script src="cp-data.js?v=2"></script>
+<script src="tp-data.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const FASE = k => "AABBCC"[k - 1];
-const WARNA = { PA:"#3CC46E", PAK:"#F6E7C1", PP:"#C4C9D1", BIN:"#FFE326", MTK:"#6E9BFF", BIG:"#C692F5", IPAS:"#ADDF55", SR:"#FFADD6", PJOK:"#A6ECFF", KKA:"#2FD9C3" };
+const WARNA = { PA:"#3CC46E", PAK:"#F6E7C1", PP:"#C4C9D1", BIN:"#FFE326", MTK:"#6E9BFF", BIG:"#C692F5", IPAS:"#ADDF55", SR:"#FFADD6", PJOK:"#A6ECFF", KKA:"#2FD9C3", PLBJ:"#FFA02E" };
 const warnaM = k => WARNA[k] || "#C4C9D1";
 const ikon = m => m.k === "PA" ? "PAI" : (m.n.length <= 4 ? m.n : m.k);
 const KATA = [
@@ -213,7 +213,7 @@ function kepala() {
   return `<a class="kembali" href="${new URLSearchParams(location.search).get("dari") === "guru" ? 'guru">&lsaquo; Ruang Guru' : './">&lsaquo; Beranda'}</a><h1>TP, ATP, dan KKTP</h1><p class="sub">Tersimpan di Perangkat Ini</p>
   <button class="mapel" id="mapel" style="--w:${warnaM(m.k)}"><span class="ik">${esc(ikon(m))}</span><b>${esc(m.p)}</b><span class="ganti2">Ganti</span></button>
   <div class="kelas">${[1,2,3,4,5,6].map(k => `<button data-k="k" data-v="${k}" aria-pressed="${String(k) === S.k}">Kelas<b>${k}</b></button>`).join("")}</div>
-  <div class="alat">${seg("smt", [["1", "Semester 1"], ["2", "Semester 2"]])}<a href="bahan-ajar?mapel=${S.m}&kelas=${S.k}" target="_blank">Buka Buku</a></div>`;
+  <div class="alat">${seg("smt", [["1", "Semester 1"], ["2", "Semester 2"]])}${S.m === "PLBJ" ? "" : `<a href="bahan-ajar?mapel=${S.m}&kelas=${S.k}" target="_blank">Buka Buku</a>`}</div>`;
 }
 /* lembar pilihan dari bawah: daftar [{ isi, pilih, aktif }] */
 function lembar(judul, opsi) {

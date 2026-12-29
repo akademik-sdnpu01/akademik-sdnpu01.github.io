@@ -858,5 +858,230 @@ const CP_DATA = [
     }
    ]
   }
+ },
+ {
+  "k": "PLBJ",
+  "n": "PLBJ",
+  "p": "Pendidikan Lingkungan dan Budaya Jakarta",
+  "sk": "Keputusan Kepala Dinas Pendidikan DKI Jakarta e-0103 Tahun 2023",
+  "f": {
+   "A": [
+    {
+     "e": "Seni Budaya Betawi dan Jakarta",
+     "t": "Peserta didik mengenal keragaman gambar ondel-ondel, menyanyi dan menari lagu hompimpa dan lenggang kangkung. Mereka dapat melaksanakan dan memahami aturan permainan pong-pong balong, tepuk nyamuk, damdas tiga batu, dan dampu bulan. Peserta didik dapat mengidentifikasi dan mengomunikasikan keragaman kuliner Betawi serta membuat karya dari bahan alam."
+    },
+    {
+     "e": "Sains dan Teknologi",
+     "t": "Peserta didik mengenal jenis transportasi dan angkutan massal serta mengenal jenis-jenis alat komunikasi dan penggunaannya."
+    },
+    {
+     "e": "Lingkungan Hidup Jakarta",
+     "t": "Peserta didik memahami bahaya banjir dan kebakaran serta cara penanggulangannya. Mereka dapat memahami rumah sehat, posyandu, dan lingkungan yang sehat."
+    },
+    {
+     "e": "Wisata Jakarta",
+     "t": "Peserta didik dapat menjelaskan manfaat fasilitas umum (halte) sebagai keamanan pengguna jalan raya. Mereka dapat mengenal jenis-jenis taman bermain dan fasilitas umum (taman kota) di Jakarta serta cara pemeliharaannya dengan mandiri, tanggung jawab, jujur, berani, kerja keras, dan percaya diri sebagai bentuk dari keberanian dalam bersikap."
+    }
+   ],
+   "B": [
+    {
+     "e": "Seni Budaya Betawi dan Jakarta",
+     "t": "Peserta didik mengenal keragaman seni budaya Betawi dan budaya Jakarta dengan menyanyi dan menari lagu kicir-kicir, jali-jali, dan pertunjukan tanjidor. Peserta didik dapat menggambar ragam kepala ondel-ondel, membuat lampion, dan membuat cendera mata ondel-ondel. Mereka dapat mengidentifikasi dan membuat kuliner Betawi (asinan/gado-gado). Peserta didik dapat mengenal rumah Betawi beserta ornamennya. Mereka dapat mengenal dan mewarnai batik asli Betawi. Peserta didik dapat mempraktikkan permainan rakyat Betawi berupa damdas 16 batu, ular kelabang, kuda bisik, dan cici putri. Mereka dapat mengenal seni budaya maen pukul jurus satu dan dua."
+    },
+    {
+     "e": "Sains dan Teknologi",
+     "t": "Peserta didik dapat mengenal perkembangan alat transportasi dan menceritakan pengalaman menggunakannya. Mereka dapat memahami alat komunikasi yang berkembang di Jakarta. Mereka dapat memahami bahaya gempa bumi serta cara penanggulangannya."
+    },
+    {
+     "e": "Lingkungan Hidup Jakarta",
+     "t": "Peserta didik dapat mengenal dan mengidentifikasi program sekolah sehat dan program penghijauan di Jakarta. Mereka dapat memahami jenis-jenis jenjang sekolah, serta keselamatan berlalu lintas di Jakarta."
+    },
+    {
+     "e": "Wisata Jakarta",
+     "t": "Peserta didik dapat mengenal tempat wisata di Jakarta, wabah penyakit, serta memahami sistem penghijauan kota melalui tabulampot."
+    }
+   ],
+   "C": [
+    {
+     "e": "Seni Budaya Betawi dan Jakarta",
+     "t": "Peserta didik dapat menyanyi dan menari lagu sirih kuning dan ondel-ondel. Mereka dapat membuat cendera mata replika Monas dan maket rumah Betawi. Peserta didik dapat mengenal dan mementaskan pertunjukan gambang kromong dan palang pintu. Mereka dapat mengidentifikasi dan membuat minuman khas Jakarta (bir pletok/selendang mayang). Peserta didik dapat memahami asal usul nama tugu dan kampung/jalan di Jakarta. Mereka dapat menggambar dan membuat ragam batik Betawi dengan rasa tanggung jawab, disiplin, berani, adil, dan gigih. Peserta didik dapat mengenal seni bela diri maen pukul jurus tiga, empat, lima, dan enam. Mereka dapat mengenal dan mempraktikkan permainan rakyat Betawi (bentengan/tak kadal lobang/galasin/dampu bulan)."
+    },
+    {
+     "e": "Sains dan Teknologi",
+     "t": "Peserta didik mengenal fasilitas umum transportasi (stasiun, bandara, terminal, dan pelabuhan), fasilitas jalan tol, transportasi Lintas Raya Terpadu (LRT), Moda Raya Terpadu (MRT), dan Kereta Cepat Whoosh."
+    },
+    {
+     "e": "Lingkungan Hidup Jakarta",
+     "t": "Peserta didik dapat mengenal dan mengidentifikasi sistem penghijauan hidroponik dan tanaman khas yang ada di Jakarta."
+    },
+    {
+     "e": "Wisata Jakarta",
+     "t": "Peserta didik dapat mengenal wisata budaya dan religi."
+    }
+   ]
+  },
+  "materi": {
+   "Seni Budaya Betawi dan Jakarta": [
+    [
+     "Gambar Ondel-Ondel",
+     "Lagu dan Tari Hompimpa",
+     "Permainan Pong-Pong Balong dan Tepuk Nyamuk",
+     "Kuliner Khas Betawi (Makanan Ringan)"
+    ],
+    [
+     "Rante-Rante",
+     "Gigi Balang"
+    ],
+    [
+     "Lagu dan Tari Lenggang Kangkung",
+     "Permainan Damdas Tiga Batu dan Dampu Bulan",
+     "Membuat Ondel-Ondel",
+     "Minuman Khas Betawi"
+    ],
+    [
+     "Membuat Kembang Kelapa",
+     "Langkan"
+    ],
+    [
+     "Lagu dan Tari Kicir-Kicir",
+     "Ragam Kepala Ondel-Ondel",
+     "Hasil Karya Lampion",
+     "Kuliner Khas Betawi (Asinan Betawi)",
+     "Ornamen Betawi (Jendela dan Pintu)",
+     "Permainan Damdas 16 Batu dan Ular Kelabang"
+    ],
+    [],
+    [
+     "Lagu dan Tari Jali-Jali",
+     "Cendera Mata Boneka Ondel-Ondel",
+     "Tanjidor",
+     "Kuliner Khas Betawi (Gado-Gado)",
+     "Ornamen Betawi (Rumah Betawi)",
+     "Permainan Kuda Bisik dan Cici Putri",
+     "Maen Pukul Jurus Satu dan Dua"
+    ],
+    [
+     "Mewarnai Motif Batik Betawi"
+    ],
+    [
+     "Lagu dan Tari Sirih Kuning",
+     "Cendera Mata Replika Monas",
+     "Pertunjukan Gambang Kromong",
+     "Minuman Bir Pletok",
+     "Asal-Usul Nama Tugu di Jakarta",
+     "Ragam Batik Betawi"
+    ],
+    [
+     "Maen Pukul Jurus Tiga dan Empat",
+     "Permainan Bentengan dan Tak Kadal Lobang"
+    ],
+    [
+     "Lagu dan Tari Ondel-Ondel",
+     "Maket Rumah Betawi",
+     "Palang Pintu",
+     "Minuman Selendang Mayang",
+     "Asal-Usul Nama Kampung dan Jalan di Jakarta",
+     "Ragam Batik Betawi"
+    ],
+    [
+     "Maen Pukul Jurus Lima dan Enam",
+     "Permainan Galasin dan Dampu Bulan"
+    ]
+   ],
+   "Sains dan Teknologi": [
+    [
+     "Alat Transportasi di Jakarta"
+    ],
+    [],
+    [
+     "Alat Komunikasi"
+    ],
+    [
+     "Transportasi"
+    ],
+    [],
+    [
+     "Alat Transportasi di Jakarta",
+     "Alat Komunikasi di Jakarta",
+     "Bahaya Gempa Bumi"
+    ],
+    [],
+    [
+     "Perkembangan Transportasi di Jakarta"
+    ],
+    [],
+    [
+     "Transjakarta, JakLingko, dan Transportasi Online",
+     "Stasiun, Bandara, Terminal, Pelabuhan, dan Jalan Tol"
+    ],
+    [],
+    [
+     "LRT, MRT, dan Kereta Cepat Whoosh",
+     "Rumah Sakit Umum Daerah"
+    ]
+   ],
+   "Lingkungan Hidup Jakarta": [
+    [
+     "Bahaya Banjir"
+    ],
+    [
+     "Rumah Sehat",
+     "Fasilitas Umum di Jakarta (Halte)"
+    ],
+    [
+     "Penanggulangan Kebakaran"
+    ],
+    [
+     "Lingkungan Sehat",
+     "Posyandu"
+    ],
+    [],
+    [
+     "Program Sekolah Sehat dan Penghijauan Kota",
+     "Jenjang Sekolah di Jakarta"
+    ],
+    [],
+    [
+     "Keselamatan Berlalu Lintas"
+    ],
+    [],
+    [
+     "Penghijauan Hidroponik"
+    ],
+    [],
+    [
+     "Penghijauan Lahan Sempit dengan Taman Vertikal"
+    ]
+   ],
+   "Wisata Jakarta": [
+    [],
+    [
+     "Taman Bermain"
+    ],
+    [],
+    [
+     "Taman Kota dan Fasilitas Umum di Jakarta"
+    ],
+    [],
+    [
+     "Tempat Wisata di Jakarta"
+    ],
+    [],
+    [
+     "Tempat Wisata Bersejarah di Jakarta",
+     "Wabah Penyakit",
+     "Penghijauan Kota dengan Tabulampot"
+    ],
+    [],
+    [
+     "Wisata Budaya di Taman Mini Indonesia Indah"
+    ],
+    [],
+    [
+     "Tempat Peribadatan di Jakarta"
+    ]
+   ]
+  },
+  "sumberMateri": "Lingkup materi per kelas: SK Kadisdik DKI Jakarta e-0103 Tahun 2023. Pembagian semester: usulan, perlu diperiksa."
  }
 ];

@@ -112,7 +112,7 @@
 <main class="kolom" id="isi"><p class="pesan">Memuat...</p></main>
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
-<script src="cp-data.js"></script>
+<script src="cp-data.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -218,7 +218,7 @@ function daftar() {
       return `<div class="kartu" style="--w:${c.warna}"><button class="kepala" data-n="${n}" aria-expanded="${terbuka}"><i></i><span><b>${esc(c.judul)}</b><small>${esc(c.kecil)}</small></span><em${jml ? "" : " hidden"}>${jml} Dipilih</em><u>\u203a</u></button><div class="badan"${terbuka ? "" : " hidden"}>` +
         c.pn.map(({ id, p }) => `<button class="poin" data-id="${id}" aria-pressed="${dipilih.has(id)}"><i>${dipilih.has(id) ? "\u2713" : ""}</i><span>${tandai(p.replace(/^\u25cf\s*/, ""))}</span></button>`).join("") +
         (c.terj ? `<p class="terj">${esc(c.terj)}</p>` : "") + (c.pn.length > 1 ? `<button class="semua" data-n="${n}">${jml === c.pn.length ? "Batalkan Semua" : "Pilih Semua"}</button>` : "") + `</div></div>`;
-    }).join("") + `<p class="pesan">Sumber: ${[...new Set(KARTU.map(x => x.sk || mm.sk))].map(esc).join("<br>")}${mm ? "<br>Pembagian semester: Pusat Kurikulum" : ""}</p>`
+    }).join("") + `<p class="pesan">Sumber: ${[...new Set(KARTU.map(x => x.sk || mm.sk))].map(esc).join("<br>")}${mm ? "<br>Pembagian semester: " + (mm.k === "PLBJ" ? "usulan, perlu dicek" : "Pusat Kurikulum") : ""}</p>`
     : `<div class="info">Tidak ada yang cocok.</div>`;
 }
 function bilah() {
