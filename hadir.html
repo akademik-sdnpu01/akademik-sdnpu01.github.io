@@ -79,7 +79,7 @@
 
 <script src="config.js"></script>
 <script src="kalender-data.js?v=2"></script>
-<script src="jadwal-data.js?v=9"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script src="hadir-unduh.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -163,7 +163,7 @@ function layar(html, tombol, kembali) {
   $("tombol").innerHTML = tombol || ""; $("bawah").hidden = !tombol;
   $("kembali").onclick = e => { if (kembaliKe) { e.preventDefault(); if (bolehTinggal()) kembaliKe(); } };
 }
-const salah = e => { if (sesi) layar(`<h1>Daftar Hadir</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat ulang</button>`); };
+const salah = e => { if (sesi) layar(`<h1>Daftar Hadir</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat Ulang</button>`); };
 const memuat = () => layar(`<p class="pesan">Memuat...</p>`, "", layarAwal);
 let belumSimpan = false;
 function bolehTinggal() { if (belumSimpan && !confirm("Perubahan belum disimpan. Tinggalkan?")) return false; belumSimpan = false; return true; }
@@ -173,13 +173,13 @@ addEventListener("beforeunload", e => { if (belumSimpan) { e.preventDefault(); e
 function layarMasuk(ket) {
   belumSimpan = false;
   Object.keys(gudang).forEach(k => delete gudang[k]);
-  layar(`<h1>Daftar Hadir</h1><p class="sub">Khusus guru</p>
-    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <div class="sandi"><input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"><button type="button" class="mata" id="mata" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div></div>
+  layar(`<h1>Daftar Hadir</h1><p class="sub">Khusus Guru</p>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau Username">
+    <div class="sandi"><input type="password" id="p" placeholder="Kata Sandi" autocomplete="current-password" aria-label="Kata Sandi"><button type="button" class="mata" id="mata" aria-label="Tampilkan Kata Sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>
-    <p class="pesan"><a class="kembali" href="guru">Aktivasi akun / Lupa sandi</a></p>`);
-  $("mata").onclick = () => { const lihat = $("p").type === "password"; $("p").type = lihat ? "text" : "password"; $("mata").setAttribute("aria-pressed", String(lihat)); $("mata").setAttribute("aria-label", lihat ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); };
+    <p class="pesan"><a class="kembali" href="guru">Aktivasi Akun / Lupa Sandi</a></p>`);
+  $("mata").onclick = () => { const lihat = $("p").type === "password"; $("p").type = lihat ? "text" : "password"; $("mata").setAttribute("aria-pressed", String(lihat)); $("mata").setAttribute("aria-label", lihat ? "Sembunyikan Kata Sandi" : "Tampilkan Kata Sandi"); };
   $("fm").onsubmit = async e => {
     e.preventDefault(); $("bm").disabled = true; $("pm").className = "pesan"; $("pm").textContent = "Memeriksa...";
     try { setSesi(null); const j = await api("masukhadir", { username:$("u").value, password:$("p").value }); setSesi({ token:j.token, sampai:j.sampai }); await muatAwal(); }
@@ -204,19 +204,19 @@ async function layarAwal() {
   const tambah = (judul, ket, kanan, warna, f) => { const id = "m" + (n++); aksi[id] = f; return baris(id, judul, ket, kanan, warna); };
   try {
     if (I.waliSaya.length) {
-      html += `<div class="lbl">Kelas saya</div><div class="c">`;
+      html += `<div class="lbl">Kelas Saya</div><div class="c">`;
       for (const r of I.waliSaya) {
         const D = await ambil(r, x), ada = harian(D, r, kini);
-        html += tambah("Kelas " + r, (I.jumlah[r] || 0) + " siswa", libur ? "Lihat" : ada ? "Tersimpan" : "Belum", libur ? "" : ada ? "hijau" : "merah", () => layarIsi({ r, jenis:"H" }));
+        html += tambah("Kelas " + r, (I.jumlah[r] || 0) + " Siswa", libur ? "Lihat" : ada ? "Tersimpan" : "Belum", libur ? "" : ada ? "hijau" : "merah", () => layarIsi({ r, jenis:"H" }));
       }
-      html += `</div><div class="lbl">Rekap kelas saya</div><div class="c">`;
-      I.waliSaya.forEach(r => { html += tambah("Kelas " + r, "Bulanan dan semester", "PDF \u00b7 Excel", null, () => layarRekap({ r, jenis:"H" })); });
+      html += `</div><div class="lbl">Rekap Kelas Saya</div><div class="c">`;
+      I.waliSaya.forEach(r => { html += tambah("Kelas " + r, "Bulanan dan Semester", "PDF \u00b7 Excel", null, () => layarRekap({ r, jenis:"H" })); });
       html += `</div>`;
     }
     for (const m of I.mapel) {
       const kelas = kelasMapel(m); if (!kelas.length) continue;
       const hariIni = kelas.map(r => ({ r, jam: libur ? [] : jamMapel(r, m.kode, kini) })).filter(o => o.jam.length);
-      html += `<div class="lbl">${esc(namaMapel(m.kode))} hari ini</div>`;
+      html += `<div class="lbl">${esc(namaMapel(m.kode))} Hari Ini</div>`;
       if (hariIni.length) {
         html += `<div class="c">`;
         for (const o of hariIni) {
@@ -225,10 +225,10 @@ async function layarAwal() {
         }
         html += `</div>`;
       } else html += `<div class="info">Tidak ada jadwal mengajar hari ini.</div>`;
-      html += `<div class="lbl">Semua kelas ${esc(namaMapel(m.kode))}</div><div class="c">` + kelas.map(r => tambah("Kelas " + r, "Isi, koreksi, rekap", "", null, () => layarIsi({ r, jenis:m.kode }))).join("") + `</div>`;
+      html += `<div class="lbl">Semua Kelas ${esc(namaMapel(m.kode))}</div><div class="c">` + kelas.map(r => tambah("Kelas " + r, "Isi, Koreksi, Rekap", "", null, () => layarIsi({ r, jenis:m.kode }))).join("") + `</div>`;
     }
-    if (I.pantau) html += `<div class="lbl">Pantauan sekolah</div><div class="c">` + tambah("Semua kelas", "Harian, bulanan, semester", "Hanya lihat", null, () => layarPantau({ tab:"harian", t:kini, b:kini.slice(0, 7), x })) + `</div>`;
-    if (!n) html += `<div class="info">Belum ada kelas untuk akun ini. Periksa kolom Jabatan di Data Guru dan data siswa.</div>`;
+    if (I.pantau) html += `<div class="lbl">Pantauan Sekolah</div><div class="c">` + tambah("Semua Kelas", "Harian, Bulanan, Semester", "Hanya Lihat", null, () => layarPantau({ tab:"harian", t:kini, b:kini.slice(0, 7), x })) + `</div>`;
+    if (!n) html += `<div class="info">Belum ada kelas. Hubungi admin.</div>`;
     html += `<button class="keluar" id="bk">Keluar</button>`;
     layar(html);
     Object.keys(aksi).forEach(id => $(id).onclick = aksi[id]);
@@ -272,13 +272,13 @@ async function layarIsi(o) {
   else if (!murid.length) html += `<div class="info">Belum ada data siswa di kelas ini.</div>`;
   else {
     html += `<div class="kotak" id="hitung"></div>`;
-    if (!bisa && !depan) html += `<p class="pesan">Hanya bisa dilihat${mapel ? " (batas koreksi 7 hari)" : ""}.</p>`;
+    if (!bisa && !depan) html += `<p class="pesan">Hanya bisa dilihat${mapel ? " (Batas Koreksi 7 Hari)" : ""}.</p>`;
     if (!tersimpan && sumber && bisa) html += `<p class="pesan">Tanda sudah terisi dari ${sumber.j === "H" ? "wali kelas" : "guru mapel"}. Cek lalu simpan.</p>`;
     html += `<div class="c" id="murid"></div>`;
     if (tersimpan) html += `<p class="pesan">Diisi ${esc(tersimpan.o)} \u00b7 ${esc(tersimpan.w.slice(8, 10) + "/" + tersimpan.w.slice(5, 7) + " " + tersimpan.w.slice(11))}</p>`;
     html += `<p class="pesan" id="ps" role="status"></p>`;
   }
-  if (mapel) html += `<div class="c" style="margin-top:.6rem">${baris("rekap", "Rekap semester", namaMapel(o.jenis) + " Kelas " + o.r, "PDF \u00b7 Excel", null)}</div>`;
+  if (mapel) html += `<div class="c" style="margin-top:.6rem">${baris("rekap", "Rekap Semester", namaMapel(o.jenis) + " Kelas " + o.r, "PDF \u00b7 Excel", null)}</div>`;
   const adaTombol = bisa && murid.length && !libur;
   layar(html, adaTombol ? `<button class="utama" id="simpan"></button>` : "", layarAwal);
 
@@ -295,7 +295,7 @@ async function layarIsi(o) {
     }).join("");
     belumSimpan = bisa && !sama();
     const b = $("simpan");
-    if (b) { const selesai = tersimpan && sama(); b.textContent = selesai ? "Tersimpan \u2713" : tersimpan ? "Simpan perubahan" : "Simpan"; b.disabled = !!selesai; }
+    if (b) { const selesai = tersimpan && sama(); b.textContent = selesai ? "Tersimpan \u2713" : tersimpan ? "Simpan Perubahan" : "Simpan"; b.disabled = !!selesai; }
   }
   gambar();
   if ($("murid")) $("murid").onclick = e => {
@@ -366,7 +366,7 @@ function modelMapel(D, r, x, kode) {
   const pertemuan = semua.filter(t => !liburInfo(t)).length, nm = namaMapel(kode);
   return { jenis:"tanggal", berkas:`Daftar Hadir ${nm} ${r} Semester ${x.s} ${tahunAjaran(batasSemester(x)[0]).replace("/", "-")}`, lembar:r, judul:`DAFTAR HADIR ${nm} KELAS ${r}`,
     kiri:["Semester ", `${x.s} (${BLN[+bln[0].slice(5) - 1]}\u2013${BLN[+bln[5].slice(5) - 1]} ${x.th})`], ta: tahunAjaran(batasSemester(x)[0]), grup, rows, adaLibur:true,
-    kananBawah:["Jumlah pertemuan: ", String(pertemuan)], ttd:[ttdKepsek(), ttd(bln[5], "Guru " + nm, I.saya)] };
+    kananBawah:["Jumlah Pertemuan: ", String(pertemuan)], ttd:[ttdKepsek(), ttd(bln[5], "Guru " + nm, I.saya)] };
 }
 
 /* ---------- rekap ---------- */
@@ -391,7 +391,7 @@ async function layarRekap(o) {
   const m = mapel ? modelMapel(D, o.r, x, o.jenis) : o.tab === "bln" ? modelBulanan(D, o.r, o.b) : modelSemester(D, o.r, x);
   let html = `<h1>Rekap ${esc(o.r)}</h1><p class="sub">${mapel ? esc(namaMapel(o.jenis)) + " \u00b7 " : ""}${esc(m.kananBawah.join(""))}</p>`;
   if (!mapel) html += `<div class="seg"><button data-tab="bln" aria-pressed="${o.tab === "bln"}">Bulanan</button><button data-tab="smt" aria-pressed="${o.tab === "smt"}">Semester</button></div>`;
-  if (o.tab === "bln") html += `<div class="nav"><button id="prev" aria-label="Bulan sebelumnya">&lsaquo;</button><span>${bulanTeks(o.b)}</span><button id="next" aria-label="Bulan berikutnya">&rsaquo;</button></div>`;
+  if (o.tab === "bln") html += `<div class="nav"><button id="prev" aria-label="Bulan Sebelumnya">&lsaquo;</button><span>${bulanTeks(o.b)}</span><button id="next" aria-label="Bulan Berikutnya">&rsaquo;</button></div>`;
   else html += pilihanSemester(x);
   html += m.rows.length ? `<div class="c">${m.rows.map((s, i) => `<div class="row"><span class="no">${i + 1}</span><span class="nm">${esc(s.nama)}</span><span class="ka">${["S","I","A"].filter(v => s.c[v]).map(v => v + s.c[v]).join(" \u00b7 ") || "-"}</span><span class="pc">${persen(s.n, s.c)}</span></div>`).join("")}</div>` : `<div class="info">Belum ada data siswa.</div>`;
   layar(html, m.rows.length ? tombolUnduh() : "", o.kembali || layarAwal);
@@ -423,16 +423,16 @@ async function layarPantau(o) {
       const rek = kelas.map(r => ({ r, c: harian(D, r, o.t) }));
       const absen = rek.filter(k => k.c).map(k => ({ r:k.r, c:k.c, a: siswaKelas(D, k.r, "").filter(s => k.c.d[s.k]).map(s => ({ nama:s.nama, v:k.c.d[s.k] })) }));
       const tot = { S:0, I:0, A:0 }; absen.forEach(k => k.a.forEach(s => tot[s.v]++));
-      html += `<div class="kotak"><div><b>${tot.S + tot.I + tot.A}</b>Tidak hadir</div><div><b>${tot.S}</b>Sakit</div><div><b>${tot.I}</b>Izin</div><div><b>${tot.A}</b>Alpa</div></div>`;
+      html += `<div class="kotak"><div><b>${tot.S + tot.I + tot.A}</b>Tidak Hadir</div><div><b>${tot.S}</b>Sakit</div><div><b>${tot.I}</b>Izin</div><div><b>${tot.A}</b>Alpa</div></div>`;
       const belum = rek.filter(k => !k.c);
-      if (belum.length) html += `<div class="lbl">Belum diisi (${belum.length} kelas)</div><div class="c">${belum.map(k => `<div class="row"><span class="dot merah"></span><span class="nm"><b>Kelas ${esc(k.r)}</b><small>${esc((I.wali[k.r] || {}).nama || "Wali kelas belum diatur")}</small></span><span class="ka">Belum</span></div>`).join("")}</div>`;
+      if (belum.length) html += `<div class="lbl">Belum Diisi (${belum.length} Kelas)</div><div class="c">${belum.map(k => `<div class="row"><span class="dot merah"></span><span class="nm"><b>Kelas ${esc(k.r)}</b><small>${esc((I.wali[k.r] || {}).nama || "Wali Kelas Belum Diatur")}</small></span><span class="ka">Belum</span></div>`).join("")}</div>`;
       absen.filter(k => k.a.length).forEach(k => {
-        html += `<div class="lbl">Kelas ${esc(k.r)} \u00b7 ${k.a.length} tidak hadir</div><div class="c">${k.a.map(s => `<div class="row"><span class="nm">${esc(s.nama)}</span><span class="b ${s.v}" style="width:30px;height:30px">${s.v}</span></div>`).join("")}</div>`;
+        html += `<div class="lbl">Kelas ${esc(k.r)} \u00b7 ${k.a.length} Tidak Hadir</div><div class="c">${k.a.map(s => `<div class="row"><span class="nm">${esc(s.nama)}</span><span class="b ${s.v}" style="width:30px;height:30px">${s.v}</span></div>`).join("")}</div>`;
       });
-      if (absen.length) html += `<div class="lbl">Sudah diisi (${absen.length} kelas)</div><div class="c">${absen.map(k => `<div class="row"><span class="dot hijau"></span><span class="nm"><b>Kelas ${esc(k.r)}</b><small>${esc("Diisi: " + k.c.o + " \u00b7 " + k.c.w.slice(11))}</small></span><span class="ka">${k.a.length ? k.a.length + " tidak hadir" : "Hadir semua"}</span></div>`).join("")}</div>`;
+      if (absen.length) html += `<div class="lbl">Sudah Diisi (${absen.length} Kelas)</div><div class="c">${absen.map(k => `<div class="row"><span class="dot hijau"></span><span class="nm"><b>Kelas ${esc(k.r)}</b><small>${esc("Diisi: " + k.c.o + " \u00b7 " + k.c.w.slice(11))}</small></span><span class="ka">${k.a.length ? k.a.length + " Tidak Hadir" : "Hadir Semua"}</span></div>`).join("")}</div>`;
     }
   } else {
-    if (o.tab === "bln") html += `<div class="nav"><button id="prev" aria-label="Bulan sebelumnya">&lsaquo;</button><span>${bulanTeks(o.b)}</span><button id="next" aria-label="Bulan berikutnya">&rsaquo;</button></div>`;
+    if (o.tab === "bln") html += `<div class="nav"><button id="prev" aria-label="Bulan Sebelumnya">&lsaquo;</button><span>${bulanTeks(o.b)}</span><button id="next" aria-label="Bulan Berikutnya">&rsaquo;</button></div>`;
     else html += pilihanSemester(x);
     models = kelas.map(r => o.tab === "bln" ? modelBulanan(D, r, o.b) : modelSemester(D, r, x));
     html += `<div class="c">${models.map((m, i) => {
@@ -440,7 +440,7 @@ async function layarPantau(o) {
       m.rows.forEach(s => { n += s.n; ["S","I","A"].forEach(v => c[v] += s.c[v]); });
       let bolong = [];
       if (o.tab === "bln") bolong = hariBulan(o.b).filter(t => t <= kini && !liburInfo(t) && !harian(D, r, t));
-      return `<button class="row pnh" data-r="${esc(r)}"><span class="nm"><b>Kelas ${esc(r)}</b><small>S${c.S} \u00b7 I${c.I} \u00b7 A${c.A}</small>${bolong.length ? `<span class="pill">${bolong.length} hari belum diisi: ${bolong.map(t => +t.slice(8)).join(", ")}</span>` : ""}</span><span class="pc">${persen(n, c)}</span></button>`;
+      return `<button class="row pnh" data-r="${esc(r)}"><span class="nm"><b>Kelas ${esc(r)}</b><small>S${c.S} \u00b7 I${c.I} \u00b7 A${c.A}</small>${bolong.length ? `<span class="pill">${bolong.length} Hari Belum Diisi: ${bolong.map(t => +t.slice(8)).join(", ")}</span>` : ""}</span><span class="pc">${persen(n, c)}</span></button>`;
     }).join("")}</div>`;
     namaBerkas = o.tab === "bln" ? `Daftar Hadir Semua Kelas ${bulanTeks(o.b)}` : `Daftar Hadir Semua Kelas Semester ${x.s} ${tahunAjaran(batasSemester(x)[0]).replace("/", "-")}`;
     if (models.length) tombol = tombolUnduh();

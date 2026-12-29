@@ -65,6 +65,15 @@ function cekPeran(j, daftar) {
   return pesan;
 }
 
+/* Warna mapel "Cerah Lembut". Warna bawaan lama diganti otomatis; warna yang sudah diubah sendiri di Admin tetap dipakai. */
+const WARNA_BARU = { PA:"#3CC46E", PP:"#C4C9D1", BIN:"#FFE326", MTK:"#6E9BFF", IPAS:"#ADDF55", PJOK:"#A6ECFF", SR:"#FFADD6", BIG:"#C692F5", PLBJ:"#FFA02E", KKA:"#2FD9C3", KO:"#FF6F66", PRM:"#C4946A" };
+const WARNA_LAMA = { PA:"#00B050", PP:"#D9D9D9", BIN:"#FFFF00", MTK:"#5B89DB", IPAS:"#92D050", PJOK:"#00B0F0", SR:"#F6A0BD", BIG:"#AD85D5", PLBJ:"#FFC000", KKA:"#71EBBF", KO:"#FF3F3F", PRM:"#C69962" };
+const WARNA_PAK = "#F6E7C1";
+function rapikanWarna(j) {
+  (j && j.mapel || []).forEach(m => { const w = String(m.warna || "").toUpperCase(); if (WARNA_BARU[m.kode] && (!w || w === WARNA_LAMA[m.kode])) m.warna = WARNA_BARU[m.kode]; });
+  return j;
+}
+
 /* ---------- Cek JP: struktur kurikulum SD (Permendikdasmen 13/2025), JP intrakurikuler per TAHUN.
    Per pekan = JP tahun : 36 (kelas VI : 32). Muatan lokal (PLBJ) hanya dibatasi maksimal 2 JP sepekan.
    KKA mapel pilihan (kelas V dan VI): tidak ditandai bila memang tidak ada di jadwal. ---------- */

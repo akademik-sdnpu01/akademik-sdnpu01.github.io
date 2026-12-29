@@ -49,14 +49,14 @@
     <div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5L12 17l2.5-2.5"/></svg></div>
     <h2>Kalender Sekolah (PDF)</h2>
     <ul>
-      <li>Kalender 12 bulan</li>
-      <li>HE dan HBE per bulan dan semester</li>
-      <li>Keterangan dan daftar agenda</li>
+      <li>Kalender 12 Bulan</li>
+      <li>HE dan HBE per Bulan dan Semester</li>
+      <li>Keterangan dan Daftar Agenda</li>
     </ul>
     <button id="btnUnduh" type="button" disabled>Unduh PDF</button>
     <p class="pesan" id="pesan" role="status"></p>
   </div>
-  <a class="lain" href="kalender">Lihat kalender di layar</a>
+  <a class="lain" href="kalender">Lihat Kalender di Layar</a>
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.23.002</footer>
 </div>
 
@@ -277,7 +277,7 @@ function buatPdf() {
     doc.setFont(FP, "normal"); doc.setFontSize(7.8);
     const judulBaris = doc.splitTextToSize(e.judul, lebarJudul);
     doc.setFont(FP, "normal"); doc.setFontSize(6.4);
-    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa pembelajaran normal"] : [], e.kelas.length ? [namaKelas(e.kelas)] : []);
+    const ketBaris = (e.ket ? doc.splitTextToSize(e.ket, lebarJudul) : []).concat((e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori])) ? ["Tanpa Pembelajaran Normal"] : [], e.kelas.length ? [namaKelas(e.kelas)] : []);
     doc.setFontSize(7);
     const tglBaris = doc.splitTextToSize(tglTeks(e), dW - 3);
     const tinggiKiri = (tglBaris.length * 3 + 3.4) * sk + 1.1, tinggiKanan = (judulBaris.length * 3.5 + ketBaris.length * 2.8) * sk + 1;
@@ -323,7 +323,7 @@ const namaBerkas = () => "Kalender Sekolah " + (K.tahun || "").replace(/[^0-9A-Z
 /* ---------- Muat data lalu aktifkan tombol ---------- */
 const valid = d => d && Array.isArray(d.kategori) && d.kategori.length && Array.isArray(d.agenda);
 function aktif() {
-  $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Kalender sekolah";
+  $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Kalender Sekolah";
   $("btnUnduh").disabled = !(window.jspdf && window.jspdf.jsPDF);
   if ($("btnUnduh").disabled) { $("pesan").textContent = "Pustaka PDF belum termuat. Periksa internet, lalu muat ulang."; $("pesan").classList.add("salah"); }
 }
@@ -334,7 +334,7 @@ const mintaMasuk = () => {      // kartu di paling atas, langsung terlihat
   if (!k) {
     k = document.createElement("div"); k.id = "khusus"; k.setAttribute("role", "status");
     k.style.cssText = "background:rgba(10,91,216,.12);border-radius:18px;padding:1.1rem;margin:0 0 1rem;text-align:center;line-height:1.45";
-    k.innerHTML = '<b>Unduh PDF khusus guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
+    k.innerHTML = '<b>Unduh PDF Khusus Guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
     $("sub").after(k);
   }
   k.scrollIntoView({ behavior:"smooth", block:"center" });

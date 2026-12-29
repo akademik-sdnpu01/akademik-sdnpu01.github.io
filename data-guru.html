@@ -151,9 +151,9 @@
 
   <label class="cari">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="cari" type="search" placeholder="Cari nama, mapel, atau kelas" autocomplete="off" aria-label="Cari guru">
+    <input id="cari" type="search" placeholder="Cari Nama, Mapel, atau Kelas" autocomplete="off" aria-label="Cari Guru">
   </label>
-  <div class="chips" id="chips" role="group" aria-label="Filter kelompok"></div>
+  <div class="chips" id="chips" role="group" aria-label="Filter Kelompok"></div>
 
   <div id="hasil"></div>
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.22.001</footer>
@@ -336,7 +336,7 @@ function baris(g, aktif) {
   const jab = esc(jabatanKartu(jabatanList(g, aktif))).replace(/ dan /g, "&nbsp;&amp;&nbsp;").replace(/\b[IV]+-[A-Z]+\b/g, m => `<span class="nip">${m}</span>`);
   const d = document.createElement("div");
   d.className = "row"; d.tabIndex = 0; d.setAttribute("role", "button");
-  d.setAttribute("aria-label", "Lihat profil " + fmtNama(g.nama));
+  d.setAttribute("aria-label", "Lihat Profil " + fmtNama(g.nama));
   d.innerHTML = `<span class="avatar">${avatar}</span>
     <span class="teks"><b>${esc(fmtNama(g.nama).split(",")[0])}</b>
       ${jab ? `<small>${jab}</small>` : ""}</span><i class="chev"></i>`;
@@ -380,11 +380,11 @@ function tampil() {
   const q = elCari.value.trim().toLowerCase();
   const cocok = pilih(q, kelompokAktif);
   elJumlah.textContent = (cocok.length === GURU.length
-    ? `${GURU.length} guru dan tenaga kependidikan`
-    : `${cocok.length} dari ${GURU.length} ditampilkan`) + catatan;
+    ? `${GURU.length} Guru dan Tenaga Kependidikan`
+    : `${cocok.length} dari ${GURU.length} Ditampilkan`) + catatan;
   elHasil.innerHTML = "";
   if (!cocok.length) {
-    elHasil.innerHTML = '<div class="kosong">Tidak ada yang cocok dengan pencarianmu.</div>';
+    elHasil.innerHTML = '<div class="kosong">Tidak ketemu.</div>';
     return;
   }
   const w = document.createElement("div");
@@ -419,7 +419,7 @@ async function muat() {
     GURU = urutkan(data); catatan = "";
     try { localStorage.setItem("guru_cache2", JSON.stringify(GURU)); } catch (e) {}
   } catch (e) {
-    if (!GURU.length) { elHasil.innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; return; }
+    if (!GURU.length) { elHasil.innerHTML = '<div class="kosong">Gagal memuat. Muat ulang.</div>'; return; }
     catatan = " (data tersimpan, belum terhubung ke spreadsheet)";
   }
   buatChips(); tampil();

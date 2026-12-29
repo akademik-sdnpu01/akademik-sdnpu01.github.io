@@ -143,9 +143,9 @@
   <h2>Pengaturan</h2>
   <div class="daftar">
     <a class="row" href="guru"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
-      <span class="teks"><b>Ruang Guru</b><small>Guru memperbarui profil sendiri</small></span><i class="chev"></i></a>
+      <span class="teks"><b>Ruang Guru</b><small>Guru Memperbarui Profil Sendiri</small></span><i class="chev"></i></a>
     <a class="row" href="admin"><span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
-      <span class="teks"><b>Admin</b><small>Kelola data dan tautan (perlu login)</small></span><i class="chev"></i></a>
+      <span class="teks"><b>Admin</b><small>Kelola Data dan Tautan (Perlu Login)</small></span><i class="chev"></i></a>
   </div>
   <button class="tutup" type="button" id="btnTutupSetting">Tutup</button>
 </dialog>
@@ -155,6 +155,8 @@
 <script src="config.js"></script>
 <script src="menu-data.js"></script>
 <script>
+/* Huruf awal kapital sesuai EYD; kata tugas tetap kecil */
+const kapital = t => String(t || "").replace(/[A-Za-z\u00C0-\u024F'\u2019]+/g, (w, i) => i && /^(di|ke|dari|dan|atau|yang|untuk|pada|dengan|per|dalam|oleh|sebagai|tentang|terhadap)$/i.test(w) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1));
 /* Menu beranda diatur lewat halaman Admin (tab Menu Beranda).
    Bila server belum punya menu atau tidak terjangkau, dipakai salinan terakhir di perangkat, lalu MENU_BAWAAN di menu-data.js. */
 const wadah = document.getElementById("konten");
@@ -166,7 +168,7 @@ const urlAman = u => { u = String(u || "").trim(); return /^https?:\/\/[^\s]+$/i
 
 function isi(i, ekor, tanpaIkon) {
   return `${tanpaIkon ? "" : `<span class="tile">${svg(i.ikon)}</span>`}
-    <span class="teks"><b>${esc(i.judul)}</b><small>${esc(i.ket)}</small></span>${ekor}`;
+    <span class="teks"><b>${esc(i.judul)}</b><small>${esc(kapital(i.ket))}</small></span>${ekor}`;
 }
 function buatLink(i, tanpaIkon) {
   const a = document.createElement("a");

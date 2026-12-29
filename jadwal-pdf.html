@@ -49,8 +49,8 @@
   <p class="sub" id="sub">Menyiapkan data...</p>
 
   <div class="kartu">
-    <h2>Tanggal tanda tangan</h2>
-    <input type="date" id="tglTtd" aria-label="Tanggal tanda tangan">
+    <h2>Tanggal Tanda Tangan</h2>
+    <input type="date" id="tglTtd" aria-label="Tanggal Tanda Tangan">
   </div>
   <div class="kartu">
     <h2>Per Kelas</h2>
@@ -66,16 +66,16 @@
   </div>
   <div class="kartu">
     <h2>Semua Kelas</h2>
-    <p class="ket">Semua kelas dalam satu halaman.</p>
+    
     <button id="btnSemua" type="button" disabled>Unduh PDF</button>
   </div>
   <p class="pesan" id="pesan" role="status"></p>
-  <a class="lain" href="jadwal">Lihat jadwal di layar</a>
+  <a class="lain" href="jadwal">Lihat Jadwal di Layar</a>
   <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.24.004</footer>
 </div>
 
 <script src="config.js"></script>
-<script src="jadwal-data.js?v=9"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script src="font-roboto.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -124,11 +124,11 @@ const kapital = n => { n = NAMA[kunci(n || "")] || n; const t = String(n || ""),
 const kunci = n => String(n).split(",")[0].toLowerCase().replace(/[^a-z]/g, "");
 const nipDari = n => { const k = kunci(n); if (NIP[k]) return NIP[k]; const a = Object.keys(NIP).filter(x => x.startsWith(k) || k.startsWith(x)); return a.length === 1 ? NIP[a[0]] : ""; };
 const teksNip = n => "NIP " + (nipDari(n) || "...............................");
-function norm(d) { d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; m.nama = String(m.nama || "").replace(/\s*\(pilihan\)/i, ""); }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
+function norm(d) { rapikanWarna(d); d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; m.nama = String(m.nama || "").replace(/\s*\(pilihan\)/i, ""); }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
 const valid = d => d && Array.isArray(d.rombel) && d.rombel.length && Array.isArray(d.jam) && d.sel;
 const hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ""); return m ? [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)) : null; };
 const campur = (c, a) => c.map(v => Math.round(v * a + 255 * (1 - a)));
-const gelap = c => c.map(v => Math.round(v * .42));
+const gelap = c => c.map(v => Math.round(v * .38));
 function muatLogo() {
   return new Promise(res => {
     const img = new Image();
@@ -261,7 +261,7 @@ function halamanGuru(P, g, awal, mode) {
     const own = a.filter(r => wali.indexOf(r) >= 0), pakai = own.length ? own : a;
     const kd = sel(h, pakai[0], i), m = mapelDari(kd);
     if (guruKelas && own.length) return { nama: [...new Set(own.map(r => namaTabel(sel(h, r, i))))].join(" / "), warna: m && m.warna };   // guru kelas: hanya mapel
-    return { nama: "Kelas " + a.join(", "), warna: m && m.warna };                                                                  // guru mapel: hanya kelas
+    return { nama: "Kelas " + a.join(", "), warna: mode === "pak" ? WARNA_PAK : m && m.warna };                                                                  // guru mapel: hanya kelas
   }));
   const mp = new Set(); HARI.forEach(h => J.rombel.forEach(r => jp().forEach((x, i) => { const k = sel(h, r, i); if (ikut(r) && ajarkah(r, k, g, mode)) mp.add(k); })));
   const namaPel = [...mp].map(k => { const pr = paralelDari(k).filter(q => q.guru === g)[0]; return k === "PA" ? "Pendidikan Agama " + (pr && mode !== "kelas" && !(guruDari("", k) === g) ? pr.label : "Islam") + " dan Budi Pekerti" : namaMapel(k); }).join(", ");
@@ -321,10 +321,10 @@ function pdfSemua() {
       J.rombel.forEach((r, k) => {
         const kd = sel(h, r, ix), m = mapelDari(kd), w0 = m && hex(m.warna);
         if (kosong(kd)) { lineRect(x0 + k * cw, yy, cw, hJ, null); return; }
-        lineRect(x0 + k * cw, yy, cw, hJ, w0 || [225, 225, 225]);
-        if (!P.uks) { let u = 7; doc.setFont(FP, "normal"); const kk = J.mapel.map(q => q.kode); doc.setFontSize(u); while (u > 4.5 && Math.max(...kk.map(q => doc.getTextWidth(q))) > cw - .7) { u -= .2; doc.setFontSize(u); } P.uks = u; }
+        lineRect(x0 + k * cw, yy, cw, hJ, w0 ? campur(w0, .45) : [225, 225, 225]);
+        if (!P.uks) { let u = 7; doc.setFont(FP, "bold"); const kk = J.mapel.map(q => q.kode); doc.setFontSize(u); while (u > 4.5 && Math.max(...kk.map(q => doc.getTextWidth(q))) > cw - .7) { u -= .2; doc.setFontSize(u); } P.uks = u; }
         const uk = P.uks; doc.setFont(FP, "normal"); doc.setFontSize(uk);
-        tengah(kd, x0 + k * cw, yy, cw, hJ, uk, false);
+        tengah(kd, x0 + k * cw, yy, cw, hJ, uk, true, w0 ? gelap(w0) : HITAM);
       });
       yy += hJ;
     });
@@ -341,7 +341,7 @@ function pdfSemua() {
     const cx = lx + Math.floor(i / per) * (kol + 2), cy = y2 + 6.5 + (i % per) * 6.4, w0 = hex(m.warna);
     doc.setFont(FP, "normal"); doc.setFontSize(7);
     const L = doc.splitTextToSize(m.nama, kol - 10).slice(0, 2), bh = 4.7, cy2 = cy - (bh - 3.8) / 2;
-    lineRect(cx, cy2, 8, bh, w0 || [225, 225, 225]); tengah(m.kode, cx, cy2, 8, bh, 5.2, true);
+    lineRect(cx, cy2, 8, bh, w0 ? campur(w0, .45) : [225, 225, 225]); tengah(m.kode, cx, cy2, 8, bh, 5.2, true, w0 ? gelap(w0) : HITAM);
     doc.setFont(FP, "normal"); doc.setFontSize(7); doc.setTextColor(...HITAM);
     L.forEach((t, j) => doc.text(t, cx + 9.5, cy2 + bh / 2 + 0.9 - (L.length - 1) * 1.35 + j * 2.7));
   });
@@ -368,8 +368,8 @@ function pdfSemua() {
   (J.paralel || []).forEach(p => baris.push({ kode: p.kode, teks: (/kristen/i.test(p.label) ? "PAK" : p.label) + ": " + kapital(p.guru) + " (Kelas " + (Array.isArray(p.kelas) && p.kelas.length < n ? (ringkas(p.kelas) || "-") : "I-VI") + ")" }));
   const lebar = sx0 => sx0 - (gx + 10) - 3;
   baris.forEach((b, i) => {
-    const cy = yb + 2.5 + i * 5.6, m = mapelDari(b.kode), w0 = m && hex(m.warna);
-    lineRect(gx, cy, 8, 4.7, w0 || [225, 225, 225]); tengah(b.kode, gx, cy, 8, 4.7, 5.2, true);
+    const cy = yb + 2.5 + i * 5.6, m = mapelDari(b.kode), w0 = /^PAK:/.test(b.teks) ? hex(WARNA_PAK) : m && hex(m.warna);
+    lineRect(gx, cy, 8, 4.7, w0 ? campur(w0, .45) : [225, 225, 225]); tengah(b.kode, gx, cy, 8, 4.7, 5.2, true, w0 ? gelap(w0) : HITAM);
     doc.setFont(FP, "normal"); doc.setFontSize(7.5); doc.setTextColor(...HITAM);
     const L = doc.splitTextToSize(b.teks, lebar(W - M - 72)).slice(0, 2);
     L.forEach((t, j) => doc.text(t, gx + 10, cy + 2.35 + 1.0 - (L.length - 1) * 1.35 + j * 2.7));
@@ -390,7 +390,7 @@ const mintaMasuk = () => {      // kartu di paling atas, langsung terlihat
   if (!k) {
     k = document.createElement("div"); k.id = "khusus"; k.setAttribute("role", "status");
     k.style.cssText = "background:rgba(10,91,216,.12);border-radius:18px;padding:1.1rem;margin:0 0 1rem;text-align:center;line-height:1.45";
-    k.innerHTML = '<b>Unduh PDF khusus guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
+    k.innerHTML = '<b>Unduh PDF Khusus Guru</b><br>Masuk dulu di Ruang Guru.<a href="guru" style="display:block;background:#0a5bd8;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:.8rem;margin-top:.8rem">Masuk di Ruang Guru</a>';
     $("sub").after(k);
   }
   k.scrollIntoView({ behavior:"smooth", block:"center" });
@@ -426,10 +426,10 @@ $("btnGuru").onclick = () => unduh($("btnGuru"), () => pdfGuru($("pilGuru").valu
 $("btnSemua").onclick = () => unduh($("btnSemua"), () => pdfSemua());
 function aktif() {
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  $("sub").textContent = J.tahun ? "Tahun Ajaran " + J.tahun : "Jadwal pelajaran";
+  $("sub").textContent = J.tahun ? "Tahun Ajaran " + J.tahun : "Jadwal Pelajaran";
   const k0 = $("pilKelas").value, g0 = $("pilGuru").value;
-  $("pilKelas").innerHTML = `<option value="">Semua kelas</option>` + J.rombel.map(r => `<option>${esc(r)}</option>`).join("");
-  $("pilGuru").innerHTML = `<option value="">Semua guru</option>` + opsiGuru().map(o => `<option value="${esc(o.v)}">${esc(o.label)}</option>`).join("");
+  $("pilKelas").innerHTML = `<option value="">Semua Kelas</option>` + J.rombel.map(r => `<option>${esc(r)}</option>`).join("");
+  $("pilGuru").innerHTML = `<option value="">Semua Guru</option>` + opsiGuru().map(o => `<option value="${esc(o.v)}">${esc(o.label)}</option>`).join("");
   try { $("pilKelas").value = k0; $("pilGuru").value = g0; } catch (e) {}
   const ok = !!(window.jspdf && window.jspdf.jsPDF);
   ["btnKelas", "btnGuru", "btnSemua"].forEach(i => $(i).disabled = !ok);

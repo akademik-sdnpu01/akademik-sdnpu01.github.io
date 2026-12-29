@@ -133,41 +133,41 @@
   <div id="masuk" hidden>
     <div class="kartu">
       <form id="formMasuk" method="post" action="#">
-      <label class="f">NIP atau username<input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
-      <label class="f">Password<div class="sandi"><input id="sandi" name="password" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+      <label class="f">NIP atau Username<input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text"></label>
+      <label class="f">Password<div class="sandi"><input id="sandi" name="password" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
       <button class="utama" id="btnMasuk" type="submit">Masuk ke Ruang Guru</button>
       </form>
       <p class="pesan" id="pesanMasuk" role="status"></p>
-      <p class="ket" style="text-align:center;margin:.4rem 0 0"><a href="#" id="bukaPulih">Aktivasi akun / Lupa password</a></p>
+      <p class="ket" style="text-align:center;margin:.4rem 0 0"><a href="#" id="bukaPulih">Aktivasi Akun / Lupa Password</a></p>
     </div>
     <div class="kartu" id="pulih" hidden>
-      <h2 style="margin:0 0 .2rem">Aktivasi akun / Lupa password</h2>
+      <h2 style="margin:0 0 .2rem">Aktivasi Akun / Lupa Password</h2>
       <div id="pulih1">
-        <p class="ket" style="margin:0 0 .6rem">Kode verifikasi dikirim ke email yang terdaftar.</p>
+        <p class="ket" style="margin:0 0 .6rem">Kode dikirim ke email Anda.</p>
         <label class="f">NIP<input id="pNip" inputmode="numeric" autocomplete="username" maxlength="25" placeholder="18 angka"></label>
-        <button class="utama" id="btnKode" type="button">Kirim kode</button>
+        <button class="utama" id="btnKode" type="button">Kirim Kode</button>
       </div>
       <div id="pulih2" hidden>
         <p class="ket" style="margin:0 0 .6rem" id="infoKode"></p>
-        <label class="f">Kode 6 angka<input id="pKode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        <label class="f">Password baru<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <label class="f">Ulangi password<div class="sandi"><input id="pSandi2" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <button class="utama" id="btnPakaiKode" type="button">Simpan password dan masuk</button>
+        <label class="f">Kode 6 Angka<input id="pKode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <label class="f">Password Baru<div class="sandi"><input id="pSandi" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
+        <label class="f">Ulangi Password<div class="sandi"><input id="pSandi2" type="password" autocomplete="new-password"><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
+        <button class="utama" id="btnPakaiKode" type="button">Simpan Password dan Masuk</button>
       </div>
       <p class="pesan" id="pesanPulih" role="status"></p>
-      <p class="ket" style="text-align:center;margin:.2rem 0 0"><a href="#" id="tutupPulih">Kembali ke halaman masuk</a></p>
+      <p class="ket" style="text-align:center;margin:.2rem 0 0"><a href="#" id="tutupPulih">Kembali ke Halaman Masuk</a></p>
     </div>
   </div>
 
   <!-- Profil -->
   <div id="profil" hidden>
     <div class="kartu aku">
-      <button type="button" class="avb" id="btnAv" aria-label="Ubah foto profil"><span class="av" id="av"></span><span class="kam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+      <button type="button" class="avb" id="btnAv" aria-label="Ubah Foto Profil"><span class="av" id="av"></span><span class="kam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
       <h2 id="namaAku"></h2>
       <p class="ket" id="jabAku"></p>
       <div class="aksi">
-        <button type="button" id="bukaProfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Edit profil</button>
-        <button type="button" id="bukaSandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Ubah password</button>
+        <button type="button" id="bukaProfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Edit Profil</button>
+        <button type="button" id="bukaSandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Ubah Password</button>
         <button type="button" id="btnKeluar" class="merah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10"/></svg>Keluar</button>
       </div>
       <p class="pesan" id="pesanAtas" role="status"></p>
@@ -186,28 +186,28 @@
 
     <div class="kartu" id="kartuSiswa" hidden>
       <h2>Siswa Kelas Saya</h2>
-      <div class="pilih" id="chipKelas" role="group" aria-label="Pilih kelas" hidden></div>
+      <div class="pilih" id="chipKelas" role="group" aria-label="Pilih Kelas" hidden></div>
       <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .4rem"></p>
-      <input id="cari" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa">
+      <input id="cari" type="search" placeholder="Cari Nama Siswa" aria-label="Cari Nama Siswa">
       <div id="daftarSiswa"></div>
       <p class="pesan" id="pesanSiswaKelas" role="status"></p>
     </div>
 
-    <dialog id="dFoto" aria-label="Foto profil">
+    <dialog id="dFoto" aria-label="Foto Profil">
       <div class="judul"><h2>Foto Profil</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <input id="berkasFoto" type="file" accept="image/*" hidden>
       <div id="atur" hidden>
         <div class="bingkai"><canvas id="kanvas" width="400" height="400" aria-label="Geser untuk mengatur posisi"></canvas></div>
-        <p class="ket" style="text-align:center">Geser foto, pas-kan wajah di dalam bingkai.</p>
+        <p class="ket" style="text-align:center">Geser sampai wajah pas.</p>
         <input id="zum" type="range" min="1" max="4" step="0.01" aria-label="Perbesar">
         <button type="button" class="utama" id="btnSimpanFoto">Simpan foto</button>
       </div>
-      <button type="button" class="abu lebar" id="btnFoto">Pilih foto</button>
-      <button type="button" class="bahaya" id="btnHapusFoto" hidden>Hapus foto</button>
+      <button type="button" class="abu lebar" id="btnFoto">Pilih Foto</button>
+      <button type="button" class="bahaya" id="btnHapusFoto" hidden>Hapus Foto</button>
       <p class="pesan" id="pesanFoto" role="status"></p>
     </dialog>
 
-    <dialog id="dProfil" aria-label="Edit profil">
+    <dialog id="dProfil" aria-label="Edit Profil">
       <div class="judul"><h2>Edit Profil</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <div class="info" id="info"></div>
       <form id="form" autocomplete="off">
@@ -223,7 +223,7 @@
     <dialog id="dUsul" aria-label="Usul perubahan jadwal">
       <div class="judul"><h2>Usul Jadwal</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <div id="usulIsi" hidden>
-        <div class="pilih" id="uKelas" role="group" aria-label="Pilih kelas" hidden></div>
+        <div class="pilih" id="uKelas" role="group" aria-label="Pilih Kelas" hidden></div>
         <label class="f">Jam saya<select id="uDari"></select></label>
         <label class="f">Tukar dengan<select id="uKe"></select></label>
         <label class="f">Alasan (boleh kosong)<input id="uAlasan" maxlength="150"></label>
@@ -234,11 +234,11 @@
       <div id="uRiwayat"></div>
     </dialog>
 
-    <dialog id="dSandi" aria-label="Ubah password">
+    <dialog id="dSandi" aria-label="Ubah Password">
       <div class="judul"><h2>Ubah Password</h2><button type="button" class="tutup" aria-label="Tutup">&times;</button></div>
       <form id="formSandi" autocomplete="off">
-        <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-        <label class="f">Password baru<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+        <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
+        <label class="f">Password Baru<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
         <button class="utama" type="submit">Simpan password</button>
         <p class="pesan" id="pesanSandi" role="status"></p>
       </form>
@@ -285,7 +285,7 @@ let fotoAda = false;
 let aku = {};
 function isiAvatar(nama, foto) {
   fotoAda = !!foto;
-  $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto profil">` : aku.nip === undefined ? esc(inisial(nama || "?")) : `<img src="${fotoAwal(aku)}" alt="">`;
+  $("av").innerHTML = foto ? `<img src="${esc(foto)}" alt="Foto Profil">` : aku.nip === undefined ? esc(inisial(nama || "?")) : `<img src="${fotoAwal(aku)}" alt="">`;
   $("av").classList.toggle("awal", !foto && aku.nip !== undefined);
   $("btnHapusFoto").hidden = !fotoAda;
 }
@@ -299,7 +299,7 @@ async function muatProfil() {
   muatSiswaKelas();
 }
 const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
-const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu pendampingan" aria-label="Perlu pendampingan">\u25c6</i>' : "");
+const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu Pendampingan" aria-label="Perlu Pendampingan">\u25c6</i>' : "");
 const ketTanda = a => { const x = a.filter(o => o.abk).length, y = a.filter(o => o.perhatian).length; return (x ? " \u00b7 \u2605 ABK " + x : "") + (y ? " \u00b7 \u25c6 Pendampingan " + y : ""); };
 let siswaKelas = [], siswaPak = null, kelasAktif = "";
 const chip = (daftar, aktif) => daftar.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === aktif}">${esc(t)}</button>`).join("");
@@ -324,7 +324,7 @@ function gambarPak() {
 function gambarSiswaKelas() {
   if (kelasAktif === "PAK") return gambarPak();
   const r = kelasAktif, a = siswaKelas.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
-  $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
+  $("ringkasSiswa").textContent = a.length ? `Kelas ${r}: ${a.length} Siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
   const tgl = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : t;
   const q = $("cari").value.trim().toLowerCase();
   $("daftarSiswa").innerHTML = a.map((o, i) => {
@@ -333,15 +333,15 @@ function gambarSiswaKelas() {
     const ringkas = rk ? [["S", rk.S], ["I", rk.I], ["A", rk.A], ["Terlambat ", rk.telat.length]].filter(x => x[1]).map(x => x[0] + x[1]).join(" \u00b7 ") : "";
     let h = `<button type="button" class="sis" data-s="${esc(k)}" aria-expanded="${!!buka}">${jkIkon(o.jk)}<span><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc(ringkas || "No. Induk " + (o.nipd || "-"))}</small></span></button>`;
     if (!buka) return h;
-    const data = [["No. Induk", o.nipd], ["NISN", o.nisn], ["Lahir", [o.tempat, tgl(o.tgl)].filter(Boolean).join(", ")], ["Agama", o.agama], ["Orang tua", o.ortu]].map(x => `<div><span>${x[0]}</span>${esc(x[1] || "-")}</div>`).join("")
+    const data = [["No. Induk", o.nipd], ["NISN", o.nisn], ["Lahir", [o.tempat, tgl(o.tgl)].filter(Boolean).join(", ")], ["Agama", o.agama], ["Orang Tua", o.ortu]].map(x => `<div><span>${x[0]}</span>${esc(x[1] || "-")}</div>`).join("")
       + `<div><span>No HP</span>${o.hp ? `<a href="https://wa.me/${esc(o.hp)}">${esc(o.hp)}</a>` : "-"}</div>`;
     return h + `<div class="rinci">${data}
-      ${rk ? `<p class="lb">Rekap semester ini</p><div class="angka">${[["Sakit", rk.S], ["Izin", rk.I], ["Alpa", rk.A], ["Terlambat", rk.telat.length]].map(x => `<p><b>${x[1]}</b>${x[0]}</p>`).join("")}</div>${rk.telat.length ? `<small>Terlambat: ${rk.telat.map(t => +t.slice(8) + "/" + +t.slice(5, 7)).join(", ")}</small>` : ""}` : ""}
-      <p class="lb">Tanda (hanya wali kelas dan admin)</p>
+      ${rk ? `<p class="lb">Rekap Semester Ini</p><div class="angka">${[["Sakit", rk.S], ["Izin", rk.I], ["Alpa", rk.A], ["Terlambat", rk.telat.length]].map(x => `<p><b>${x[1]}</b>${x[0]}</p>`).join("")}</div>${rk.telat.length ? `<small>Terlambat: ${rk.telat.map(t => +t.slice(8) + "/" + +t.slice(5, 7)).join(", ")}</small>` : ""}` : ""}
+      <p class="lb">Tanda (Hanya Wali Kelas dan Admin)</p>
       <label class="cek"><input type="checkbox" id="tAbk"${o.abk ? " checked" : ""}><i class="td a">\u2605</i> ABK</label>
-      <label class="cek"><input type="checkbox" id="tPer"${o.perhatian ? " checked" : ""}><i class="td p">\u25c6</i> Perlu pendampingan</label>
-      <input id="tCat" maxlength="200" placeholder="Catatan (boleh kosong)" aria-label="Catatan" value="${esc(o.catatan || "")}">
-      <button type="button" class="utama" id="tSimpan" style="margin-top:.6rem">Simpan tanda</button>
+      <label class="cek"><input type="checkbox" id="tPer"${o.perhatian ? " checked" : ""}><i class="td p">\u25c6</i> Perlu Pendampingan</label>
+      <input id="tCat" maxlength="200" placeholder="Catatan (Boleh Kosong)" aria-label="Catatan" value="${esc(o.catatan || "")}">
+      <button type="button" class="utama" id="tSimpan" style="margin-top:.6rem">Simpan Tanda</button>
       <p class="pesan" id="tPesan" role="status"></p></div>`;
   }).join("") || (q ? '<p class="ket">Tidak ada nama itu.</p>' : "");
 }
@@ -494,8 +494,8 @@ $("uRiwayat").addEventListener("click", async e => {
 let gbr = null, pot = { z:1, x:0, y:0 }, hapusSiap = false;
 const kanvas = $("kanvas"), U = 400;
 function aturUlangFoto() {
-  gbr = null; hapusSiap = false; $("atur").hidden = true; $("btnFoto").textContent = "Pilih foto"; $("berkasFoto").value = "";
-  $("btnHapusFoto").textContent = "Hapus foto"; $("btnHapusFoto").hidden = !fotoAda; pesan("pesanFoto", "");
+  gbr = null; hapusSiap = false; $("atur").hidden = true; $("btnFoto").textContent = "Pilih Foto"; $("berkasFoto").value = "";
+  $("btnHapusFoto").textContent = "Hapus Foto"; $("btnHapusFoto").hidden = !fotoAda; pesan("pesanFoto", "");
 }
 function lukis() {      // x, y = titik foto yang berada di tengah lingkaran
   const s = U / Math.min(gbr.width, gbr.height) * pot.z, sp = U / s / 2;
@@ -521,7 +521,7 @@ $("berkasFoto").addEventListener("change", async () => {
     gbr = g;
     pot = w ? { z:Math.min(4, Math.max(1, Math.min(g.width, g.height) / (w.height * 1.9))), x:w.x + w.width / 2, y:w.y + w.height / 2 }
             : { z:1, x:g.width / 2, y:g.height > g.width ? g.height * .4 : g.height / 2 };
-    $("zum").value = pot.z; $("atur").hidden = false; $("btnFoto").textContent = "Pilih foto lain"; $("btnHapusFoto").hidden = true;
+    $("zum").value = pot.z; $("atur").hidden = false; $("btnFoto").textContent = "Pilih Foto Lain"; $("btnHapusFoto").hidden = true;
     lukis(); pesan("pesanFoto", w ? "Wajah ditemukan dan sudah ditengahkan." : "");
   } catch (e) { pesan("pesanFoto", "Foto tidak bisa dibuka. Pilih file JPG atau PNG.", "salah"); }
   $("berkasFoto").value = "";
@@ -546,7 +546,7 @@ $("btnSimpanFoto").onclick = async () => {
 };
 $("btnHapusFoto").onclick = async () => {
   const b = $("btnHapusFoto");
-  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk lagi untuk menghapus"; return; }
+  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk Lagi untuk Menghapus"; return; }
   b.disabled = true; pesan("pesanFoto", "Menghapus...");
   try {
     await api("hapusfoto"); isiAvatar($("namaAku").textContent, "");
@@ -564,10 +564,10 @@ function setMata(b, lihat) {
   i.type = lihat ? "text" : "password";
   b.innerHTML = lihat ? IKON_MATA_TUTUP : IKON_MATA;
   b.setAttribute("aria-pressed", String(lihat));
-  b.setAttribute("aria-label", lihat ? "Sembunyikan password" : "Tampilkan password");
+  b.setAttribute("aria-label", lihat ? "Sembunyikan Password" : "Tampilkan Password");
 }
 /* Pengukur kekuatan password: Lemah, Sedang, Kuat, Sangat kuat */
-const SYARAT = [["6 karakter", s => s.length >= 6], ["Huruf besar", s => /[A-Z]/.test(s)], ["Huruf kecil", s => /[a-z]/.test(s)], ["Angka", s => /[0-9]/.test(s)], ["Simbol (!@#$)", s => /[^A-Za-z0-9]/.test(s)]];
+const SYARAT = [["6 karakter", s => s.length >= 6], ["Huruf Besar", s => /[A-Z]/.test(s)], ["Huruf Kecil", s => /[a-z]/.test(s)], ["Angka", s => /[0-9]/.test(s)], ["Simbol (!@#$)", s => /[^A-Za-z0-9]/.test(s)]];
 const sandiKuat = s => SYARAT.every(x => x[1](s));
 function pasangMeter(inp) {
   const m = document.createElement("div"); m.className = "meter";

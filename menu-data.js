@@ -2,34 +2,34 @@
    MENU_BAWAAN dipakai bila menu dari server belum ada. Menu sebenarnya diatur lewat halaman Admin (tab Menu Beranda). */
 const MENU_BAWAAN = [
   { grup:"Perencanaan Akademik", buka:true, item:[
-    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari efektif, libur, agenda", anak:[
-      { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, agenda, hari efektif", url:"kalender" },
+    { ikon:"kalender", judul:"Kalender Akademik", ket:"Hari Efektif, Libur, Agenda", anak:[
+      { ikon:"kalender2", judul:"Kalender Sekolah",          ket:"Libur, Agenda, Hari Efektif", url:"kalender" },
       { ikon:"berkas",    judul:"Download Kalender Sekolah", ket:"Unduh PDF",         url:"kalender-pdf" },
     ]},
-    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Per kelas dan guru",   url:"jadwal" },
-    { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program unggulan",   url:"#" },
+    { ikon:"jam",      judul:"Jadwal Pelajaran",  ket:"Per Kelas dan Guru",   url:"jadwal" },
+    { ikon:"bintang",  judul:"Program Sekolah",   ket:"Program Unggulan",   url:"#" },
   ]},
   { grup:"Guru dan Siswa", buka:true, item:[
-    { ikon:"guru",   judul:"Data Guru",         ket:"Guru dan tenaga pendidik", url:"data-guru" },
-    { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas dan wali kelas", url:"#" },
-    { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi siswa",                  url:"hadir" },
-    { ikon:"jam",    judul:"Siswa Terlambat",   ket:"Catatan guru piket",   url:"terlambat" },
-    { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi ujian siswa",            url:"https://alauddinbelajar.github.io/siujian" },
+    { ikon:"guru",   judul:"Data Guru",         ket:"Guru dan Tenaga Pendidik", url:"data-guru" },
+    { ikon:"sekolah",judul:"Data Rombel Kelas", ket:"Kelas dan Wali Kelas", url:"#" },
+    { ikon:"centang",judul:"Daftar Hadir",      ket:"Presensi Siswa",                  url:"hadir" },
+    { ikon:"jam",    judul:"Siswa Terlambat",   ket:"Catatan Guru Piket",   url:"terlambat" },
+    { ikon:"pensil", judul:"SiUjian",           ket:"Aplikasi Ujian Siswa",            url:"https://alauddinbelajar.github.io/siujian" },
   ]},
   { grup:"Dokumen", buka:true, item:[
     { ikon:"lapisan", judul:"Perangkat Pembelajaran", ket:"CP, TP, ATP, Prota, Promes, RPM", anak:[
-      { ikon:"kompas",   judul:"Capaian Pembelajaran (CP)",      ket:"Per fase dan mapel",    url:"#" },
-      { ikon:"target",   judul:"Tujuan Pembelajaran (TP)",       ket:"Per kelas",           url:"#" },
-      { ikon:"peta",     judul:"Alur Tujuan Pembelajaran (ATP)", ket:"Urutan TP per fase",      url:"#" },
-      { ikon:"kalender2",judul:"Program Tahunan (Prota)",        ket:"Alokasi waktu setahun",    url:"#" },
-      { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian per semester", url:"#" },
+      { ikon:"kompas",   judul:"Capaian Pembelajaran (CP)",      ket:"Per Fase dan Mapel",    url:"#" },
+      { ikon:"target",   judul:"Tujuan Pembelajaran (TP)",       ket:"Per Kelas",           url:"#" },
+      { ikon:"peta",     judul:"Alur Tujuan Pembelajaran (ATP)", ket:"Urutan TP per Fase",      url:"#" },
+      { ikon:"kalender2",judul:"Program Tahunan (Prota)",        ket:"Alokasi Waktu Setahun",    url:"#" },
+      { ikon:"kalender3",judul:"Program Semester (Promes)",      ket:"Rincian per Semester", url:"#" },
       { ikon:"lampu",    judul:"RPM",                            ket:"Rencana Pembelajaran Mendalam",      url:"#" },
     ]},
-    { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Buku siswa dan buku guru", url:"bahan-ajar" },
-    { ikon:"berkas",judul:"SK dan Laporan",         ket:"Arsip dokumen akademik",   url:"#" },
+    { ikon:"buku",  judul:"Bahan Ajar dan Asesmen", ket:"Buku Siswa dan Buku Guru", url:"bahan-ajar" },
+    { ikon:"berkas",judul:"SK dan Laporan",         ket:"Arsip Dokumen Akademik",   url:"#" },
   ]},
   { grup:"Hubungi", item:[
-    { ikon:"pesan", judul:"WhatsApp", ket:"Tanya jawab akademik", url:"#" },
+    { ikon:"pesan", judul:"WhatsApp", ket:"Tanya Jawab Akademik", url:"#" },
   ]},
 ];
 
@@ -59,6 +59,6 @@ const ICON = {
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ICON.tautan}</svg>`;
 
 /* Nama ikon yang tampil di pilihan pada halaman Admin */
-const NAMA_IKON = { kalender:"Kalender", kalender2:"Kalender tahunan", kalender3:"Kalender semester", jam:"Jam", bintang:"Bintang",
+const NAMA_IKON = { kalender:"Kalender", kalender2:"Kalender Tahunan", kalender3:"Kalender Semester", jam:"Jam", bintang:"Bintang",
   guru:"Guru", siswa:"Siswa", sekolah:"Sekolah", centang:"Centang", pensil:"Pensil", lapisan:"Lapisan", kompas:"Kompas",
   target:"Target", peta:"Peta", lampu:"Lampu", buku:"Buku", berkas:"Berkas", pesan:"Pesan", tautan:"Tautan" };

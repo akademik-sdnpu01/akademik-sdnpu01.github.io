@@ -76,7 +76,7 @@
 </head>
 <body>
 <main class="kolom" id="isi"></main>
-<dialog id="dlg" aria-label="Rincian dokumen"><div class="lembar" id="lembar"></div></dialog>
+<dialog id="dlg" aria-label="Rincian Dokumen"><div class="lembar" id="lembar"></div></dialog>
 
 <script src="pustaka-data.js"></script>
 <script>
@@ -92,9 +92,9 @@ const cover = d => {
   return `<svg viewBox="0 0 151 212" role="img" aria-label="${esc(d.judul)}" fill="#fff" font-family="Roboto, sans-serif"><rect width="151" height="212" fill="${d.g.warna}"/><circle cx="135" cy="12" r="56" fill="#fff" opacity=".1"/><circle cx="135" cy="12" r="34" fill="#fff" opacity=".1"/><rect width="5" height="212" fill="#000" opacity=".2"/><text x="12" y="24" font-size="10" font-weight="700" opacity=".85">${esc(d.g.pendek)}</text>${baris}<rect x="12" y="178" width="26" height="3" opacity=".7"/><text x="12" y="197" font-size="11">${esc(d.th)}</text></svg>`;
 };
 
-const geser = `<div class="geser"><div class="chips" id="jenis" role="group">${[["", "Semua"], ...PUSTAKA.map(g => [g.k, g.nama])].map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === ""}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke kanan">\u203a</button></div>`;
-$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Pustaka Kurikulum</h1><p class="sub">Ketuk cover untuk membuka dokumen.</p>
-  <input class="cari" id="cari" type="search" placeholder="Cari, mis. asesmen" aria-label="Cari dokumen">
+const geser = `<div class="geser"><div class="chips" id="jenis" role="group">${[["", "Semua"], ...PUSTAKA.map(g => [g.k, g.nama])].map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === ""}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke Kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke Kanan">\u203a</button></div>`;
+$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Pustaka Kurikulum</h1>
+  <input class="cari" id="cari" type="search" placeholder="Cari, mis. Asesmen" aria-label="Cari Dokumen">
   ${geser}<div id="hasil"></div>`;
 
 function gambar() {

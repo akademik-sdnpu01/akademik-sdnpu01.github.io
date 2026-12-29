@@ -97,7 +97,7 @@
   <h1>Data Rombel Kelas</h1>
   <p class="sub" id="sub">Memuat...</p>
   <div class="ringkas" id="ringkas" hidden></div>
-  <input id="cari" type="search" placeholder="Cari nama siswa" aria-label="Cari nama siswa" autocomplete="off" hidden>
+  <input id="cari" type="search" placeholder="Cari Nama Siswa" aria-label="Cari Nama Siswa" autocomplete="off" hidden>
   <div id="hasilCari" hidden></div>
   <div id="hasil"></div>
 </div>
@@ -144,7 +144,7 @@ async function muat() {
     const dlg = $("rinci");
     $("hasil").querySelectorAll("button.kls").forEach(b => b.addEventListener("click", () => {
       const r = b.dataset.r, j = jml[r], nama = (j && j.nama) || [];
-      dlg.innerHTML = `<div class="kepala"><h2 id="rJudul">Kelas ${esc(r)}</h2><button type="button" class="tutup" aria-label="Tutup">\u00d7</button><small>Wali Kelas</small><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b>${j ? `<div class="jumlah">${pil("L", j.L)}${pil("P", j.P)}<span>${j.n} siswa</span></div>` : ""}</div>`
+      dlg.innerHTML = `<div class="kepala"><h2 id="rJudul">Kelas ${esc(r)}</h2><button type="button" class="tutup" aria-label="Tutup">\u00d7</button><small>Wali Kelas</small><b>${wali[r] ? esc(fmtNama(wali[r])) : "-"}</b>${j ? `<div class="jumlah">${pil("L", j.L)}${pil("P", j.P)}<span>${j.n} Siswa</span></div>` : ""}</div>`
         + (nama.length ? `<ol class="nama">${nama.map((x, i) => { const nm = Array.isArray(x) ? x[0] : x, jk = Array.isArray(x) ? x[1] : ""; return `<li><span class="no">${i + 1}</span>${jkIkon(jk)}<span>${esc(nm)}</span></li>`; }).join("")}</ol>` : '<div class="kosong">Belum ada data siswa.</div>');
       dlg.querySelector(".tutup").onclick = () => dlg.close();
       dlg.showModal(); dlg.scrollTop = 0;
@@ -163,7 +163,7 @@ async function muat() {
         box.innerHTML = a.length ? '<div class="kartu">' + a.map(o => `<div class="hc">${jkIkon(o.jk)}<span class="n">${esc(o.nm)}</span><span class="lencana">${esc(o.k)}</span></div>`).join("") + "</div>" : '<div class="kosong">Nama tidak ditemukan.</div>';
       });
     }
-  } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Data belum bisa dimuat. Coba muat ulang halaman.</div>'; }
+  } catch (e) { $("sub").textContent = ""; $("hasil").innerHTML = '<div class="kosong">Gagal memuat. Muat ulang.</div>'; }
 }
 muat();
 </script>

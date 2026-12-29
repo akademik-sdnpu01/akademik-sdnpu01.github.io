@@ -9,7 +9,7 @@ const muatSkrip = src => new Promise((ok, gagal) => {
 });
 const bulanSmt = s => s.kelas[0].minggu.reduce((a, c) => { if (!a.length || a[a.length - 1].b !== c.bln) a.push({ b:c.bln, n:0 }); a[a.length - 1].n++; return a; }, []);
 const tanggalTTD = s => "Jakarta, ........ " + (s.smt === 1 ? "Juli " : "Januari ") + s.tahun;
-const ketStatus = s => s.status === "Disetujui" ? "Disetujui Kepala Sekolah pada " + +s.diputus.slice(8, 10) + " " + BULAN_UNDUH[+s.diputus.slice(5, 7) - 1] + " " + s.diputus.slice(0, 4) : "Belum disetujui Kepala Sekolah";
+const ketStatus = s => s.status === "Disetujui" ? "Disetujui Kepala Sekolah pada " + +s.diputus.slice(8, 10) + " " + BULAN_UNDUH[+s.diputus.slice(5, 7) - 1] + " " + s.diputus.slice(0, 4) : "Belum Disetujui Kepala Sekolah";
 const namaBerkas = (o, j) => `${j} ${o.singkat} ${o.kelas} ${o.ta}`.replace(/[^A-Za-z0-9 ._-]+/g, "-");
 const alasanLibur = k => k.minggu.flatMap(c => c.libur);
 
@@ -74,7 +74,7 @@ async function unduhPDF(o) {
     pindah(6.5);
     sel("Jumlah Satu Tahun", X, y, W - wk[4], 6.5, { tebal:true, isi:KEPALA }); sel(setahun, X + W - wk[4], y, wk[4], 6.5, { tebal:true, isi:KEPALA }); y += 6.5;
     if (y + 40 > BAWAH + 5) { doc.addPage([330, 215], "landscape"); y = 14; }
-    const ket = o.sem.every(s => s.status === "Disetujui") ? ketStatus(o.sem[1]) : o.sem.map(s => "Semester " + s.smt + ": " + (s.status === "Disetujui" ? "disetujui" : "belum disetujui")).join(", ");
+    const ket = o.sem.every(s => s.status === "Disetujui") ? ketStatus(o.sem[1]) : o.sem.map(s => "Semester " + s.smt + ": " + (s.status === "Disetujui" ? "disetujui" : "Belum Disetujui")).join(", ");
     ttd(y + 8, Object.assign({}, o.sem[0], { ket }));
   } else {
     const s = o.sem[o.smt - 1], bln = bulanSmt(s), nK = s.kelas[0].minggu.length;
@@ -107,7 +107,7 @@ async function unduhPDF(o) {
       k.minggu.forEach(m => { const n = m.temu.reduce((a, t) => a + t[1], 0); sel(n || "", x, y, wm, 6.5, { tebal:true, u:8, isi:n ? KEPALA : ABU }); x += wm; });
       y += 10;
       huruf(8);
-      const ket = doc.splitTextToSize("Angka = jumlah JP (1 JP = 35 menit). Abu-abu = tidak ada pertemuan." + (alasanLibur(k).length ? " Hari jadwal yang tidak terpakai: " + alasanLibur(k).join("; ") + "." : ""), W);
+      const ket = doc.splitTextToSize("Angka = jumlah JP (1 JP = 35 menit). Abu-abu = tidak ada pertemuan." + (alasanLibur(k).length ? " Hari Jadwal yang Tidak Terpakai: " + alasanLibur(k).join("; ") + "." : ""), W);
       if (y + ket.length * 3.4 + 36 > BAWAH + 6) { doc.addPage([330, 215], "landscape"); y = 14; }
       doc.text(ket, X, y); y += ket.length * 3.4 + 5;
       ttd(y, s);
@@ -150,7 +150,7 @@ async function unduhExcel(o) {
   });
   r++; p.mergeCells(r, 1, r, 4); const a = p.getCell(r, 1); a.value = "Jumlah Satu Tahun"; rias(a, { tebal:true, isi:KEPALA });
   const t = p.getCell(r, 5); t.value = { formula:jumlah.join("+") }; rias(t, { tebal:true, isi:KEPALA });
-  ttd(p, r + 2, Object.assign({}, o.sem[0], { ket:o.sem.map(s => "Semester " + s.smt + ": " + (s.status === "Disetujui" ? "disetujui" : "belum disetujui")).join(", ") }), 4);
+  ttd(p, r + 2, Object.assign({}, o.sem[0], { ket:o.sem.map(s => "Semester " + s.smt + ": " + (s.status === "Disetujui" ? "disetujui" : "Belum Disetujui")).join(", ") }), 4);
 
   o.sem.forEach(s => s.kelas.forEach(k => {
     const n = k.minggu.length, ws = lembar(`Promes S${s.smt} ${k.rombel}`, [6, 52, 6].concat(Array(n).fill(3.6)), ["PROGRAM SEMESTER (PROMES)", SEKOLAH, info + ` \u00b7 Semester ${s.smt} \u00b7 Rombel ${k.rombel}`]);
@@ -166,7 +166,7 @@ async function unduhExcel(o) {
     });
     r++; ws.mergeCells(r, 1, r, 2); const c = ws.getCell(r, 1); c.value = "Jumlah"; rias(c, { tebal:true, isi:KEPALA });
     for (let j = 3; j <= n + 3; j++) { const h = ws.getColumn(j).letter, x = ws.getCell(r, j); x.value = { formula:`SUM(${h}7:${h}${r - 1})` }; rias(x, { tebal:true, isi:KEPALA }); }
-    if (alasanLibur(k).length) { r += 1; ws.mergeCells(r, 1, r, n + 3); const x = ws.getCell(r, 1); x.value = "Hari jadwal yang tidak terpakai: " + alasanLibur(k).join("; "); x.font = { name:"Calibri", size:9 }; x.alignment = { wrapText:true, vertical:"top" }; ws.getRow(r).height = 40; }
+    if (alasanLibur(k).length) { r += 1; ws.mergeCells(r, 1, r, n + 3); const x = ws.getCell(r, 1); x.value = "Hari Jadwal yang Tidak Terpakai: " + alasanLibur(k).join("; "); x.font = { name:"Calibri", size:9 }; x.alignment = { wrapText:true, vertical:"top" }; ws.getRow(r).height = 40; }
     ttd(ws, r + 2, s, 4);
   }));
   const blob = new Blob([await wb.xlsx.writeBuffer()], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });

@@ -140,7 +140,7 @@
 <main class="kolom" id="isi"><p class="pesan">Memuat...</p></main>
 
 <script src="config.js"></script>
-<script src="jadwal-data.js?v=10"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -166,8 +166,8 @@ function layar(html) {
 }
 function layarMasuk(ket) {
   layar(`<h1>Cek JP</h1><p class="sub">Guru, Kepala Sekolah, Wakasek</p>
-    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"></div>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau Username">
+    <input type="password" id="p" placeholder="Kata Sandi" autocomplete="current-password" aria-label="Kata Sandi"></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>`);
   $("fm").onsubmit = async e => {
@@ -191,7 +191,7 @@ const tanda = x => !x.selisih ? `<span class="tanda pas">Sesuai</span>` : x.seli
 function baris(x) {
   const k = x.rombel + "|" + x.kode, c = I.catatan[k];
   const ket = c ? `<span class="cat">Catatan: ${esc(c.t)}${c.jp !== x.ada ? " (ditulis saat " + c.jp + " JP)" : ""}</span>` : "";
-  const tulis = I.bolehCatat && (x.selisih || c) ? `<span class="cat"><button type="button" data-cat="${esc(k)}" data-jp="${x.ada}">${c ? "Ubah catatan" : "+ Catatan"}</button></span>` : "";
+  const tulis = I.bolehCatat && (x.selisih || c) ? `<span class="cat"><button type="button" data-cat="${esc(k)}" data-jp="${x.ada}">${c ? "Ubah Catatan" : "+ Catatan"}</button></span>` : "";
   return `<div class="baris"><span class="nm">${esc(I.nama[x.kode] || x.kode)}<small>${x.ada} JP di jadwal &middot; ${x.maks ? "maksimal" : "aturan"} ${x.aturan} JP</small>${ket}${tulis}</span>${tanda(x)}</div>`;
 }
 function gambar() {
@@ -199,14 +199,14 @@ function gambar() {
   if (tingkat && tks.indexOf(tingkat) < 0) tingkat = 0;
   const tampil = semua.filter(x => (saring !== "salah" || x.selisih) && (!tingkat || RM_[x.rombel.split("-")[0]] === tingkat));
   const rb = [...new Set(tampil.map(x => x.rombel))];
-  layar(`<h1>Cek JP</h1><p class="sub">JP per pekan, dibanding Permendikdasmen 13/2025</p>
+  layar(`<h1>Cek JP</h1><p class="sub">JP per Pekan, Dibanding Permendikdasmen 13/2025</p>
     ${semua.length ? `<div class="kotak tiga"><div><b>${semua.length - salah.length}</b>Sesuai</div><div><b class="${salah.some(x => x.selisih < 0) ? "kurang" : ""}">${salah.filter(x => x.selisih < 0).length}</b>Kurang</div><div><b>${salah.filter(x => x.selisih > 0).length}</b>Lebih</div></div>
     <div class="seg"><button type="button" data-s="salah" aria-pressed="${saring === "salah"}">Bermasalah</button><button type="button" data-s="semua" aria-pressed="${saring === "semua"}">Semua</button></div>
     ${tks.length > 1 ? `<div class="seg">${[0].concat(tks).map(t => `<button type="button" data-t="${t}" aria-pressed="${tingkat === t}">${t ? RMW[t] : "Semua"}</button>`).join("")}</div>` : ""}` : ""}
     ${rb.map(r => `<p class="lbl">Kelas ${esc(r)}</p><div class="c">${tampil.filter(x => x.rombel === r).map(baris).join("")}</div>`).join("") ||
       `<p class="info">${semua.length ? "Tidak ada yang bermasalah." : "Belum ada kelas atau mapel untuk akun ini."}</p>`}
     <p class="pesan" id="pm" role="status"></p>
-    <p class="sub" style="text-align:center">Jadwal keliru? Ajukan <b>Usul Perubahan Jadwal</b> di Ruang Guru.</p>`);
+    <p class="sub" style="text-align:center">Jadwal keliru? Usulkan di Ruang Guru.</p>`);
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { saring = b.dataset.s; gambar(); });
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tingkat = +b.dataset.t; gambar(); });
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = async () => {

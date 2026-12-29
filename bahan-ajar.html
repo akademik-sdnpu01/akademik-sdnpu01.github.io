@@ -72,7 +72,7 @@
 </head>
 <body>
 <main class="kolom" id="isi"></main>
-<dialog id="dlg" aria-label="Rincian buku"><div class="lembar" id="lembar"></div></dialog>
+<dialog id="dlg" aria-label="Rincian Buku"><div class="lembar" id="lembar"></div></dialog>
 
 <script src="buku-data.js"></script>
 <script>
@@ -91,13 +91,13 @@ const SEMUA = BUKU_DATA.flatMap(m => Object.entries(m.b).flatMap(([k, [s, g]]) =
   .map(([id, j]) => ({ id, j, k, m, r:BUKU_RINCI[id] || {}, jenis:j === "s" ? "Buku Siswa" : "Buku Guru" }))));
 const teks = b => [b.m.n, b.m.p, b.jenis, "kelas " + b.k, ...(b.r.isi || []).flat()].join(" ").toLowerCase();
 
-const geser = (id, isi, nilai) => `<div class="geser"><div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke kanan">\u203a</button></div>`;
-$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Bahan Ajar</h1><p class="sub">Ketuk cover untuk membuka buku.</p>
-  <select class="pilih" id="mapel" aria-label="Mata pelajaran"><option value="">Semua mata pelajaran</option>${BUKU_DATA.map(m => `<option value="${m.k}">${esc(m.p.split(":")[0])}</option>`).join("")}</select>
-  <input class="cari" id="cari" type="search" placeholder="Cari buku atau materi, mis. pecahan" aria-label="Cari buku atau materi">
-  ${geser("kelas", [["", "Semua kelas"], ...[1,2,3,4,5,6].map(k => [String(k), "Kelas " + k])], S.k)}
+const geser = (id, isi, nilai) => `<div class="geser"><div class="chips" id="${id}" role="group">${isi.map(([v, n]) => `<button data-v="${v}" aria-pressed="${v === nilai}">${esc(n)}</button>`).join("")}</div><button class="ki" hidden aria-label="Geser ke Kiri">\u2039</button><button class="ka" hidden aria-label="Geser ke Kanan">\u203a</button></div>`;
+$("isi").innerHTML = `<a class="kembali" href="${dariRG ? "guru" : "./"}">\u2039 ${dariRG ? "Ruang Guru" : "Beranda"}</a><h1>Bahan Ajar</h1>
+  <select class="pilih" id="mapel" aria-label="Mata Pelajaran"><option value="">Semua Mata Pelajaran</option>${BUKU_DATA.map(m => `<option value="${m.k}">${esc(m.p.split(":")[0])}</option>`).join("")}</select>
+  <input class="cari" id="cari" type="search" placeholder="Cari Buku atau Materi, mis. Pecahan" aria-label="Cari Buku atau Materi">
+  ${geser("kelas", [["", "Semua Kelas"], ...[1,2,3,4,5,6].map(k => [String(k), "Kelas " + k])], S.k)}
   <div class="seg" id="jenis" role="group">${[["", "Semua"], ["s", "Buku Siswa"], ["g", "Buku Guru"]].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join("")}</div>
-  <div id="hasil"></div><p class="pesan">Sumber: SIBI, Pusat Perbukuan Kemendikdasmen.</p>`;
+  <div id="hasil"></div><p class="pesan">Sumber: SIBI Kemendikdasmen.</p>`;
 
 function gambar() {
   try { localStorage.setItem("buku_saring", JSON.stringify(S)); } catch (e) {}
@@ -117,7 +117,7 @@ $("jenis").onclick = e => { const b = e.target.closest("button"); if (b) { S.j =
 $("hasil").onclick = e => {
   const t = e.target.closest(".bk"); if (!t) return;
   const b = SEMUA.find(x => x.id === +t.dataset.id), r = b.r;
-  $("lembar").innerHTML = `<div class="atas"><img src="buku/${b.id}.webp" alt="Cover buku" width="151" height="212"><div><h2>${esc(b.m.p)}</h2><p>${b.jenis} \u00b7 Kelas ${b.k}${r.th ? " \u00b7 " + r.th : ""}</p></div><button class="tutup" aria-label="Tutup">\u00d7</button></div>
+  $("lembar").innerHTML = `<div class="atas"><img src="buku/${b.id}.webp" alt="Cover Buku" width="151" height="212"><div><h2>${esc(b.m.p)}</h2><p>${b.jenis} \u00b7 Kelas ${b.k}${r.th ? " \u00b7 " + r.th : ""}</p></div><button class="tutup" aria-label="Tutup">\u00d7</button></div>
     <div class="tmb">${r.pdf ? `<a class="utama" href="${PDF + r.pdf}.pdf" target="_blank" rel="noopener">Buka PDF</a>` : ""}<a class="${r.pdf ? "" : "utama"}" href="${SIBI + b.id}" target="_blank" rel="noopener">${r.pdf ? "Halaman SIBI" : "Baca atau Unduh di SIBI"}</a></div>
     ${r.isi ? `<h2>Daftar Isi</h2><ol class="isi">${r.isi.map(([j, s], i) => `<li><i>${i + 1}</i><span>${esc(j)}${s ? `<small>${esc(s)}</small>` : ""}</span></li>`).join("")}</ol>` : ""}`;
   $("dlg").showModal(); $("dlg").scrollTop = 0;

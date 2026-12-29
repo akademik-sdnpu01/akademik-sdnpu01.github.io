@@ -131,7 +131,7 @@
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
 <script src="config.js"></script>
-<script src="jadwal-data.js"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script src="kalender-data.js?v=2"></script>
 <script src="tp-data.js"></script>
 <script src="prota-unduh.js"></script>
@@ -168,8 +168,8 @@ function layar(html, tombol, kembaliKe) {
 addEventListener("beforeunload", e => { if (kotor) { e.preventDefault(); e.returnValue = ""; } });
 function layarMasuk(ket) {
   layar(`<h1>Prota dan Promes</h1><p class="sub">Guru, Kepala Sekolah, Wakasek</p>
-    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"></div>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau Username">
+    <input type="password" id="p" placeholder="Kata Sandi" autocomplete="current-password" aria-label="Kata Sandi"></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>`);
   $("fm").onsubmit = async e => {
@@ -292,7 +292,7 @@ function susun(p, s, d, rombel) {
   baris.forEach((r, i) => r.kali = isi.filter(m => m.some(y => y[0] === i)).length);          // jumlah pertemuan sebenarnya, hari bisa beda JP
   return { rombel, minggu, temu, baris, total, kurang, berubah, perMinggu: jpMinggu(rombel, p.mapel) };
 }
-const rincian = temu => `${jumlahJP(temu)} JP \u00b7 ${temu.length} pertemuan`;
+const rincian = temu => `${jumlahJP(temu)} JP \u00b7 ${temu.length} Pertemuan`;
 const aturanJP = p => (p.mapel === "PA" || p.mapel === "PAK") ? 3 : 0;
 
 /* ---------- daftar ---------- */
@@ -306,18 +306,18 @@ function layarDaftar() {
   P = null; ubah = false; kotor = false;
   const milik = I.paket.filter(p => p.milik);
   let h = `<h1>Prota dan Promes</h1><p class="sub">Tahun Ajaran ${esc(I.tahun)}</p>` + segSmt();
-  if (I.kalender.tahun && I.kalender.tahun !== I.tahun) h += `<div class="awas">Kalender Sekolah masih tahun ${esc(I.kalender.tahun)}. Minta admin memperbarui kalender.</div>`;
-  if (milik.length) h += `<p class="lbl">Milik saya</p><div class="c">${milik.map(barisPaket).join("")}</div>`;
+  if (I.kalender.tahun && I.kalender.tahun !== I.tahun) h += `<div class="awas">Kalender Sekolah masih tahun ${esc(I.kalender.tahun)}. Hubungi admin.</div>`;
+  if (milik.length) h += `<p class="lbl">Milik Saya</p><div class="c">${milik.map(barisPaket).join("")}</div>`;
   if (I.pantau) {
     const semua = I.paket.filter(p => !p.milik), hit = s => semua.filter(p => stPaket(p, smt) === s).length;
-    h += `<p class="lbl">Semua guru</p><div class="kotak">${[["Diajukan","Menunggu"],["Disetujui","Disetujui"],["Dikembalikan","Kembali"],["","Belum"]].map(([s, l]) => `<div><b>${hit(s)}</b>${l}</div>`).join("")}</div>
+    h += `<p class="lbl">Semua Guru</p><div class="kotak">${[["Diajukan","Menunggu"],["Disetujui","Disetujui"],["Dikembalikan","Kembali"],["","Belum"]].map(([s, l]) => `<div><b>${hit(s)}</b>${l}</div>`).join("")}</div>
       <div class="seg" role="group" aria-label="Saring">${[["","Semua"],["Diajukan","Menunggu"],["Disetujui","Disetujui"]].map(([s, l]) => `<button type="button" data-saring="${s}" aria-pressed="${saring === s}">${l}</button>`).join("")}</div>`;
     const grup = new Map();
     semua.filter(p => !saring || stPaket(p, smt) === saring).forEach(p => { if (!grup.has(p.guru)) grup.set(p.guru, []); grup.get(p.guru).push(p); });
     h += grup.size ? [...grup].map(([g, l]) => `<details class="guru"${saring ? " open" : ""}><summary>${esc(g)}<small>${l.filter(p => stPaket(p, smt) === "Disetujui").length} dari ${l.length} disetujui</small></summary>${l.map(barisPaket).join("")}</details>`).join("")
       : `<div class="info">Tidak ada dokumen.</div>`;
   }
-  if (!milik.length && !I.pantau) h += `<div class="info">Belum ada mapel atau kelas di Jabatan Anda. Hubungi admin.</div>`;
+  if (!milik.length && !I.pantau) h += `<div class="info">Belum ada kelas. Hubungi admin.</div>`;
   layar(h, "");
   $("isi").querySelectorAll("[data-smt]").forEach(b => b.onclick = () => { smt = +b.dataset.smt; layarDaftar(); });
   $("isi").querySelectorAll("[data-saring]").forEach(b => b.onclick = () => { saring = b.dataset.saring; layarDaftar(); });
@@ -331,22 +331,22 @@ function gambar(pesan, salahkah) {
   const totalTP = D.tp.reduce((a, t) => a + (+t.jp || 0), 0) + D.sas, min = Math.min(...hasil.map(h => h.total)), m = jpUmum(x.temu);
   let h = `<div class="kepalaDok" style="margin-top:.4rem"><b>${esc(nmP(P.mapel))}</b><small>${labelKelas(P)} \u00b7 Semester ${smt} \u00b7 ${esc(P.guru)}</small><small>${chip(D.status)}${D.status === "Disetujui" && D.diputus ? " " + tglPendek(D.diputus) : ""}</small></div>`;
   if (D.status === "Dikembalikan" && D.catatan) h += `<div class="awas"><b>Catatan Kepala Sekolah:</b> ${esc(D.catatan)}</div>`;
-  if (!x.perMinggu) h += `<div class="awas">${esc(nm(P.mapel))} belum ada di Jadwal Pelajaran kelas ${esc(x.rombel)}, jadi JP belum bisa dihitung.</div>`;
-  else if (aturanJP(P) && x.perMinggu !== aturanJP(P)) h += `<div class="awas">Di Jadwal Pelajaran ${esc(x.rombel)} ada <b>${x.perMinggu} JP</b> per minggu, padahal aturan ${esc(nm(P.mapel))} intrakurikuler <b>${aturanJP(P)} JP</b>. Mohon cek jadwal.</div>`;
-  if (x.berubah) h += `<div class="awas">Jadwal atau Kalender berubah sejak dokumen ini diajukan. Yang tampil adalah versi saat diajukan.</div>`;
-  if (totalTP > min && min > 0) h += `<div class="awas">JP yang dibagi (${totalTP}) melebihi JP tersedia (${min}). Kurangi ${totalTP - min} JP.</div>`;
+  if (!x.perMinggu) h += `<div class="awas">${esc(nm(P.mapel))} belum ada di Jadwal Pelajaran kelas ${esc(x.rombel)}.</div>`;
+  else if (aturanJP(P) && x.perMinggu !== aturanJP(P)) h += `<div class="awas">Di Jadwal Pelajaran ${esc(x.rombel)} ada <b>${x.perMinggu} JP</b> per minggu, padahal aturan ${esc(nm(P.mapel))} intrakurikuler <b>${aturanJP(P)} JP</b>. Cek jadwal.</div>`;
+  if (x.berubah) h += `<div class="awas">Jadwal atau kalender sudah berubah. Ini versi saat diajukan.</div>`;
+  if (totalTP > min && min > 0) h += `<div class="awas">Kelebihan ${totalTP - min} JP. Kurangi.</div>`;
   h += `<div class="seg" role="group" aria-label="Tampilan">${[["prota","Prota"],["promes","Promes"]].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   if (P.rombel.length > 1) h += `<div class="seg" role="group" aria-label="Rombel">${P.rombel.map(r => `<button type="button" data-rb="${r}" aria-pressed="${r === x.rombel}">${r}</button>`).join("")}</div>`;
-  h += `<div class="kotak"><div><b>${x.perMinggu}</b>JP/minggu</div><div><b>${x.total}</b>JP tersedia</div><div><b>${x.temu.length}</b>pertemuan</div><div><b>35'</b>per JP</div></div>`;
+  h += `<div class="kotak"><div><b>${x.perMinggu}</b>JP/Minggu</div><div><b>${x.total}</b>JP Tersedia</div><div><b>${x.temu.length}</b>Pertemuan</div><div><b>35'</b>per JP</div></div>`;
   if (tab === "prota") {
     h += `<div class="c">` + D.tp.map((t, i) => ubah
-      ? `<div class="tp"><div class="atas"><span>TP ${i + 1}</span></div><input class="elemen" data-e="${i}" value="${esc(t.e)}" maxlength="80" placeholder="Lingkup materi" aria-label="Lingkup materi TP ${i + 1}"><textarea data-t="${i}" rows="3" maxlength="200" aria-label="Tujuan Pembelajaran ${i + 1}" placeholder="Tujuan Pembelajaran">${esc(t.t)}</textarea>
-         <div class="stp"><button type="button" class="pm" data-k="${i}" aria-label="Kurangi JP">\u2212</button><b>${t.jp} JP</b><button type="button" class="pm" data-p="${i}" aria-label="Tambah JP">+</button><span>${t.jp && x.baris[i].kali ? x.baris[i].kali + " pertemuan" : ""}</span><button type="button" class="hapus" data-h="${i}">Hapus</button></div></div>`
+      ? `<div class="tp"><div class="atas"><span>TP ${i + 1}</span></div><input class="elemen" data-e="${i}" value="${esc(t.e)}" maxlength="80" placeholder="Lingkup Materi" aria-label="Lingkup Materi TP ${i + 1}"><textarea data-t="${i}" rows="3" maxlength="200" aria-label="Tujuan Pembelajaran ${i + 1}" placeholder="Tujuan Pembelajaran">${esc(t.t)}</textarea>
+         <div class="stp"><button type="button" class="pm" data-k="${i}" aria-label="Kurangi JP">\u2212</button><b>${t.jp} JP</b><button type="button" class="pm" data-p="${i}" aria-label="Tambah JP">+</button><span>${t.jp && x.baris[i].kali ? x.baris[i].kali + " Pertemuan" : ""}</span><button type="button" class="hapus" data-h="${i}">Hapus</button></div></div>`
       : `<div class="tp"><div class="atas"><span>TP ${i + 1} \u00b7 ${esc(t.e)}</span><span>${t.jp} JP</span></div><p>${esc(t.t)}</p></div>`).join("")
-      + (ubah ? `<div class="tp"><div class="atas"><span>Sumatif Akhir Semester</span></div><div class="stp"><button type="button" class="pm" data-k="s" aria-label="Kurangi JP sumatif">\u2212</button><b>${D.sas} JP</b><button type="button" class="pm" data-p="s" aria-label="Tambah JP sumatif">+</button></div></div>`
+      + (ubah ? `<div class="tp"><div class="atas"><span>Sumatif Akhir Semester</span></div><div class="stp"><button type="button" class="pm" data-k="s" aria-label="Kurangi JP Sumatif">\u2212</button><b>${D.sas} JP</b><button type="button" class="pm" data-p="s" aria-label="Tambah JP Sumatif">+</button></div></div>`
         : `<div class="tp"><div class="atas"><span>Sumatif Akhir Semester</span><span>${D.sas} JP</span></div></div>`)
       + `<div class="tp"><div class="atas"><span>Cadangan</span><span>${x.baris[x.baris.length - 1].jp} JP</span></div></div><div class="tp"><div class="atas" style="color:var(--teks)"><span>Jumlah</span><span>${totalTP + x.baris[x.baris.length - 1].jp} JP</span></div></div></div>`;
-    if (ubah) h += `<button type="button" class="tautan" id="tambah" style="margin-top:.5rem">+ Tambah TP</button><button type="button" class="tautan" id="rata">Bagi JP rata</button><button type="button" class="tautan" id="ulang">Ambil ulang TP bawaan</button>`;
+    if (ubah) h += `<button type="button" class="tautan" id="tambah" style="margin-top:.5rem">+ Tambah TP</button><button type="button" class="tautan" id="rata">Bagi JP Rata</button><button type="button" class="tautan" id="ulang">Ambil Ulang TP Bawaan</button>`;
   } else {
     const kol = BULAN_SMT(smt).map(b => ({ b, l: x.minggu.filter(c => c.bln === b) }));
     h += `<div class="gulir"><table class="pm"><tr><th class="kiri" rowspan="2">Kegiatan</th>${kol.map(k => `<th colspan="${k.l.length}">${BLN[k.b].slice(0, 3)}</th>`).join("")}</tr>
@@ -355,12 +355,12 @@ function gambar(pesan, salahkah) {
       <p class="lbl">Angka = JP. Kotak abu-abu: tidak ada pertemuan.</p>`;
     h += kol.map(k => `<p class="lbl">${BLN[k.b]} ${tahunSmt(smt)}</p><div class="c">${k.l.map(c => {
       const isi = Object.keys(c.sel).map(i => +i < D.tp.length ? "TP " + (+i + 1) : x.baris[+i].t === "Sumatif Akhir Semester" ? "Sumatif" : "Cadangan");
-      return `<div class="row"><span class="no">${c.ke}</span><span class="nm">${isi.length ? isi.join(", ") : "Tidak ada pertemuan"}<small>${esc(c.temu.map(t => tglPendek(t[0])).concat(c.libur).join(" \u00b7 "))}</small></span><span class="ka">${c.temu.length ? jumlahJP(c.temu) + " JP" : ""}</span></div>`;
+      return `<div class="row"><span class="no">${c.ke}</span><span class="nm">${isi.length ? isi.join(", ") : "Tidak Ada Pertemuan"}<small>${esc(c.temu.map(t => tglPendek(t[0])).concat(c.libur).join(" \u00b7 "))}</small></span><span class="ka">${c.temu.length ? jumlahJP(c.temu) + " JP" : ""}</span></div>`;
     }).join("")}</div>`).join("");
   }
   if (!ubah) h += `<div class="unduh"><button type="button" data-u="prota">PDF Prota</button><button type="button" data-u="promes">PDF Promes</button><button type="button" data-u="excel">Excel</button></div>`;
   const tunggu = I.bolehSetujui && D.status === "Diajukan";
-  if (tunggu) h += `<textarea class="catatan" id="catatan" rows="2" maxlength="300" placeholder="Catatan untuk guru (wajib bila dikembalikan)" aria-label="Catatan untuk guru"></textarea>`;
+  if (tunggu) h += `<textarea class="catatan" id="catatan" rows="2" maxlength="300" placeholder="Catatan untuk Guru (Wajib bila Dikembalikan)" aria-label="Catatan untuk Guru"></textarea>`;
   h += `<p class="pesan${salahkah ? " salah" : ""}" id="pm" role="status">${esc(pesan || "")}</p>`;
   let t = "";
   if (ubah) t = `<button type="button" class="kedua" id="simpan">Simpan Draf</button><button type="button" class="utama" id="ajukan">Ajukan</button>`;
@@ -435,7 +435,7 @@ async function unduh(btn) {
 
 (async () => {
   if (!sesi || sesi.sampai < Date.now()) { setSesi(null); return layarMasuk(); }
-  try { await muatAwal(); } catch (e) { if (sesi) layar(`<h1>Prota dan Promes</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat ulang</button>`); }
+  try { await muatAwal(); } catch (e) { if (sesi) layar(`<h1>Prota dan Promes</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat Ulang</button>`); }
 })();
 </script>
 </body>

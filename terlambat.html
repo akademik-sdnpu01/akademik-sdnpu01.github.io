@@ -128,17 +128,17 @@ function layar(html, tombol, kembali) {
   $("tombol").innerHTML = tombol || ""; $("bawah").hidden = !tombol;
   $("kembali").onclick = e => { if (kembaliKe) { e.preventDefault(); kembaliKe(); } };
 }
-const salah = e => { if (sesi) layar(`<h1>Siswa Terlambat</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat ulang</button>`); };
+const salah = e => { if (sesi) layar(`<h1>Siswa Terlambat</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat Ulang</button>`); };
 
 function layarMasuk(ket) {
   pilih.clear();
-  layar(`<h1>Siswa Terlambat</h1><p class="sub">Khusus guru</p>
-    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <div class="sandi"><input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"><button type="button" class="mata" id="mata" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div></div>
+  layar(`<h1>Siswa Terlambat</h1><p class="sub">Khusus Guru</p>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau Username">
+    <div class="sandi"><input type="password" id="p" placeholder="Kata Sandi" autocomplete="current-password" aria-label="Kata Sandi"><button type="button" class="mata" id="mata" aria-label="Tampilkan Kata Sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="coret" d="M4 4l16 16"/></svg></button></div></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>
-    <p class="pesan"><a class="kembali" href="guru">Aktivasi akun / Lupa sandi</a></p>`);
-  $("mata").onclick = () => { const lihat = $("p").type === "password"; $("p").type = lihat ? "text" : "password"; $("mata").setAttribute("aria-pressed", String(lihat)); $("mata").setAttribute("aria-label", lihat ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"); };
+    <p class="pesan"><a class="kembali" href="guru">Aktivasi Akun / Lupa Sandi</a></p>`);
+  $("mata").onclick = () => { const lihat = $("p").type === "password"; $("p").type = lihat ? "text" : "password"; $("mata").setAttribute("aria-pressed", String(lihat)); $("mata").setAttribute("aria-label", lihat ? "Sembunyikan Kata Sandi" : "Tampilkan Kata Sandi"); };
   $("fm").onsubmit = async e => {
     e.preventDefault(); $("bm").disabled = true; $("pm").className = "pesan"; $("pm").textContent = "Memeriksa...";
     try { setSesi(null); const j = await api("masukhadir", { username:$("u").value, password:$("p").value }); setSesi({ token:j.token, sampai:j.sampai }); await muatAwal(); }
@@ -156,13 +156,13 @@ async function keluar() { try { await api("keluarhadir"); } catch (e) {} setSesi
 /* ---------- daftar hari ini ---------- */
 function layarAwal(pesan) {
   const boleh = !I.tutup;
-  let html = `<h1>Siswa Terlambat</h1><p class="sub">${tglPanjang(I.hariIni)} \u00b7 ${hariIni.length} siswa</p>`;
+  let html = `<h1>Siswa Terlambat</h1><p class="sub">${tglPanjang(I.hariIni)} \u00b7 ${hariIni.length} Siswa</p>`;
   if (I.tutup) html += `<div class="info">${esc(I.tutup)}.</div>`;
-  if (hariIni.length) html += `<div class="lbl">Hari ini</div><div class="c">${hariIni.map(x => `<div class="row"><span class="nm">${esc(x.nama)}<small>${esc([x.r, x.jam, x.alasan].filter(Boolean).join(" \u00b7 "))}</small></span>${boleh ? `<button class="hapus" data-k="${esc(x.k)}" aria-label="Hapus ${esc(x.nama)}">Hapus</button>` : ""}</div>`).join("")}</div>`;
+  if (hariIni.length) html += `<div class="lbl">Hari Ini</div><div class="c">${hariIni.map(x => `<div class="row"><span class="nm">${esc(x.nama)}<small>${esc([x.r, x.jam, x.alasan].filter(Boolean).join(" \u00b7 "))}</small></span>${boleh ? `<button class="hapus" data-k="${esc(x.k)}" aria-label="Hapus ${esc(x.nama)}">Hapus</button>` : ""}</div>`).join("")}</div>`;
   else if (boleh) html += `<div class="info">Belum ada yang dicatat.</div>`;
   if (I.piket.length) html += `<p class="pesan">Piket: ${esc(I.piket.join(", "))}</p>`;
   html += `<p class="pesan" id="ps" role="status">${esc(pesan || "")}</p><div class="c">${baris("rekap", "Rekap", "Harian sampai semester")}</div><button class="keluar" id="bk">Keluar</button>`;
-  layar(html, boleh ? `<button class="utama" id="tambah">+ Catat siswa</button>` : "");
+  layar(html, boleh ? `<button class="utama" id="tambah">+ Catat Siswa</button>` : "");
   if ($("tambah")) $("tambah").onclick = layarCatat;
   $("rekap").onclick = () => layarRekap({ tab:"bln", t:I.hariIni, r:I.waliSaya[0] || "" });
   $("bk").onclick = keluar;
@@ -180,21 +180,21 @@ const baris = (id, judul, ket) => `<button class="row pnh" id="${id}"><span clas
 function layarCatat() {
   const sudah = new Set(hariIni.map(x => x.k));
   layar(`<h1>Catat</h1><p class="sub">${tglPanjang(I.hariIni)}</p>
-    <input type="text" class="cari" id="q" placeholder="Cari nama atau kelas" autocomplete="off" aria-label="Cari nama atau kelas">
+    <input type="text" class="cari" id="q" placeholder="Cari Nama atau Kelas" autocomplete="off" aria-label="Cari Nama atau Kelas">
     <div id="hasil"></div><div id="terpilih"></div>
-    <div class="lbl">Alasan (boleh kosong)</div><div class="chips" id="al"></div><p class="pesan" id="ps" role="status"></p>`,
+    <div class="lbl">Alasan (Boleh Kosong)</div><div class="chips" id="al"></div><p class="pesan" id="ps" role="status"></p>`,
     `<button class="utama" id="simpan"></button>`, () => { pilih.clear(); alasan = ""; layarAwal(); });
   const nama = k => I.siswa.find(s => s.k === k);
   function gambar() {
     const q = $("q").value.trim().toLowerCase();
     const cocok = q.length < 2 ? [] : I.siswa.filter(s => (s.nama + " " + s.rombel).toLowerCase().includes(q)).slice(0, 20);
     $("hasil").innerHTML = cocok.length ? `<div class="c">${cocok.map(s => sudah.has(s.k)
-      ? `<div class="row"><span class="nm">${esc(s.nama)}<small>${esc(s.rombel)} \u00b7 sudah dicatat</small></span></div>`
+      ? `<div class="row"><span class="nm">${esc(s.nama)}<small>${esc(s.rombel)} \u00b7 Sudah Dicatat</small></span></div>`
       : `<button class="row" data-k="${esc(s.k)}" aria-pressed="${pilih.has(s.k)}"><span class="o">${pilih.has(s.k) ? "\u2713" : ""}</span><span class="nm">${esc(s.nama)}<small>${esc(s.rombel)}</small></span></button>`).join("")}</div>`
       : `<p class="pesan">${!I.siswa.length ? "Belum ada data siswa." : q.length < 2 ? "Ketik minimal 2 huruf." : "Tidak ditemukan."}</p>`;
     $("terpilih").innerHTML = pilih.size ? `<div class="lbl">Dipilih (${pilih.size})</div><div class="chips">${[...pilih].map(k => `<button data-x="${esc(k)}" aria-pressed="true" aria-label="Batalkan ${esc(nama(k).nama)}">${esc(nama(k).nama)} \u00d7</button>`).join("")}</div>` : "";
     $("al").innerHTML = I.alasan.map(a => `<button data-a="${esc(a)}" aria-pressed="${alasan === a}">${esc(a)}</button>`).join("");
-    $("simpan").textContent = pilih.size ? `Simpan ${pilih.size} siswa` : "Simpan"; $("simpan").disabled = !pilih.size;
+    $("simpan").textContent = pilih.size ? `Simpan ${pilih.size} Siswa` : "Simpan"; $("simpan").disabled = !pilih.size;
   }
   $("q").oninput = gambar;
   $("isi").onclick = e => {
@@ -208,7 +208,7 @@ function layarCatat() {
     try {
       const j = await api("simpantelat", { siswa:[...pilih], alasan });
       hariIni = j.catatan; pilih.clear(); alasan = ""; layarAwal(j.jumlah + " siswa tersimpan.");
-    } catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba simpan lagi"; } }
+    } catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba Simpan Lagi"; } }
   };
   gambar(); $("q").focus();
 }
@@ -240,7 +240,7 @@ async function layarRekap(o) {
   let cat; try { cat = (await api("telatdata", { dari:x.dari, sampai:x.sampai })).catatan; } catch (e) { return salah(e); }
   const kelas = [...new Set(cat.map(c => c.r).concat(I.waliSaya, o.r ? [o.r] : []))].sort(urutKelas);
   const rows = susun(o, cat), total = o.tab === "hari" ? rows.length : rows.reduce((a, r) => a + r.tgl.length, 0);
-  layar(`<h1>Rekap</h1><p class="sub">${esc(o.r ? "Kelas " + o.r : "Semua kelas")} \u00b7 ${total} catatan</p>
+  layar(`<h1>Rekap</h1><p class="sub">${esc(o.r ? "Kelas " + o.r : "Semua Kelas")} \u00b7 ${total} Catatan</p>
     <div class="seg">${[["hari","Harian"],["pekan","Pekanan"],["bln","Bulanan"],["smt","Semester"]].map(([k, v]) => `<button data-tab="${k}" aria-pressed="${o.tab === k}">${v}</button>`).join("")}</div>
     <div class="nav"><button id="prev" aria-label="Sebelumnya">&lsaquo;</button><span>${esc(x.teks)}</span><button id="next" aria-label="Berikutnya">&rsaquo;</button></div>
     <div class="chips">${[""].concat(kelas).map(r => `<button data-r="${esc(r)}" aria-pressed="${o.r === r}">${esc(r || "Semua")}</button>`).join("")}</div>

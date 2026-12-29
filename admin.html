@@ -56,8 +56,18 @@
   .mata svg { width:22px; height:22px; }
   .yat { display:inline-block; width:auto; border:0; border-radius:99px; padding:.25rem .7rem; margin:.15rem .2rem 0 0; font:inherit;
     font-size:.85rem; font-weight:600; background:var(--lembut); color:var(--aksen); cursor:pointer; }
-  .tab { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin:0 0 1rem; position:sticky; top:0; z-index:20; background:var(--bg); padding:.5rem 0 .6rem; box-shadow:0 1px 0 var(--pisah, rgba(128,128,128,.25)); }
-  .tab .tabbtn:last-child:nth-child(3n+1) { grid-column:1 / -1; }
+  .akun { display:flex; align-items:center; gap:.8rem; background:var(--card); border-radius:16px; padding:.8rem 1rem; margin-top:.6rem; }
+  .mrow { display:flex; align-items:center; gap:.8rem; width:100%; min-height:58px; padding:.6rem .9rem; background:transparent; color:var(--teks); text-align:left; border-radius:0; font-weight:400; position:relative; }
+  .mrow:active { background:var(--tekan); }
+  .mrow + .mrow::before { content:""; position:absolute; left:3.7rem; right:0; top:0; height:1px; background:var(--pisah); }
+  .mik { width:34px; height:34px; border-radius:9px; flex:none; display:grid; place-items:center; color:#fff; }
+  .mik svg { width:20px; height:20px; }
+  .pn { font-style:normal; color:var(--teks2); font-size:1.4rem; line-height:1; }
+  .keluar { margin-top:1.4rem; } .keluar button { width:100%; min-height:52px; }
+  .simpanbar { position:sticky; bottom:0; z-index:25; background:var(--bg); margin:.6rem 0 0; padding:.6rem 0 calc(.6rem + env(safe-area-inset-bottom)); border-top:1px solid var(--pisah); }
+  .simpanbar .aksi { margin:0 !important; } .simpanbar .pesan { margin:.35rem 0 0; min-height:0; } .simpanbar .pesan:empty { display:none; }
+  body.adabar #keAtas { bottom:calc(9.6rem + env(safe-area-inset-bottom)); } body.adabar #keBawah { bottom:calc(6.2rem + env(safe-area-inset-bottom)); }
+  .kartu.lipat > .judul-lipat { min-height:34px; }
   .pk { background:var(--lembut); border-radius:14px; padding:.7rem .8rem; margin-bottom:.7rem; }
   .pk h3 { display:flex; justify-content:space-between; margin:0 0 .3rem; font-size:1rem; } .pk h3 small { font-weight:400; color:var(--teks2); }
   .pkb { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.15rem 0; border-bottom:1px solid var(--pisah, rgba(128,128,128,.25)); }
@@ -80,8 +90,6 @@
   div.lipat:not(.kartu) { margin-bottom:.6rem; }
   .judul-lipat.bln { margin-top:.2rem; }
   #keAtas svg { width:1.4rem; height:1.4rem; }
-  .tabbtn { flex:1; background:var(--card); color:var(--teks); padding-left:.25rem; padding-right:.25rem; font-size:.8rem; }
-  .tabbtn[aria-selected="true"] { background:var(--aksen); color:#fff; }
   .mg { margin-bottom:.9rem; }
   .mg-kepala { display:grid; gap:.5rem; margin-bottom:.4rem; }
   .mi { border-top:1px solid var(--pisah); padding:.75rem 0; display:grid; gap:.4rem; }
@@ -147,8 +155,8 @@
 </head>
 <body>
 <div class="kolom">
-  <a class="kembali" href="./">&lsaquo; Beranda</a>
-  <h1>Admin</h1>
+  <a class="kembali" id="kembali" href="./">&lsaquo; Beranda</a>
+  <h1 id="jdlAdmin">Admin</h1>
 
   <!-- Belum terhubung -->
   <div id="belum" class="kartu" hidden>
@@ -160,7 +168,7 @@
     <p class="ket">Masuk dengan akun admin.</p>
     <div class="kartu">
       <label class="f">Username<input id="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-      <label class="f">Password<div class="sandi"><input id="pin" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+      <label class="f">Password<div class="sandi"><input id="pin" type="password" autocomplete="current-password"><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
       <button class="utama" id="btnMasuk" type="button">Masuk</button>
       <p class="pesan" id="pesanMasuk" role="status"></p>
     </div>
@@ -168,170 +176,196 @@
 
   <!-- Panel -->
   <div id="panel" hidden>
-    <p class="ket" id="infoAdmin" style="margin-bottom:.3rem"></p>
-    <div class="tab" role="tablist">
-      <button type="button" class="tabbtn" id="tabBtnGuru" role="tab" aria-selected="true">Data Guru</button>
-      <button type="button" class="tabbtn" id="tabBtnMenu" role="tab" aria-selected="false">Menu Beranda</button>
-      <button type="button" class="tabbtn" id="tabBtnKalender" role="tab" aria-selected="false">Kalender</button>
-      <button type="button" class="tabbtn" id="tabBtnJadwal" role="tab" aria-selected="false">Jadwal</button>
-      <button type="button" class="tabbtn" id="tabBtnKelas" role="tab" aria-selected="false">Data Kelas</button>
-      <button type="button" class="tabbtn" id="tabBtnHadir" role="tab" aria-selected="false">Daftar Hadir</button>
-      <button type="button" class="tabbtn" id="tabBtnPiket" role="tab" aria-selected="false">Guru Piket</button>
+    <div id="adminMenu">
+      <div class="akun"><span class="av" id="avAdmin">A</span><span class="t"><b id="infoAdmin"></b><small>Administrator</small></span></div>
+      <p class="sub2">Harian</p>
+      <div class="daftar">
+        <button type="button" class="tabbtn mrow" id="tabBtnHadir" role="tab" aria-selected="false"><span class="mik" style="background:#1a9e50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/></svg></span><span class="t"><b>Daftar Hadir</b><small>Cek dan Koreksi Isian</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+        <button type="button" class="tabbtn mrow" id="tabBtnPiket" role="tab" aria-selected="false"><span class="mik" style="background:#e8730c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span><span class="t"><b>Guru Piket</b><small>Pencatat Siswa Terlambat</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+      </div>
+      <p class="sub2">Data Sekolah</p>
+      <div class="daftar">
+        <button type="button" class="tabbtn mrow" id="tabBtnGuru" role="tab" aria-selected="false"><span class="mik" style="background:#0a5bd8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20c0-3-2.7-5-6-5s-6 2-6 5M10 11a4 4 0 100-8 4 4 0 000 8zM16 4a4 4 0 010 7M20 20c0-2.5-1.5-4-3.5-4.7"/></svg></span><span class="t"><b>Data Guru</b><small id="ketGuru">Profil, Jabatan, dan Akun</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+        <button type="button" class="tabbtn mrow" id="tabBtnKelas" role="tab" aria-selected="false"><span class="mik" style="background:#7a4fd1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5"/></svg></span><span class="t"><b>Data Siswa</b><small>Per Kelas, Impor, dan Catatan</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+      </div>
+      <p class="sub2">Akademik</p>
+      <div class="daftar">
+        <button type="button" class="tabbtn mrow" id="tabBtnKalender" role="tab" aria-selected="false"><span class="mik" style="background:#d93a49"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg></span><span class="t"><b>Kalender</b><small>Agenda dan Hari Efektif</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+        <button type="button" class="tabbtn mrow" id="tabBtnJadwal" role="tab" aria-selected="false"><span class="mik" style="background:#0b8c8c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg></span><span class="t"><b>Jadwal Pelajaran</b><small>Kelas, Guru, dan Jam</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+      </div>
+      <p class="sub2">Aplikasi</p>
+      <div class="daftar">
+        <button type="button" class="tabbtn mrow" id="tabBtnMenu" role="tab" aria-selected="false"><span class="mik" style="background:#5b6472"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span class="t"><b>Menu Beranda</b><small>Tombol dan Tautan</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+        <button type="button" class="mrow" id="btnSandi"><span class="mik" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg></span><span class="t"><b>Ganti Password</b><small>Keamanan Akun Admin</small></span><i class="pn" aria-hidden="true">&rsaquo;</i></button>
+      </div>
+      <div class="daftar keluar"><button type="button" class="bahaya" id="btnKeluar">Keluar</button></div>
     </div>
-    <div id="tabGuru">
-    <p class="ket">Perubahan langsung tersimpan di Google Sheets dan tampil di Data Guru.</p>
+    <div id="tabGuru" hidden>
+    <p class="ket">Tersimpan otomatis.</p>
     <div class="bar">
-      <input id="cari" type="search" placeholder="Cari nama atau jabatan" aria-label="Cari">
-      <button class="abu kecil" id="btnKontak" type="button">Impor kontak</button>
+      <input id="cari" type="search" placeholder="Cari Nama atau Jabatan" aria-label="Cari">
+      <button class="abu kecil" id="btnKontak" type="button">Impor Kontak</button>
       <button class="utama kecil" id="btnTambah" type="button">Tambah</button>
     </div>
     <div id="hasil"></div>
     </div>
     <div id="tabHadir" hidden>
-    <p class="ket">Cek dan koreksi isian semua kelas.</p>
+    
     <label class="f">Tanggal<input type="date" id="hdTgl"></label>
     <div id="hdIsiLayar"></div>
     <p class="pesan" id="pesanHd" role="status"></p>
     </div>
     <div id="tabPiket" hidden>
-    <p class="ket">Guru yang bertugas mencatat siswa terlambat. Tekan <b>Simpan piket</b> agar berlaku.</p>
+    <p class="ket">Pilih pencatat siswa terlambat.</p>
     <div id="pkIsi"></div>
     <p class="ket" id="pkBelum"></p>
-    <button class="utama" id="btnPiket" type="button">Simpan piket</button>
+    <div class="simpanbar">
+    <button class="utama" id="btnPiket" type="button">Simpan Piket</button>
     <p class="pesan" id="pesanPiket" role="status"></p>
     </div>
+    </div>
     <div id="tabMenu" hidden>
-      <p class="ket">Atur tombol beranda dan tautannya. Tombol tanpa tautan tampil "Segera". Tekan <b>Simpan menu</b> agar berlaku.</p>
+      <p class="ket">Tanpa tautan tampil "Segera".</p>
       <div id="editorMenu"></div>
-      <button type="button" class="abu kecil" id="btnTambahGrup">+ Tambah kelompok</button>
-      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanMenu" type="button">Simpan menu</button></div>
+      <button type="button" class="abu kecil" id="btnTambahGrup">+ Tambah Kelompok</button>
+      <div class="simpanbar">
+      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanMenu" type="button">Simpan Menu</button></div>
       <p class="pesan" id="pesanMenu" role="status"></p>
-      <p style="text-align:center"><button class="bahaya" id="btnMenuBawaan" type="button">Kembalikan ke menu bawaan</button></p>
+      </div>
+      <p style="text-align:center"><button class="bahaya" id="btnMenuBawaan" type="button">Kembalikan ke Menu Bawaan</button></p>
     </div>
     <div id="tabJadwal" hidden>
-      <p class="ket">Atur jadwal per kelas. Tekan <b>Simpan jadwal</b> agar tampil di halaman Jadwal.</p>
+      
       <div class="kartu" id="usulKartu" hidden>
         <b id="usulJudul"></b>
         <div id="usulDaftar"></div>
         <p class="pesan" id="pesanUsulAdm" role="status"></p>
       </div>
+      <p class="sub2">Susun</p>
       <div class="kartu lipat">
-        <button type="button" class="judul-lipat" aria-expanded="true"><span>Jadwal per kelas</span></button>
+        <button type="button" class="judul-lipat" aria-expanded="true"><span>Jadwal per Kelas</span></button>
         <label class="f">Kelas<select id="jadRombel"></select></label>
-        <label class="f">Wali kelas<input id="jadWali" list="daftarGuruJad" maxlength="80" placeholder="Nama wali kelas"></label>
+        <label class="f">Wali Kelas<input id="jadWali" list="daftarGuruJad" maxlength="80" placeholder="Nama Wali Kelas"></label>
         <p class="ket" id="jadWaliKet" hidden style="margin:-.3rem 0 .6rem;font-size:.8rem">Dari Data Guru. Ubah di sana.</p>
         <datalist id="daftarGuruJad"></datalist>
         <div class="gulungJad"><table class="jadTb" id="jadGrid"></table></div>
       </div>
+      <p class="sub2">Periksa</p>
       <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Jam dan kegiatan pagi</span></button>
-        <div class="dua" style="margin-top:.5rem">
-          <label class="f">Mulai pagi<input id="jamMulai" maxlength="5" inputmode="decimal" placeholder="06.30"></label>
-          <label class="f">Menit pagi<input id="jamPagi" type="number" min="1" max="180"></label>
-          <label class="f">Menit per JP<input id="jamJp" type="number" min="1" max="180"></label>
-          <label class="f">Menit istirahat<input id="jamIst" type="number" min="0" max="180"></label>
-        </div>
-        <label class="f">Istirahat setelah JP ke-<select id="jamSetelah"></select></label>
-        <p class="ket" id="jamRingkas" style="margin:.2rem 0 .6rem;font-size:.85rem"></p>
-        <div id="jamPagiHari"></div>
-      </div>
-      <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Guru mata pelajaran</span></button>
-        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Mapel yang diajar guru khusus per tingkat. Mapel lain diajar wali kelas. Guru yang jabatannya ada di Data Guru terkunci; ubah di sana.</p>
-        <div id="jadGuruMapel"></div>
-        <button type="button" class="ik" id="btnTambahGM">+ Tambah guru mapel</button>
-      </div>
-      <div class="kartu lipat tutup" id="kartuParalel" hidden>
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Kelas yang ada PAK</span></button>
-        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Centang kelas yang punya siswa dengan agama ini.</p>
-        <div id="jadParalel"></div>
-        <button type="button" class="ik" id="btnPakSiswa">Hitung dari data siswa</button>
-        <p class="pesan" id="pesanPak" role="status"></p>
-      </div>
-      <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Daftar kelas</span></button>
-        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Ganti nama, hapus, atau tambah kelas. Data siswa dan wali kelas diatur terpisah di Data Kelas dan Data Guru.</p>
-        <div id="jadKelolaKelas"></div>
-        <div class="gm" style="grid-template-columns:minmax(0,1fr) auto"><input id="rombelBaru" maxlength="6" placeholder="Kelas baru, contoh: III-E" aria-label="Kelas baru"><button type="button" class="ik" id="btnTambahRombel">+ Tambah</button></div>
-        <p class="pesan" id="pesanRombel" role="status"></p>
-      </div>
-      <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Mata pelajaran</span></button>
-        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Kode, nama, jenis, dan warna. Jenis: "Mata pelajaran" untuk pelajaran (diajar wali kelas, kecuali ada guru khusus). "Kegiatan" untuk Istirahat, Pramuka, Pulang, dan sejenisnya (tanpa guru). Kode PA tetap.</p>
-        <div id="jadKelolaMapel"></div>
-        <button type="button" class="ik" id="btnTambahMapel">+ Tambah mata pelajaran</button>
-        <p class="pesan" id="pesanMapel" role="status"></p>
-      </div>
-      <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek bentrok <span id="jadBadge" class="lencana"></span></span></button>
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek Bentrok <span id="jadBadge" class="lencana"></span></span></button>
         <div id="jadBentrok" class="ket" style="margin-top:.4rem;font-size:.85rem"></div>
       </div>
       <div class="kartu lipat tutup">
         <button type="button" class="judul-lipat" aria-expanded="false"><span>Cek JP <span id="jadJpBadge" class="lencana"></span></span></button>
         <div id="jadCekJp" class="ket" style="margin-top:.4rem;font-size:.85rem"></div>
       </div>
-      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanJad" type="button">Simpan jadwal</button></div>
+      <p class="sub2">Pengaturan</p>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Jam dan Kegiatan Pagi</span></button>
+        <div class="dua" style="margin-top:.5rem">
+          <label class="f">Mulai Pagi<input id="jamMulai" maxlength="5" inputmode="decimal" placeholder="06.30"></label>
+          <label class="f">Menit Pagi<input id="jamPagi" type="number" min="1" max="180"></label>
+          <label class="f">Menit per JP<input id="jamJp" type="number" min="1" max="180"></label>
+          <label class="f">Menit Istirahat<input id="jamIst" type="number" min="0" max="180"></label>
+        </div>
+        <label class="f">Istirahat Setelah JP Ke-<select id="jamSetelah"></select></label>
+        <p class="ket" id="jamRingkas" style="margin:.2rem 0 .6rem;font-size:.85rem"></p>
+        <div id="jamPagiHari"></div>
+      </div>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Mata Pelajaran</span></button>
+        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Mata Pelajaran ada gurunya. Kegiatan tanpa guru.</p>
+        <div id="jadKelolaMapel"></div>
+        <button type="button" class="ik" id="btnTambahMapel">+ Tambah Mata Pelajaran</button>
+        <p class="pesan" id="pesanMapel" role="status"></p>
+      </div>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Daftar Kelas</span></button>
+        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Data siswa diatur di Data Siswa.</p>
+        <div id="jadKelolaKelas"></div>
+        <div class="gm" style="grid-template-columns:minmax(0,1fr) auto"><input id="rombelBaru" maxlength="6" placeholder="Kelas Baru, Contoh: III-E" aria-label="Kelas Baru"><button type="button" class="ik" id="btnTambahRombel">+ Tambah</button></div>
+        <p class="pesan" id="pesanRombel" role="status"></p>
+      </div>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Guru Mata Pelajaran</span></button>
+        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Mapel lain diajar wali kelas. Yang terkunci, ubah di Data Guru.</p>
+        <div id="jadGuruMapel"></div>
+        <button type="button" class="ik" id="btnTambahGM">+ Tambah Guru Mapel</button>
+      </div>
+      <div class="kartu lipat tutup" id="kartuParalel" hidden>
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Kelas yang Ada PAK</span></button>
+        <p class="ket" style="margin:.3rem 0 .6rem;font-size:.85rem">Centang kelas yang ada siswanya.</p>
+        <div id="jadParalel"></div>
+        <button type="button" class="ik" id="btnPakSiswa">Hitung dari Data Siswa</button>
+        <p class="pesan" id="pesanPak" role="status"></p>
+      </div>
+      <div class="simpanbar">
+      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanJad" type="button">Simpan Jadwal</button></div>
       <p class="pesan" id="pesanJad" role="status"></p>
-      <p style="text-align:center"><button class="bahaya" id="btnJadBawaan" type="button">Kembalikan ke data bawaan</button></p>
+      </div>
+      <p style="text-align:center"><button class="bahaya" id="btnJadBawaan" type="button">Kembalikan ke Data Bawaan</button></p>
     </div>
     <div id="tabKelas" hidden>
-      <p class="ket">Nama siswa tampil di Data Rombel. Data lainnya hanya untuk admin dan wali kelas.</p>
-      <div class="bar"><input id="cariSiswa" type="search" placeholder="Cari nama atau NISN" aria-label="Cari siswa"><select id="pilKelasSiswa" aria-label="Kelas" style="width:auto;margin:0"></select></div>
-      <div class="aksi" style="margin:.2rem 0 .6rem;display:grid;grid-template-columns:1fr 1fr;gap:.5rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnUnduhSiswa">Unduh Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah kelas ini</button><button class="abu kecil" type="button" id="btnLihatWali">Lihat sebagai wali</button></div>
+      <p class="ket">Publik hanya melihat nama yang disamarkan.</p>
+      <div class="bar"><input id="cariSiswa" type="search" placeholder="Cari Nama atau NISN" aria-label="Cari Siswa"><select id="pilKelasSiswa" aria-label="Kelas" style="width:auto;margin:0"></select></div>
+      <div class="aksi" style="margin:.2rem 0 .6rem;display:grid;grid-template-columns:1fr 1fr;gap:.5rem"><button class="abu kecil" type="button" id="btnTambahSiswa">+ Tambah</button><button class="utama kecil" type="button" id="btnImpor">Impor Excel</button><button class="abu kecil" type="button" id="btnUnduhSiswa">Unduh Excel</button><button class="abu kecil" type="button" id="btnKelolaKelas" hidden>Ubah Kelas Ini</button><button class="abu kecil" type="button" id="btnLihatWali">Lihat sebagai Wali</button></div>
       <p class="ket" id="ringkasSiswa" style="margin:.2rem 0 .6rem"></p>
       <div id="hasilSiswa"></div>
     </div>
     <div id="tabKalender" hidden>
-      <p class="ket">Atur agenda dan kategori kalender. Tekan <b>Simpan kalender</b> agar tampil di halaman Kalender.</p>
+      
+      <p class="sub2">Agenda Sekolah</p>
+      <div class="kartu lipat">
+      <button type="button" class="judul-lipat" aria-expanded="true"><span>Agenda</span></button>
+      <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah Agenda</button></div>
+      <div id="daftarAgenda"></div>
+      </div>
+      <p class="sub2">Pengaturan</p>
       <div class="kartu lipat tutup">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Pengaturan kalender</span></button>
-        <label class="f">Judul halaman<input id="kalJudul" placeholder="Kalender Sekolah" maxlength="40"></label>
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Pengaturan Kalender</span></button>
+        <label class="f">Judul Halaman<input id="kalJudul" placeholder="Kalender Sekolah" maxlength="40"></label>
         <label class="f">Tahun Ajaran<input id="kalTahun" placeholder="Contoh: 2026/2027" maxlength="20"></label>
         <div class="dua">
-          <label class="f" style="margin:0">Mulai belajar<input id="kalAwal" type="date"></label>
-          <label class="f" style="margin:0">Akhir belajar<input id="kalAkhir" type="date"></label>
+          <label class="f" style="margin:0">Mulai Belajar<input id="kalAwal" type="date"></label>
+          <label class="f" style="margin:0">Akhir Belajar<input id="kalAkhir" type="date"></label>
         </div>
-        <p class="sub2" style="margin:.9rem 0 .3rem">Warna latar tanggal</p>
+        <p class="sub2" style="margin:.9rem 0 .3rem">Warna Latar Tanggal</p>
         <div class="latar-ed">
           <label class="f" style="margin:0">Libur<input type="color" id="latLibur"></label>
           <label class="f" style="margin:0">Kegiatan<input type="color" id="latKeg"></label>
           <label class="f" style="margin:0">Ujian<input type="color" id="latUji"></label>
         </div>
-        <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah per pekan). Tanggal Sabtu tampil merah seperti Minggu.</label>
-        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Rentang ini dipakai menghitung Hari Efektif dan Hari Belajar Efektif.</p>
+        <label class="cb" style="margin-top:.8rem"><input type="checkbox" id="kalSabtu"> Sabtu libur (5 hari sekolah)</label>
+        <p class="ket" style="margin:.7rem 0 0;font-size:.85rem">Untuk menghitung Hari Efektif.</p>
       </div>
-      <div class="lipat">
-      <button type="button" class="judul-lipat" aria-expanded="true"><span>Agenda</span></button>
-      <div class="bar"><button class="utama kecil" id="btnTambahAgenda" type="button">Tambah agenda</button></div>
-      <div id="daftarAgenda"></div>
-      </div>
-      <div class="lipat tutup">
+      <div class="kartu lipat tutup">
       <button type="button" class="judul-lipat" aria-expanded="false"><span>Kategori</span></button>
-      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem"><b>Libur sekolah</b>: siswa tidak masuk (mengurangi Hari Efektif). <b>Dihitung Hari Belajar Efektif</b>: kategori tetap dihitung hari belajar.</p>
+      <p class="ket" style="margin:0 0 .6rem;font-size:.85rem"><b>Libur Sekolah</b>: siswa tidak masuk. <b>Dihitung Hari Belajar Efektif</b>: tetap dihitung belajar.</p>
       <div id="editorKategori"></div>
-      <button type="button" class="ik" id="btnTambahKat">+ Tambah kategori</button>
+      <button type="button" class="ik" id="btnTambahKat">+ Tambah Kategori</button>
       </div>
-      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan kalender</button></div>
-      <p class="pesan" id="pesanKal" role="status"></p>
-      <div class="kartu lipat tutup" style="margin-top:.9rem">
-        <button type="button" class="judul-lipat" aria-expanded="false"><span>Data Hari Efektif per tanggal</span></button>
-        <p class="ket" style="margin:.3rem 0 .7rem">Saat Simpan kalender, data HE dan HBE per tanggal otomatis tertulis di sheet <b>Hari Efektif</b> dan <b>Rekap Hari Efektif</b>.</p>
-        <div class="aksi"><button type="button" id="btnSinkronHE">Sinkronkan ke Spreadsheet</button> <button type="button" id="btnCsvHE">Unduh CSV per tanggal</button></div>
+      <p class="sub2">Ekspor</p>
+      <div class="kartu lipat tutup">
+        <button type="button" class="judul-lipat" aria-expanded="false"><span>Data Hari Efektif per Tanggal</span></button>
+        <p class="ket" style="margin:.3rem 0 .7rem">Ikut tersimpan di spreadsheet.</p>
+        <div class="aksi"><button type="button" id="btnSinkronHE">Sinkronkan ke Spreadsheet</button> <button type="button" id="btnCsvHE">Unduh CSV per Tanggal</button></div>
         <p class="pesan" id="pesanHE" role="status"></p>
       </div>
-      <p style="text-align:center"><button class="bahaya" id="btnKalBawaan" type="button">Kembalikan ke data bawaan</button></p>
+      <div class="simpanbar">
+      <div class="aksi" style="margin-top:.9rem"><button class="utama" id="btnSimpanKal" type="button">Simpan Kalender</button></div>
+      <p class="pesan" id="pesanKal" role="status"></p>
+      </div>
+      <p style="text-align:center"><button class="bahaya" id="btnKalBawaan" type="button">Kembalikan ke Data Bawaan</button></p>
     </div>
     <p class="pesan" id="pesanPanel" role="status"></p>
-    <p style="text-align:center"><button class="abu kecil" id="btnSandi" type="button">Ganti password</button></p>
-    <p style="text-align:center"><button class="bahaya" id="btnKeluar" type="button">Keluar</button></p>
   </div>
 </div>
 
 <dialog id="dlgSandi">
   <h2>Ganti Password Admin</h2>
   <form id="formSandi" autocomplete="off">
-    <label class="f">Password lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
-    <label class="f">Password baru (minimal 8 karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="mata" aria-label="Tampilkan password" aria-pressed="false"></button></div></label>
+    <label class="f">Password Lama<div class="sandi"><input name="lama" type="password" autocomplete="current-password" required><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
+    <label class="f">Password Baru (Minimal 8 Karakter)<div class="sandi"><input name="baru" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="mata" aria-label="Tampilkan Password" aria-pressed="false"></button></div></label>
     <p class="pesan" id="pesanSandi" role="status"></p>
     <div class="aksi">
       <button class="abu" type="button" id="btnBatalSandi">Batal</button>
@@ -341,56 +375,56 @@
 </dialog>
 
 <dialog id="dlgKontak">
-  <h2>Impor email dan HP guru</h2>
-  <p class="ket" style="margin:0 0 .6rem">Pilih satu atau beberapa berkas Excel. Kolom dikenali dari judulnya (Nama, Email, HP). Guru dicocokkan lewat nama.</p>
+  <h2>Impor Email dan HP Guru</h2>
+  <p class="ket" style="margin:0 0 .6rem">Kolom: Nama, Email, HP.</p>
   <input id="berkasKontak" type="file" accept=".xlsx,.xls,.csv" multiple style="margin-bottom:.6rem">
   <div id="pratinjauKontak" class="ket" style="margin:.4rem 0;line-height:1.5"></div>
-  <label style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0"><input type="checkbox" id="timpaKontak"> <span class="ket" style="margin:0">Timpa data yang sudah terisi</span></label>
+  <label style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0"><input type="checkbox" id="timpaKontak"> <span class="ket" style="margin:0">Timpa Data yang Sudah Terisi</span></label>
   <p class="pesan" id="pesanKontak" role="status"></p>
   <div class="aksi"><button class="abu" type="button" id="btnBatalKontak">Tutup</button><button class="utama" type="button" id="btnJalankanKontak" disabled>Impor</button></div>
 </dialog>
 <dialog id="dlgImpor">
-  <h2>Impor data siswa</h2>
-  <p class="ket" style="margin:0 0 .6rem">Berkas Excel atau CSV. Kolom dikenali dari judulnya: Nama, NISN, NIPD, JK, Tempat Lahir, Tanggal Lahir, Rombel Saat Ini.</p>
+  <h2>Impor Data Siswa</h2>
+  <p class="ket" style="margin:0 0 .6rem">Kolom: Nama, NISN, NIPD, JK, Tempat Lahir, Tanggal Lahir, Rombel Saat Ini.</p>
   <input id="berkasImpor" type="file" accept=".xlsx,.xls,.csv" style="margin-bottom:.6rem">
   <label class="f" id="lembarBox" hidden>Lembar<select id="pilLembar"></select></label>
   <div id="pratinjau" class="ket" style="margin:.4rem 0;line-height:1.5"></div>
-  <label id="hapusBox" hidden style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0"><input type="checkbox" id="hapusLain"> <span class="ket" style="margin:0">Hapus siswa yang tidak ada di berkas (pindah atau lulus)</span></label>
+  <label id="hapusBox" hidden style="display:flex;gap:.5rem;align-items:center;margin:.4rem 0"><input type="checkbox" id="hapusLain"> <span class="ket" style="margin:0">Hapus Siswa yang Tidak Ada di Berkas (Pindah atau Lulus)</span></label>
   <p class="pesan" id="pesanImpor" role="status"></p>
   <div class="aksi"><button class="abu" type="button" id="btnBatalImpor">Tutup</button><button class="utama" type="button" id="btnJalankanImpor" disabled>Impor</button></div>
 </dialog>
 <dialog id="dlgWali">
-  <h2>Tampilan wali kelas</h2>
-  <p class="ket" style="margin:0 0 .6rem">Seperti kartu "Siswa Kelas Saya" di Ruang Guru. Hanya lihat.</p>
+  <h2>Tampilan Wali Kelas</h2>
+  
   <select id="pilWali" aria-label="Kelas" style="margin-bottom:.4rem"></select>
   <p class="ket" id="ringkasWali" style="margin:.2rem 0 .4rem"></p>
   <div id="daftarWali"></div>
   <div class="aksi" style="margin-top:.6rem"><button class="abu" type="button" id="btnTutupWali">Tutup</button></div>
 </dialog>
 <dialog id="dlgKelas">
-  <h2 id="judulKelas">Ubah kelas</h2>
-  <label class="f">Nama kelas baru<input id="namaKelasBaru" placeholder="Contoh: III-F" maxlength="6"></label>
-  <p class="ket" style="margin:0 0 .6rem">Semua siswa kelas ini dipindah ke nama baru. Kalau nama baru sudah ada, siswa digabung. Jadwal dan wali kelas diatur terpisah.</p>
+  <h2 id="judulKelas">Ubah Kelas</h2>
+  <label class="f">Nama Kelas Baru<input id="namaKelasBaru" placeholder="Contoh: III-F" maxlength="6"></label>
+  <p class="ket" style="margin:0 0 .6rem">Semua siswa dipindah. Nama yang sudah ada akan digabung.</p>
   <p class="pesan" id="pesanKelas" role="status"></p>
-  <div class="aksi"><button class="abu" type="button" id="btnBatalKelas">Batal</button><button class="utama" type="button" id="btnSimpanKelas">Simpan nama</button></div>
-  <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapusKelas">Hapus semua siswa kelas ini</button></p>
+  <div class="aksi"><button class="abu" type="button" id="btnBatalKelas">Batal</button><button class="utama" type="button" id="btnSimpanKelas">Simpan Nama</button></div>
+  <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapusKelas">Hapus Semua Siswa Kelas Ini</button></p>
 </dialog>
 <dialog id="dlgSiswa">
-  <h2 id="judulSiswa">Tambah siswa</h2>
+  <h2 id="judulSiswa">Tambah Siswa</h2>
   <form id="formSiswa" autocomplete="off">
-    <label class="f">Nama (wajib)<input name="nama" required maxlength="80"></label>
+    <label class="f">Nama (Wajib)<input name="nama" required maxlength="80"></label>
     <div class="dua"><label class="f">NISN<input name="nisn" inputmode="numeric" maxlength="12"></label><label class="f">No. Induk<input name="nipd" inputmode="numeric" maxlength="12"></label></div>
-    <div class="dua"><label class="f">Kelas<input name="rombel" list="dlRombel" placeholder="III-C" maxlength="6" required></label><datalist id="dlRombel"></datalist><label class="f">Jenis kelamin<select name="jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label></div>
-    <div class="dua"><label class="f">Tempat lahir<input name="tempat" maxlength="40"></label><label class="f">Tanggal lahir<input name="tgl" type="date"></label></div>
+    <div class="dua"><label class="f">Kelas<input name="rombel" list="dlRombel" placeholder="III-C" maxlength="6" required></label><datalist id="dlRombel"></datalist><label class="f">Jenis Kelamin<select name="jk"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label></div>
+    <div class="dua"><label class="f">Tempat Lahir<input name="tempat" maxlength="40"></label><label class="f">Tanggal Lahir<input name="tgl" type="date"></label></div>
     <label class="f">Agama<select name="agama"><option value="">-</option><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option></select></label>
-    <label class="f">Nama orang tua atau wali<input name="ortu" maxlength="80"></label>
-    <label class="f">No HP orang tua<input name="hp" inputmode="tel" maxlength="20"></label>
+    <label class="f">Nama Orang Tua atau Wali<input name="ortu" maxlength="80"></label>
+    <label class="f">No HP Orang Tua<input name="hp" inputmode="tel" maxlength="20"></label>
     <label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .6rem"><input name="abk" type="checkbox" style="width:auto;margin:0"><span><i class="td a" style="margin:0">&#9733;</i> ABK</span></label>
-    <label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem"><input name="perhatian" type="checkbox" style="width:auto;margin:0"><span><i class="td p" style="margin:0">&#9670;</i> Perlu pendampingan</span></label>
+    <label style="display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem"><input name="perhatian" type="checkbox" style="width:auto;margin:0"><span><i class="td p" style="margin:0">&#9670;</i> Perlu Pendampingan</span></label>
     <label class="f">Catatan<input name="catatan" maxlength="200"></label>
     <p class="pesan" id="pesanSiswa" role="status"></p>
     <div class="aksi"><button class="abu" type="button" id="btnBatalSiswa">Batal</button><button class="utama" type="submit">Simpan</button></div>
-    <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapusSiswa" hidden>Hapus siswa ini</button></p>
+    <p style="text-align:center;margin:.6rem 0 0"><button class="bahaya" type="button" id="btnHapusSiswa" hidden>Hapus Siswa Ini</button></p>
   </form>
 </dialog>
 <dialog id="dlg">
@@ -403,13 +437,13 @@
           <button type="button" class="bahaya" id="btnHapusFoto">Hapus foto</button></div></div>
       <div id="atur" hidden>
         <div class="bingkai"><canvas id="kanvas" width="400" height="400" aria-label="Geser untuk mengatur posisi"></canvas></div>
-        <p class="ket" style="text-align:center">Geser foto, pas-kan wajah di dalam bingkai.</p>
+        <p class="ket" style="text-align:center">Geser sampai wajah pas.</p>
         <input id="zum" type="range" min="1" max="4" step="0.01" aria-label="Perbesar">
         <button type="button" class="utama" id="btnSimpanFoto" style="width:100%">Simpan foto</button>
       </div>
       <p class="pesan" id="pesanFoto" role="status"></p>
     </div>
-    <label class="f">Nama (wajib)<input name="nama" required></label>
+    <label class="f">Nama (Wajib)<input name="nama" required></label>
     <label class="f">NIP (atau NIKKI)<input name="nip" placeholder="18 digit NIP, atau tulis: NIKKI 1234567"></label>
     <label class="f">Jenis kelamin (untuk foto awal)<select name="jk"><option value="">Otomatis dari NIP</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></label>
     <label class="f">NUPTK<input name="nuptk" inputmode="numeric"></label>
@@ -453,10 +487,10 @@
       <label class="f" style="margin:0 0 .8rem">Tanggal mulai<input name="mulai" type="date" required></label>
       <label class="f" style="margin:0 0 .8rem">Tanggal selesai<input name="selesai" type="date"></label>
     </div>
-    <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Kosongkan tanggal selesai bila hanya satu hari.</p>
+    <p class="ket" style="margin:-.3rem 0 .8rem;font-size:.85rem">Satu hari saja? Kosongkan tanggal selesai.</p>
     <label class="f">Kategori<select name="kategori"></select></label>
     <label class="f">Keterangan (boleh kosong)<input name="ket" maxlength="300"></label>
-    <label class="f" id="wadahKelas">Berlaku untuk<select name="kelas"><option value="">Semua kelas</option><option value="6">Kelas VI saja (I–V tetap belajar, HBE)</option><option value="1">Kelas I saja (II–VI tetap belajar, HBE)</option></select></label>
+    <label class="f" id="wadahKelas">Berlaku untuk<select name="kelas"><option value="">Semua Kelas</option><option value="6">Kelas VI saja (I–V tetap belajar, HBE)</option><option value="1">Kelas I saja (II–VI tetap belajar, HBE)</option></select></label>
     <p class="ket" id="ketKelas" style="margin:-.5rem 0 .8rem;font-size:.85rem" hidden>Otomatis dari kategorinya.</p>
     <label class="cb" style="margin:-.2rem 0 .8rem"><input type="checkbox" name="nb"> Tanpa pembelajaran normal (ujian, class meeting, pembagian rapor, dll). Hari ini tetap Hari Efektif tetapi tidak dihitung Hari Belajar Efektif, walau kategorinya dihitung.</label>
     <p class="pesan" id="pesanAg" role="status"></p>
@@ -480,7 +514,7 @@ window.addEventListener("error", function (e) {
 <script src="avatar.js"></script>
 <script src="menu-data.js"></script>
 <script src="kalender-data.js?v=2"></script>
-<script src="jadwal-data.js?v=11"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script>
 const URUTAN = ["Pimpinan","Guru Kelas","Guru Mata Pelajaran","Tenaga Kependidikan"];
 const $ = id => document.getElementById(id);
@@ -505,7 +539,8 @@ async function api(aksi, isi) {
 }
 function pesan(el, teks, salah) { el.textContent = teks || ""; el.classList.toggle("salah", !!salah); }
 
-function tampilkan(bagian) { ["belum","masuk","panel"].forEach(b => $(b).hidden = b !== bagian); }
+function tampilkan(bagian) { ["belum","masuk","panel"].forEach(b => $(b).hidden = b !== bagian);
+  if (bagian !== "panel") { $("jdlAdmin").textContent = "Admin"; $("kembali").textContent = "\u2039 Beranda"; document.body.classList.remove("adabar"); } }
 
 async function mulai() {
   if (!API_URL) return tampilkan("belum");
@@ -523,14 +558,14 @@ async function masuk() {
   } catch (e) { setToken(""); pesan($("pesanMasuk"), e.message, true); }
 }
 let namaAdmin = "";
-async function buka() { tampilkan("panel"); pesan($("pesanMasuk"), ""); $("infoAdmin").textContent = "Masuk sebagai " + namaAdmin; await muat(); }
+async function buka() { tampilkan("panel"); tampilTab(null); pesan($("pesanMasuk"), ""); $("infoAdmin").textContent = namaAdmin; $("avAdmin").textContent = (namaAdmin[0] || "A").toUpperCase(); await muat(); }
 async function muat() {
   pesan($("pesanPanel"), "Memuat data...");
   try {
     const jd = await api("daftar"); data = jd.data;
     const ra = jd.akun ? jd : await api("daftarakun");      // server lama: akun diambil terpisah
     akun = {}; (jd.akun || ra.data).forEach(a => akun[a.id] = a.username); yatim = ra.yatim || [];
-    pesan($("pesanPanel"), ""); gambar();
+    pesan($("pesanPanel"), ""); gambar(); $("ketGuru").textContent = data.length + " Guru dan Tenaga Kependidikan";
     if (jad) gambarJad(); if (sisDimuat) gambarSiswa();      // jabatan berubah: wali dan guru mapel ikut
   }
   catch (e) { pesan($("pesanPanel"), e.message, true); }
@@ -583,8 +618,8 @@ function saranUsername(nama, terpakai) {
 }
 function perbaruiTombolAkun() {
   const u = akun[$("form").elements.id.value];
-  if (u) { $("btnAkun").textContent = "Reset password"; return; }
-  $("btnAkun").textContent = yatim.includes($("akunUser").value.trim().toLowerCase()) ? "Tautkan akun" : "Buat akun";
+  if (u) { $("btnAkun").textContent = "Reset Password"; return; }
+  $("btnAkun").textContent = yatim.includes($("akunUser").value.trim().toLowerCase()) ? "Tautkan Akun" : "Buat Akun";
 }
 function tataAkun(id) {
   const u = akun[id], nama = $("form").elements.nama.value;
@@ -663,7 +698,7 @@ let gbr = null, pot = { z:1, x:0, y:0 }, hapusSiap = false;
 const kanvas = $("kanvas"), U = 400;
 function tampilFoto() {
   const f = $("form").elements, url = f.foto.value;
-  $("fotoAv").innerHTML = url ? `<img src="${esc(url)}" alt="Foto guru">` : `<img src="${fotoAwal({ nip:f.nip.value, jk:f.jk.value })}" alt="">`;
+  $("fotoAv").innerHTML = url ? `<img src="${esc(url)}" alt="Foto Guru">` : `<img src="${fotoAwal({ nip:f.nip.value, jk:f.jk.value })}" alt="">`;
   $("fotoAv").classList.toggle("awal", !url);
   $("btnHapusFoto").hidden = !url;
 }
@@ -721,7 +756,7 @@ $("btnSimpanFoto").onclick = async () => {
 };
 $("btnHapusFoto").onclick = async () => {
   const b = $("btnHapusFoto"), id = $("form").elements.id.value;
-  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk lagi untuk menghapus"; return; }
+  if (!hapusSiap) { hapusSiap = true; b.textContent = "Ketuk Lagi untuk Menghapus"; return; }
   b.disabled = true; pesan($("pesanFoto"), "Menghapus...");
   try { await api("hapusfotoguru", { id }); pakaiFoto(id, ""); pesan($("pesanFoto"), "Foto dihapus."); }
   catch (e) { pesan($("pesanFoto"), e.message, true); }
@@ -752,7 +787,7 @@ function setMata(b, lihat) {
   i.type = lihat ? "text" : "password";
   b.innerHTML = lihat ? IKON_MATA_TUTUP : IKON_MATA;
   b.setAttribute("aria-pressed", String(lihat));
-  b.setAttribute("aria-label", lihat ? "Sembunyikan password" : "Tampilkan password");
+  b.setAttribute("aria-label", lihat ? "Sembunyikan Password" : "Tampilkan Password");
 }
 function sembunyikanSandi() { document.querySelectorAll(".mata").forEach(b => setMata(b, false)); }
 document.querySelectorAll(".mata").forEach(b => { setMata(b, false); b.onclick = () => setMata(b, b.previousElementSibling.type === "password"); });
@@ -771,26 +806,26 @@ function rItem(it, p, dalamAnak) {
   const opsi = IKON_OPSI.replace(`value="${it.ikon}"`, `value="${it.ikon}" selected`);
   return `<div class="mi">
     <div class="mi-baris"><select data-p="${p}" data-f="ikon" aria-label="Ikon">${opsi}</select>
-      <input data-p="${p}" data-f="judul" value="${esc(it.judul)}" placeholder="Judul tombol" aria-label="Judul tombol"></div>
-    <input data-p="${p}" data-f="ket" value="${esc(it.ket)}" placeholder="Keterangan singkat" aria-label="Keterangan">
+      <input data-p="${p}" data-f="judul" value="${esc(it.judul)}" placeholder="Judul Tombol" aria-label="Judul Tombol"></div>
+    <input data-p="${p}" data-f="ket" value="${esc(it.ket)}" placeholder="Keterangan Singkat" aria-label="Keterangan">
     ${punyaAnak ? "" : `<input data-p="${p}" data-f="url" value="${esc(it.url || "")}" placeholder="Tautan https://... (kosong = Segera)" aria-label="Tautan" inputmode="url" autocapitalize="none" spellcheck="false">`}
     <div class="mi-aksi">${tombolUrut(p)}
-      ${dalamAnak ? "" : punyaAnak ? `<button type="button" class="ik" data-aksi="jadibiasa" data-p="${p}">Jadi tombol biasa</button>`
-                                   : `<button type="button" class="ik" data-aksi="jadisub" data-p="${p}">Jadikan sub-menu</button>`}</div>
+      ${dalamAnak ? "" : punyaAnak ? `<button type="button" class="ik" data-aksi="jadibiasa" data-p="${p}">Jadi Tombol Biasa</button>`
+                                   : `<button type="button" class="ik" data-aksi="jadisub" data-p="${p}">Jadikan Sub-menu</button>`}</div>
     ${punyaAnak ? `<div class="anak-ed">${it.anak.map((c, k) => rItem(c, p + ".anak." + k, true)).join("")}
       <button type="button" class="ik" data-aksi="tambah" data-p="${p}.anak">+ Sub-tombol</button></div>` : ""}
   </div>`;
 }
 function gambarMenuEd() {
   $("editorMenu").innerHTML = menu.map((g, gi) => `<div class="kartu mg lipat${grupDibuka.has(g) ? "" : " tutup"}" data-grup="${gi}">
-    <button type="button" class="judul-lipat" aria-expanded="${grupDibuka.has(g)}"><span>${esc(g.grup || "Kelompok baru")} \u00b7 ${g.item.length}</span></button>
+    <button type="button" class="judul-lipat" aria-expanded="${grupDibuka.has(g)}"><span>${esc(g.grup || "Kelompok Baru")} \u00b7 ${g.item.length}</span></button>
     <div class="mg-kepala">
-      <input type="text" data-p="${gi}" data-f="grup" value="${esc(g.grup)}" placeholder="Nama kelompok" aria-label="Nama kelompok">
-      <label class="cb"><input type="checkbox" data-p="${gi}" data-f="buka" ${g.buka ? "checked" : ""}> Terbuka saat beranda dimuat</label>
+      <input type="text" data-p="${gi}" data-f="grup" value="${esc(g.grup)}" placeholder="Nama Kelompok" aria-label="Nama Kelompok">
+      <label class="cb"><input type="checkbox" data-p="${gi}" data-f="buka" ${g.buka ? "checked" : ""}> Terbuka Saat Beranda Dimuat</label>
       <div class="mi-aksi">${tombolUrut(gi)}</div>
     </div>
     ${g.item.map((it, ii) => rItem(it, gi + ".item." + ii, false)).join("")}
-    <button type="button" class="ik" data-aksi="tambah" data-p="${gi}.item">+ Tambah tombol</button>
+    <button type="button" class="ik" data-aksi="tambah" data-p="${gi}.item">+ Tambah Tombol</button>
   </div>`).join("") || '<div class="kosong">Belum ada kelompok.</div>';
 }
 async function muatMenuAdmin() {
@@ -800,13 +835,18 @@ async function muatMenuAdmin() {
     const j = await api("menu");
     menu = j.data && j.data.length ? j.data : salin(MENU_BAWAAN);
     gambarMenuEd(); menuDimuat = true;
-    pesan($("pesanMenu"), j.data ? "" : "Menu belum pernah disimpan dari admin. Ini isi bawaan; ubah lalu tekan Simpan menu.");
+    pesan($("pesanMenu"), j.data ? "" : "Menu belum pernah disimpan dari admin. Ini isi bawaan; ubah lalu tekan Simpan Menu.");
   } catch (e) { pesan($("pesanMenu"), e.message, true); }
 }
 function tampilTab(nama) {
   [["guru","Guru"],["menu","Menu"],["kalender","Kalender"],["jadwal","Jadwal"],["kelas","Kelas"],["hadir","Hadir"],["piket","Piket"]].forEach(([k, n]) => {
     $("tab" + n).hidden = k !== nama; $("tabBtn" + n).setAttribute("aria-selected", String(k === nama));
   });
+  $("adminMenu").hidden = !!nama;
+  $("jdlAdmin").textContent = nama ? $("tabBtn" + nama[0].toUpperCase() + nama.slice(1)).querySelector("b").textContent : "Admin";
+  $("kembali").textContent = nama ? "\u2039 Admin" : "\u2039 Beranda";
+  document.body.classList.toggle("adabar", ["menu","jadwal","kalender","piket"].includes(nama));
+  scrollTo(0, 0);
   if (nama === "menu" && !menuDimuat) muatMenuAdmin();
   if (nama === "kalender" && !kalDimuat) muatKalender();
   if (nama === "jadwal" && !jadDimuat) muatJadwal();
@@ -815,13 +855,17 @@ function tampilTab(nama) {
   if (nama === "hadir") muatHadir();
   if (nama === "piket" && !pkDimuat) muatPiket();
 }
-$("tabBtnGuru").onclick = () => tampilTab("guru");
-$("tabBtnMenu").onclick = () => tampilTab("menu");
-$("tabBtnKalender").onclick = () => tampilTab("kalender");
-$("tabBtnJadwal").onclick = () => tampilTab("jadwal");
-$("tabBtnKelas").onclick = () => tampilTab("kelas");
-$("tabBtnHadir").onclick = () => tampilTab("hadir");
-$("tabBtnPiket").onclick = () => tampilTab("piket");
+/* tombol kembali (di layar maupun di HP) membawa ke daftar menu admin */
+const bukaBagian = n => { history.pushState({ bagian:n }, ""); tampilTab(n); };
+addEventListener("popstate", e => tampilTab((e.state && e.state.bagian) || null));
+$("kembali").addEventListener("click", e => { if ($("adminMenu").hidden && !$("panel").hidden) { e.preventDefault(); history.back(); } });
+$("tabBtnGuru").onclick = () => bukaBagian("guru");
+$("tabBtnMenu").onclick = () => bukaBagian("menu");
+$("tabBtnKalender").onclick = () => bukaBagian("kalender");
+$("tabBtnJadwal").onclick = () => bukaBagian("jadwal");
+$("tabBtnKelas").onclick = () => bukaBagian("kelas");
+$("tabBtnHadir").onclick = () => bukaBagian("hadir");
+$("tabBtnPiket").onclick = () => bukaBagian("piket");
 /* ---------- Guru piket ---------- */
 const PK_HARI = ["Senin","Selasa","Rabu","Kamis","Jumat"];
 let pk = [], pkDimuat = false;
@@ -835,8 +879,8 @@ function gambarPiket() {
   const guru = data.filter(g => /(^|;)\s*(guru|wakil|wakasek)/i.test(g.peran || "")).map(g => String(g.nama || "").split(",")[0].trim()).sort((a, b) => a.localeCompare(b));
   $("pkIsi").innerHTML = PK_HARI.map(h => {
     const isi = pk.map((r, i) => [r, i]).filter(x => x[0][0] === h), ada = isi.map(x => pkKunci(x[0][1]));
-    return `<section class="pk"><h3>${h}<small>${isi.length} guru</small></h3>${isi.map(([r, i]) => `<div class="pkb"><span>${esc(r[1])}</span><button type="button" data-i="${i}" aria-label="Hapus ${esc(r[1])} dari ${h}">\u00d7</button></div>`).join("")}
-      <select data-h="${h}" aria-label="Tambah guru piket ${h}"><option value="">+ Tambah guru</option>${guru.filter(n => !ada.includes(pkKunci(n))).map(n => `<option>${esc(n)}</option>`).join("")}</select></section>`;
+    return `<section class="pk"><h3>${h}<small>${isi.length} Guru</small></h3>${isi.map(([r, i]) => `<div class="pkb"><span>${esc(r[1])}</span><button type="button" data-i="${i}" aria-label="Hapus ${esc(r[1])} dari ${h}">\u00d7</button></div>`).join("")}
+      <select data-h="${h}" aria-label="Tambah Guru Piket ${h}"><option value="">+ Tambah Guru</option>${guru.filter(n => !ada.includes(pkKunci(n))).map(n => `<option>${esc(n)}</option>`).join("")}</select></section>`;
   }).join("");
   const dipakai = new Set(pk.map(r => pkKunci(r[1]))), belum = guru.filter(n => !dipakai.has(pkKunci(n)));
   $("pkBelum").textContent = belum.length ? "Belum dapat piket: " + belum.join(", ") : "Semua guru sudah dapat piket.";
@@ -869,7 +913,7 @@ $("editorMenu").addEventListener("click", e => {
   gambarMenuEd();
 });
 $("btnTambahGrup").onclick = () => { menu.push({ grup:"", buka:false, item:[] }); grupDibuka.add(menu[menu.length - 1]); gambarMenuEd(); };
-$("btnMenuBawaan").onclick = () => { if (!DATA_ADA) return; if (!confirm("Kembalikan ke menu bawaan? Perubahan baru berlaku setelah Simpan menu.")) return; menu = salin(MENU_BAWAAN); gambarMenuEd(); pesan($("pesanMenu"), "Menu bawaan dimuat. Tekan Simpan menu untuk menerapkannya."); };
+$("btnMenuBawaan").onclick = () => { if (!DATA_ADA) return; if (!confirm("Kembalikan ke menu bawaan? Perubahan baru berlaku setelah Simpan menu.")) return; menu = salin(MENU_BAWAAN); gambarMenuEd(); pesan($("pesanMenu"), "Menu bawaan dimuat. Tekan Simpan Menu untuk menerapkannya."); };
 $("btnSimpanMenu").onclick = async () => {
   const salah = menu.some(g => !g.grup.trim()) ? "Setiap kelompok harus punya nama." :
     menu.some(g => g.item.some(i => !i.judul.trim() || (i.anak || []).some(c => !c.judul.trim()))) ? "Setiap tombol harus punya judul." : "";
@@ -899,7 +943,7 @@ async function muatHadir() {
     hdKelas ? hdBuka(hdKelas, hdJenis) : hdDaftar();
   } catch (e) { $("hdIsiLayar").innerHTML = ""; pesan($("pesanHd"), e.message === "Aksi tidak dikenal" ? "Server belum diperbarui (Apps Script versi 11)." : e.message, true); }
 }
-const hdHitung = d => { const c = {}; Object.values(d).forEach(v => c[v] = (c[v] || 0) + 1); return ["S","I","A"].filter(v => c[v]).map(v => v + c[v]).join(" \u00b7 ") || "Hadir semua"; };
+const hdHitung = d => { const c = {}; Object.values(d).forEach(v => c[v] = (c[v] || 0) + 1); return ["S","I","A"].filter(v => c[v]).map(v => v + c[v]).join(" \u00b7 ") || "Hadir Semua"; };
 const hdCatat = (r, j) => hd.catatan.find(c => c.r === r && c.j === j);
 function hdDaftar() {
   hdKelas = ""; hdIsi = null;
@@ -909,7 +953,7 @@ function hdDaftar() {
   }
   $("hdIsiLayar").innerHTML = `<p class="ket">${kelas.filter(r => hdCatat(r, "H")).length} dari ${kelas.length} kelas sudah diisi wali kelas.</p><div class="daftar">` + kelas.map(r => {
     const c = hdCatat(r, "H"), m = hd.catatan.filter(x => x.r === r && x.j !== "H").map(x => x.j === "PA" ? "PAI" : x.j);
-    return `<button class="row" type="button" data-hr="${esc(r)}"><span class="t"><b>Kelas ${esc(r)}</b><small>${c ? esc(hdHitung(c.d)) : "Belum diisi"}${m.length ? " \u00b7 Isian mapel: " + esc(m.join(", ")) : ""}</small></span></button>`;
+    return `<button class="row" type="button" data-hr="${esc(r)}"><span class="t"><b>Kelas ${esc(r)}</b><small>${c ? esc(hdHitung(c.d)) : "Belum Diisi"}${m.length ? " \u00b7 Isian mapel: " + esc(m.join(", ")) : ""}</small></span></button>`;
   }).join("") + "</div>";
 }
 function hdBuka(r, j) {
@@ -922,9 +966,9 @@ function hdGambar() {
   const r = hdKelas, c = hdCatat(r, hdJenis);
   const murid = hd.siswa.filter(s => s.rombel === r && (hdJenis === "PA" ? s.pa : hdJenis === "PAK" ? s.pk : true));
   const jenis = ["H"].concat(hd.catatan.filter(x => x.r === r && x.j !== "H").map(x => x.j));
-  const NM = { H:"Wali kelas", PA:"PAI" }, L = { S:"Sakit", I:"Izin", A:"Alpa" };
+  const NM = { H:"Wali Kelas", PA:"PAI" }, L = { S:"Sakit", I:"Izin", A:"Alpa" };
   const tombol = (on, warna) => `flex:none;width:42px;height:42px;padding:0;border-radius:50%;background:${on ? warna : "var(--isian)"};color:${on ? "#fff" : "var(--teks)"}`;
-  $("hdIsiLayar").innerHTML = `<div class="aksi" style="margin:0 0 .6rem"><button type="button" class="abu kecil" id="hdKembali">&lsaquo; Semua kelas</button></div>
+  $("hdIsiLayar").innerHTML = `<div class="aksi" style="margin:0 0 .6rem"><button type="button" class="abu kecil" id="hdKembali">&lsaquo; Semua Kelas</button></div>
     <p class="ket"><b>Kelas ${esc(r)}</b> \u00b7 ${c ? "diisi " + esc(c.o) : "belum diisi"}</p>
     ${jenis.length > 1 ? `<div class="aksi" style="margin:0 0 .6rem">${jenis.map(j => `<button type="button" class="kecil ${j === hdJenis ? "utama" : "abu"}" data-hj="${esc(j)}">${esc(NM[j] || j)}</button>`).join("")}</div>` : ""}
     <div class="daftar">${murid.map((s, i) => `<div class="row" style="gap:.4rem"><span class="t"><b>${i + 1}. ${esc(s.nama)}</b></span>${[["S","#f59e0b"],["I","#1d6fe8"],["A","#e5484d"]].map(([v, w]) => `<button type="button" data-hk="${esc(s.k)}" data-hv="${v}" aria-pressed="${hdIsi[s.k] === v}" aria-label="${L[v]} ${esc(s.nama)}" style="${tombol(hdIsi[s.k] === v, w)}">${v}</button>`).join("")}</div>`).join("")}</div>
@@ -948,7 +992,7 @@ $("hdIsiLayar").onclick = async e => {
       const j = await api("adminsimpanhadir", { rombel:r, tanggal:t, jenis:jn, isi:hdIsi });
       hd.catatan = hd.catatan.filter(c => !(c.r === r && c.j === jn)).concat(j.catatan);
       hdBuka(r, jn); pesan($("pesanHd"), "Tersimpan.");
-    } catch (err) { if ($("hdSimpan")) { pesan($("pesanHd"), err.message, true); b.disabled = false; b.textContent = "Coba simpan lagi"; } }
+    } catch (err) { if ($("hdSimpan")) { pesan($("pesanHd"), err.message, true); b.disabled = false; b.textContent = "Coba Simpan Lagi"; } }
     layar.style.pointerEvents = ""; tgl.disabled = false;
   }
 };
@@ -967,7 +1011,7 @@ function rentangAg(a) {
   if (!a.selesai || a.selesai === a.mulai) return tglPendek(a.mulai) + " " + a.mulai.slice(0, 4);
   return tglPendek(a.mulai) + (a.mulai.slice(0, 4) !== a.selesai.slice(0, 4) ? " " + a.mulai.slice(0, 4) : "") + " – " + tglPendek(a.selesai) + " " + a.selesai.slice(0, 4);
 }
-function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Belum disimpan. Tekan Simpan kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
+function tandaiUbah(b) { kalUbah = b; pesan($("pesanKal"), b ? "Belum disimpan. Tekan Simpan Kalender." : ""); $("pesanKal").classList.toggle("belum-simpan", b); }
 function urutkanKal() { kal.agenda.sort((x, y) => x.mulai < y.mulai ? -1 : x.mulai > y.mulai ? 1 : 0); }
 function gambarKal() {
   $("kalJudul").value = kal.judul || "Kalender Sekolah"; $("kalTahun").value = kal.tahun || ""; $("kalAwal").value = kal.awal || ""; $("kalAkhir").value = kal.akhir || ""; $("kalSabtu").checked = kal.sabtu !== false; kal.latar = Object.assign({}, LATAR_BAWAAN, kal.latar || {}); $("latLibur").value = kal.latar.Libur; $("latKeg").value = kal.latar.Kegiatan; $("latUji").value = kal.latar.Ujian;
@@ -982,16 +1026,16 @@ function gambarKal() {
     if (b !== bulanSkrg) { if (bulanSkrg) h += "</div></div>"; bulanSkrg = b; const n = kal.agenda.filter(x => x.mulai.slice(0, 7) === b).length;
       h += `<div class="lipat${bulanDibuka.has(b) ? "" : " tutup"}" data-bulan="${esc(b)}"><button type="button" class="judul-lipat bln" aria-expanded="${bulanDibuka.has(b)}"><span>${BULAN_PANJANG[+b.slice(5) - 1]} ${b.slice(0, 4)} \u00b7 ${n}</span></button><div class="daftar">`; }
     h += `<button type="button" class="row" data-ag="${i}"><span class="ag-dot" style="background:${esc(warna[a.kategori] || "#8e8e93")}"></span>
-      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · tanpa pembelajaran normal" : ""}${!katLibur(a.kategori) && kelasAgenda(a, kal.agenda).length ? " · " + namaKelas(kelasAgenda(a, kal.agenda)) : ""}</small></span></button>`;
+      <span class="t"><b>${esc(a.judul)}</b><small>${esc(rentangAg(a))} · ${esc(a.kategori)}${a.nb ? " · Tanpa Pembelajaran Normal" : ""}${!katLibur(a.kategori) && kelasAgenda(a, kal.agenda).length ? " · " + namaKelas(kelasAgenda(a, kal.agenda)) : ""}</small></span></button>`;
   });
   $("daftarAgenda").innerHTML = h ? h + "</div></div>" : '<div class="kosong">Belum ada agenda.</div>';
   $("editorKategori").innerHTML = kal.kategori.map((c, i) => `<div class="kartu kat-ed" style="margin-bottom:.6rem">
     <div class="kat-baris"><input type="color" data-k="${i}" data-f="warna" value="${esc(c.warna)}" aria-label="Warna">
-      <input type="text" data-k="${i}" data-f="nama" data-lama="${esc(c.nama)}" value="${esc(c.nama)}" maxlength="40" placeholder="Nama kategori" aria-label="Nama kategori"></div>
-    <select data-k="${i}" data-f="kelompok" aria-label="Kelompok filter">${KELOMPOK.map(k => `<option${k === c.kelompok ? " selected" : ""}>${k}</option>`).join("")}</select>
-    <label class="cb"><input type="checkbox" data-k="${i}" data-f="libur" ${c.libur ? "checked" : ""}> Libur sekolah (mengurangi Hari Efektif)</label>
+      <input type="text" data-k="${i}" data-f="nama" data-lama="${esc(c.nama)}" value="${esc(c.nama)}" maxlength="40" placeholder="Nama Kategori" aria-label="Nama Kategori"></div>
+    <select data-k="${i}" data-f="kelompok" aria-label="Kelompok Filter">${KELOMPOK.map(k => `<option${k === c.kelompok ? " selected" : ""}>${k}</option>`).join("")}</select>
+    <label class="cb"><input type="checkbox" data-k="${i}" data-f="libur" ${c.libur ? "checked" : ""}> Libur Sekolah (Mengurangi Hari Efektif)</label>
     ${c.kelompok === "Libur" ? "" : `<label class="cb"><input type="checkbox" data-k="${i}" data-f="hbe" ${hbeKat(c) ? "checked" : ""}> Dihitung Hari Belajar Efektif (hilangkan centang bila hari ini bukan untuk belajar normal)</label>`}
-    <div class="mi-aksi"><button type="button" class="ik x" data-hapuskat="${i}">Hapus kategori</button></div></div>`).join("");
+    <div class="mi-aksi"><button type="button" class="ik x" data-hapuskat="${i}">Hapus Kategori</button></div></div>`).join("");
 }
 function muatKalender() {
   if (!KAL_ADA) return pesan($("pesanKal"), "File kalender-data.js belum ada di GitHub.", true);
@@ -999,7 +1043,7 @@ function muatKalender() {
   api("kalender").then(j => {
     kal = j.data && Array.isArray(j.data.kategori) ? j.data : salin(KALENDER_BAWAAN);
     urutkanKal(); gambarKal(); kalDimuat = true;
-    pesan($("pesanKal"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan kalender.");
+    pesan($("pesanKal"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan Kalender.");
   }).catch(e => pesan($("pesanKal"), e.message, true));
 }
 $("kalJudul").addEventListener("input", () => { if (kal) { kal.judul = $("kalJudul").value; tandaiUbah(true); } });
@@ -1062,12 +1106,12 @@ $("editorKategori").addEventListener("click", e => {
   const c = kal.kategori[+b.dataset.hapuskat], dipakai = kal.agenda.filter(a => a.kategori === c.nama).length;
   if (dipakai) return pesan($("pesanKal"), `Kategori "${c.nama}" masih dipakai ${dipakai} agenda. Pindahkan agenda itu dulu.`, true);
   if (kal.kategori.length <= 1) return pesan($("pesanKal"), "Minimal harus ada satu kategori.", true);
-  if (!confirm(`Hapus kategori "${c.nama}"?`)) return;
+  if (!confirm(`Hapus Kategori "${c.nama}"?`)) return;
   kal.kategori.splice(+b.dataset.hapuskat, 1); gambarKal(); tandaiUbah(true);
 });
 $("btnTambahKat").onclick = () => {
-  if (!kal) return; let n = 1; while (kal.kategori.some(c => c.nama === "Kategori baru" + (n > 1 ? " " + n : ""))) n++;
-  kal.kategori.push({ nama: "Kategori baru" + (n > 1 ? " " + n : ""), warna: "#0a5bd8", libur: false, kelompok: "Kegiatan", hbe: false }); gambarKal(); tandaiUbah(true);
+  if (!kal) return; let n = 1; while (kal.kategori.some(c => c.nama === "Kategori Baru" + (n > 1 ? " " + n : ""))) n++;
+  kal.kategori.push({ nama: "Kategori Baru" + (n > 1 ? " " + n : ""), warna: "#0a5bd8", libur: false, kelompok: "Kegiatan", hbe: false }); gambarKal(); tandaiUbah(true);
 };
 $("btnKalBawaan").onclick = () => {
   if (!KAL_ADA || !confirm("Kembalikan ke data bawaan? Perubahan baru berlaku setelah Simpan kalender.")) return;
@@ -1112,7 +1156,7 @@ function jadGuru(r, k) {
   const g = jad.guruMapel.find(x => x.kode === k && x.tingkat.indexOf(jadTk(r)) >= 0);
   return g ? g.guru : (m.jenis === "mapel" ? (jad.wali[r] || "") : "");
 }
-function tandaiJad(b) { jadUbah = b; pesan($("pesanJad"), b ? "Belum disimpan. Tekan Simpan jadwal." : ""); $("pesanJad").classList.toggle("belum-simpan", b); }
+function tandaiJad(b) { jadUbah = b; pesan($("pesanJad"), b ? "Belum disimpan. Tekan Simpan Jadwal." : ""); $("pesanJad").classList.toggle("belum-simpan", b); }
 function jadBentrok() {
   const out = { b: [], g: [] };
   HARI_J.forEach(h => jadJp().forEach((x, i) => {
@@ -1129,9 +1173,9 @@ function jadBentrok() {
 function gambarBentrok() {
   gambarCekJp();
   const o = jadBentrok();
-  $("jadBadge").textContent = o.b.length ? o.b.length + " bentrok" : "Aman";
+  $("jadBadge").textContent = o.b.length ? o.b.length + " Bentrok" : "Aman";
   $("jadBadge").classList.toggle("bahaya2", o.b.length > 0);
-  $("jadBentrok").innerHTML = (o.b.length ? "<b>Bentrok</b><br>" + o.b.map(esc).join("<br>") : "Tidak ada bentrok.") + (o.g.length ? `<br><br><b>Kelas berpasangan, guru sama (${o.g.length})</b><br>` + o.g.slice(0, 40).map(esc).join("<br>") + (o.g.length > 40 ? "<br>..." : "") : "");
+  $("jadBentrok").innerHTML = (o.b.length ? "<b>Bentrok</b><br>" + o.b.map(esc).join("<br>") : "Tidak ada bentrok.") + (o.g.length ? `<br><br><b>Kelas Berpasangan, Guru Sama (${o.g.length})</b><br>` + o.g.slice(0, 40).map(esc).join("<br>") + (o.g.length > 40 ? "<br>..." : "") : "");
 }
 /* Peringatan JP yang tidak sesuai struktur kurikulum (tidak menghalangi simpan) */
 let jpSalah = 0;
@@ -1164,11 +1208,12 @@ $("jadCekJp").addEventListener("click", async e => {
 });
 let jadSinkron = false, jadKd = new Set();
 function gambarJad() {
+  rapikanWarna(jad);
   if (!jadR || jad.rombel.indexOf(jadR) < 0) jadR = jad.rombel[0];
   const { ubah, wali: pw, kode } = terapDataGuru(jad, data);
   jadKd = kode; jadSinkron = ubah; if (ubah) tandaiJad(true);
   let pr = $("jadPeran"); if (!pr) { $("jadGrid").insertAdjacentHTML("beforebegin", '<div id="jadPeran" role="status" style="margin:0 0 .75rem;padding:.6rem .8rem;border-radius:.75rem;background:rgba(255,159,10,.16);font-size:.9rem"></div>'); pr = $("jadPeran"); }
-  const psn = data.length ? cekPeran(jad, data) : []; pr.hidden = !psn.length; pr.innerHTML = psn.length ? "<b>Cek pembagian tugas</b>" + psn.map(t => `<div>${esc(t)}</div>`).join("") : "";
+  const psn = data.length ? cekPeran(jad, data) : []; const terbuka = !!pr.querySelector("details[open]"); pr.hidden = !psn.length; pr.innerHTML = psn.length ? `<details${terbuka ? " open" : ""}><summary style="cursor:pointer;font-weight:700">Cek Pembagian Tugas (${psn.length})</summary>` + psn.map(t => `<div style="margin-top:.35rem">${esc(t.replace(/\.\.$/, "."))}</div>`).join("") + "</details>" : "";
   $("jadWali").readOnly = !!pw[jadR]; $("jadWaliKet").hidden = !pw[jadR];
   $("jadRombel").innerHTML = jad.rombel.map(r => `<option${r === jadR ? " selected" : ""}>${esc(r)}</option>`).join("");
   $("jadWali").value = jad.wali[jadR] || "";
@@ -1182,14 +1227,14 @@ function gambarJad() {
     t += `<tr><th class="j"><b>${x.ke}</b>${x.mulai}</th>${HARI_J.map(h => `<td><select data-h="${h}" data-i="${i}" aria-label="${h} jam ${x.ke}">${opsi(jad.sel[h][jadR][i])}</select></td>`).join("")}</tr>`;
   });
   $("jadGrid").innerHTML = t + "</tbody>";
-  $("jadGuruMapel").innerHTML = jad.guruMapel.map((g, n) => { const sy = jadKd.has(g.kode) ? " disabled" : ""; return `<div class="gm"><select${sy} data-gm="${n}" data-f="kode">${jad.mapel.filter(m => m.jenis === "mapel").map(m => `<option${m.kode === g.kode ? " selected" : ""}>${esc(m.kode)}</option>`).join("")}</select><input${sy} data-gm="${n}" data-f="tingkat" value="${esc(g.tingkat.join(","))}" placeholder="Tingkat: 1,2,3" aria-label="Tingkat">${sy ? "" : `<button type="button" class="ik" data-gm-hapus="${n}" aria-label="Hapus">&times;</button>`}<input${sy} class="nm" data-gm="${n}" data-f="guru" list="daftarGuruJad" value="${esc(g.guru)}" placeholder="Nama guru" aria-label="Guru">${sy ? '<small class="ket" style="grid-column:1/-1;margin:-.2rem 0 .3rem;font-size:.75rem">Terkunci. Dari Data Guru, ubah jabatannya di sana.</small>' : ""}</div>`; }).join("");
+  $("jadGuruMapel").innerHTML = jad.guruMapel.map((g, n) => { const sy = jadKd.has(g.kode) ? " disabled" : ""; return `<div class="gm"><select${sy} data-gm="${n}" data-f="kode">${jad.mapel.filter(m => m.jenis === "mapel").map(m => `<option${m.kode === g.kode ? " selected" : ""}>${esc(m.kode)}</option>`).join("")}</select><input${sy} data-gm="${n}" data-f="tingkat" value="${esc(g.tingkat.join(","))}" placeholder="Tingkat: 1,2,3" aria-label="Tingkat">${sy ? "" : `<button type="button" class="ik" data-gm-hapus="${n}" aria-label="Hapus">&times;</button>`}<input${sy} class="nm" data-gm="${n}" data-f="guru" list="daftarGuruJad" value="${esc(g.guru)}" placeholder="Nama Guru" aria-label="Guru">${sy ? '<small class="ket" style="grid-column:1/-1;margin:-.2rem 0 .3rem;font-size:.75rem">Terkunci. Ubah di Data Guru.</small>' : ""}</div>`; }).join("");
   gambarParalel(); gambarBentrok(); gambarJam(); gambarKelolaJad();
 }
 
 /* ---------- Data siswa (Siswa) ---------- */
 let siswa = [], sisDimuat = false;
 const jkIkon = jk => `<span class="jk ${jk === "P" ? "P" : "L"}" role="img" aria-label="${jk === "P" ? "Perempuan" : "Laki-laki"}"></span>`;
-const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu pendampingan" aria-label="Perlu pendampingan">\u25c6</i>' : "");
+const tanda = o => (o.abk ? '<i class="td a" title="ABK" aria-label="ABK">\u2605</i>' : "") + (o.perhatian ? '<i class="td p" title="Perlu Pendampingan" aria-label="Perlu Pendampingan">\u25c6</i>' : "");
 const ketTanda = a => { const x = a.filter(o => o.abk).length, y = a.filter(o => o.perhatian).length; return (x ? " \u00b7 \u2605 ABK " + x : "") + (y ? " \u00b7 \u25c6 Pendampingan " + y : ""); };
 const kunciSis = o => o.nisn || ("n" + o.nipd);
 const tglId = t => /^\d{4}-\d\d-\d\d$/.test(t) ? t.split("-").reverse().join("-") : (t || "");
@@ -1207,23 +1252,23 @@ async function muatSiswa() {
 async function ambilSiswa() {
   siswa = (await api("siswa")).data || []; sisDimuat = true;
   const pilihan = rombelSiswa(), lama = $("pilKelasSiswa").value;
-  $("pilKelasSiswa").innerHTML = `<option value="">Semua kelas</option>` + pilihan.map(r => `<option>${esc(r)}</option>`).join("");
+  $("pilKelasSiswa").innerHTML = `<option value="">Semua Kelas</option>` + pilihan.map(r => `<option>${esc(r)}</option>`).join("");
   $("pilKelasSiswa").value = pilihan.indexOf(lama) >= 0 ? lama : "";
   $("dlRombel").innerHTML = (pilihan.length ? pilihan : JAD_ADA ? JADWAL_BAWAAN.rombel : []).map(r => `<option value="${esc(r)}">`).join("");
   gambarSiswa();
 }
 function gambarSiswa() {
-  const k = $("pilKelasSiswa").value; $("btnKelolaKelas").hidden = !k; $("btnKelolaKelas").textContent = k ? "Ubah kelas " + k : "";
+  const k = $("pilKelasSiswa").value; $("btnKelolaKelas").hidden = !k; $("btnKelolaKelas").textContent = k ? "Ubah Kelas " + k : "";
   const q = $("cariSiswa").value.trim().toLowerCase();
   const a = siswa.filter(o => (!k || o.rombel === k) && (!q || (o.nama + " " + o.nisn + " " + o.nipd).toLowerCase().indexOf(q) >= 0));
   const L = a.filter(o => o.jk === "L").length, ag = {}; a.forEach(o => { if (o.agama) ag[o.agama] = (ag[o.agama] || 0) + 1; });
-  $("ringkasSiswa").textContent = siswa.length ? `${a.length} siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") + ketTanda(a) : "";
+  $("ringkasSiswa").textContent = siswa.length ? `${a.length} Siswa (L ${L}, P ${a.length - L})` + (k ? "" : " di " + new Set(a.map(o => o.rombel)).size + " kelas") + (Object.keys(ag).length ? " · " + Object.keys(ag).map(x => x + " " + ag[x]).join(", ") : "") + ketTanda(a) : "";
   if (!siswa.length) { $("hasilSiswa").innerHTML = '<div class="kosong">Belum ada data siswa. Tekan Impor Excel.</div>'; return; }
   if (!k && !q) {   // rekap per rombel; ketuk untuk membuka daftar siswa
     const wali = petaWali(data);
     const per = {}; siswa.forEach(o => { const x = per[o.rombel] = per[o.rombel] || { n: 0, L: 0, K: 0 }; x.n++; if (o.jk === "L") x.L++; if (o.agama === "Kristen") x.K++; });
     $("hasilSiswa").innerHTML = '<div class="daftar">' + rombelSiswa().map(r => { const x = per[r];
-      return `<button class="row" type="button" data-r="${esc(r)}"><span class="av" style="font-size:.78rem">${esc(r)}</span><span class="t"><b>${x.n} siswa</b><small>L ${x.L}, P ${x.n - x.L}${x.K ? " · Kristen " + x.K : ""} · Wali: ${esc((wali[r] || "-").split(",")[0])}</small></span></button>`; }).join("") + "</div>";
+      return `<button class="row" type="button" data-r="${esc(r)}"><span class="av" style="font-size:.78rem">${esc(r)}</span><span class="t"><b>${x.n} Siswa</b><small>L ${x.L}, P ${x.n - x.L}${x.K ? " · Kristen " + x.K : ""} · Wali: ${esc((wali[r] || "-").split(",")[0])}</small></span></button>`; }).join("") + "</div>";
     return;
   }
   const tampil = a.slice(0, 200);
@@ -1245,7 +1290,7 @@ $("btnSimpanKelas").onclick = () => { const dari = $("pilKelasSiswa").value, ke 
 $("btnHapusKelas").onclick = () => { const k = $("pilKelasSiswa").value, n = siswa.filter(o => o.rombel === k).length; kerjaKelas({ dari: k, hapus: true }, "Hapus " + n + " siswa kelas " + k + "? Tidak bisa dibatalkan."); };
 function gambarWali() {
   const r = $("pilWali").value, a = siswa.filter(o => o.rombel === r), L = a.filter(o => o.jk === "L").length;
-  $("ringkasWali").textContent = a.length ? `Kelas ${r}: ${a.length} siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
+  $("ringkasWali").textContent = a.length ? `Kelas ${r}: ${a.length} Siswa (L ${L}, P ${a.length - L})` + ketTanda(a) : "Belum ada data siswa untuk kelas ini.";
   $("daftarWali").innerHTML = a.map((o, i) => `<div class="sis">${jkIkon(o.jk)}<div><b>${i + 1}. ${esc(o.nama)}${tanda(o)}</b><small>${esc("No. Induk " + (o.nipd || "-") + " \u00b7 NISN " + (o.nisn || "-"))}</small><small>${esc([tglId(o.tgl), o.agama].filter(Boolean).join(" \u00b7 "))}</small>`
     + (o.ortu || o.hp ? `<small>${esc(o.ortu || "")}${o.ortu && o.hp ? " \u00b7 " : ""}${esc(o.hp || "")}</small>` : "") + "</div></div>").join("");
 }
@@ -1261,7 +1306,7 @@ let siswaLama = "";
 function bukaSiswa(o) {
   const f = $("formSiswa"); f.reset(); pesan($("pesanSiswa"), "");
   siswaLama = o ? kunciSis(o) : "";
-  $("judulSiswa").textContent = o ? "Ubah siswa" : "Tambah siswa";
+  $("judulSiswa").textContent = o ? "Ubah siswa" : "Tambah Siswa";
   ["nama","nisn","nipd","rombel","jk","tempat","tgl","agama","ortu","hp","catatan"].forEach(n => { if (f.elements[n]) f.elements[n].value = o ? (o[n] || "") : ""; });
   f.elements.abk.checked = !!(o && o.abk); f.elements.perhatian.checked = !!(o && o.perhatian);
   if (!o && $("pilKelasSiswa").value) f.elements.rombel.value = $("pilKelasSiswa").value;
@@ -1421,7 +1466,7 @@ $("btnPakSiswa").onclick = async () => {
     const kr = jad.rombel.filter(r => siswa.some(o => o.rombel === r && o.agama === "Kristen"));
     if (!siswa.some(o => o.agama)) return pesan($("pesanPak"), "Kolom agama di data siswa belum terisi.", true);
     jad.paralel.forEach(p => { if (/kristen|pak/i.test(p.label)) p.kelas = kr; });
-    tandaiJad(true); gambarParalel(); pesan($("pesanPak"), kr.length + " kelas ada siswa Kristen. Tekan Simpan jadwal.");
+    tandaiJad(true); gambarParalel(); pesan($("pesanPak"), kr.length + " kelas ada siswa Kristen. Tekan Simpan Jadwal.");
   } catch (e) { pesan($("pesanPak"), e.message, true); }
 };
 function jamParam() {
@@ -1490,15 +1535,15 @@ async function muatJadwal() {
     const j = await api("jadwal");
     jad = j.data && Array.isArray(j.data.rombel) ? j.data : salin(JADWAL_BAWAAN);
     gambarJad(); jadDimuat = true; muatCatatanJp();
-    if (jadSinkron) tandaiJad(true); else pesan($("pesanJad"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan jadwal.");
+    if (jadSinkron) tandaiJad(true); else pesan($("pesanJad"), j.data ? "" : "Ini data bawaan. Ubah, lalu tekan Simpan Jadwal.");
   } catch (e) { pesan($("pesanJad"), e.message, true); }
 }
 /* Kelola daftar kelas dan mata pelajaran */
 function gambarKelolaJad() {
-  $("jadKelolaKelas").innerHTML = jad.rombel.map((r, n) => `<div class="gm" style="grid-template-columns:minmax(0,1fr) 2.4rem"><input data-rn="${n}" value="${esc(r)}" maxlength="6" aria-label="Nama kelas"><button type="button" class="ik x" data-rh="${n}" aria-label="Hapus kelas ${esc(r)}">×</button></div>`).join("");
+  $("jadKelolaKelas").innerHTML = jad.rombel.map((r, n) => `<div class="gm" style="grid-template-columns:minmax(0,1fr) 2.4rem"><input data-rn="${n}" value="${esc(r)}" maxlength="6" aria-label="Nama Kelas"><button type="button" class="ik x" data-rh="${n}" aria-label="Hapus Kelas ${esc(r)}">×</button></div>`).join("");
   $("jadKelolaMapel").innerHTML = jad.mapel.map((m, n) => { const pa = m.kode === "PA";
     return `<div class="gm" style="grid-template-columns:4.6rem minmax(0,1fr) 2.6rem"><input data-mn="${n}" data-f="kode" value="${esc(m.kode)}" maxlength="8" aria-label="Kode"${pa ? " disabled" : ""}><input data-mn="${n}" data-f="nama" value="${esc(m.nama)}" maxlength="60" aria-label="Nama"><input data-mn="${n}" data-f="warna" type="color" value="${esc((m.warna || "#FFFFFF").toLowerCase())}" aria-label="Warna" style="padding:0;height:2.2rem">`
-      + `<select data-mn="${n}" data-f="jenis" aria-label="Jenis" style="grid-column:1/3"><option value="mapel"${m.jenis === "mapel" ? " selected" : ""}>Mata pelajaran</option><option value="lain"${m.jenis === "lain" ? " selected" : ""}>Kegiatan (bukan pelajaran)</option></select>${pa ? "<span></span>" : `<button type="button" class="ik x" data-mh="${n}" aria-label="Hapus ${esc(m.kode)}">×</button>`}</div>`; }).join("");
+      + `<select data-mn="${n}" data-f="jenis" aria-label="Jenis" style="grid-column:1/3"><option value="mapel"${m.jenis === "mapel" ? " selected" : ""}>Mata Pelajaran</option><option value="lain"${m.jenis === "lain" ? " selected" : ""}>Kegiatan (Bukan Pelajaran)</option></select>${pa ? "<span></span>" : `<button type="button" class="ik x" data-mh="${n}" aria-label="Hapus ${esc(m.kode)}">×</button>`}</div>`; }).join("");
 }
 function ubahRombelJ(a, b) {
   const i = jad.rombel.indexOf(a); jad.rombel[i] = b; jad.rombel.sort(urutRombel);
@@ -1518,7 +1563,7 @@ $("jadKelolaKelas").addEventListener("click", e => {
   const bt = e.target.closest("[data-rh]"); if (!bt || !jad) return;
   const r = jad.rombel[+bt.dataset.rh];
   if (jad.rombel.length < 2) return pesan($("pesanRombel"), "Minimal satu kelas.", true);
-  if (!confirm("Hapus kelas " + r + " dari jadwal? Jadwalnya ikut hilang.")) return;
+  if (!confirm("Hapus Kelas " + r + " dari jadwal? Jadwalnya ikut hilang.")) return;
   jad.rombel = jad.rombel.filter(x => x !== r); delete jad.wali[r]; HARI_J.forEach(h => delete jad.sel[h][r]);
   (jad.paralel || []).forEach(p => { if (Array.isArray(p.kelas)) p.kelas = p.kelas.filter(x => x !== r); });
   pesan($("pesanRombel"), ""); tandaiJad(true); gambarJad();
@@ -1558,7 +1603,7 @@ $("jadKelolaMapel").addEventListener("click", e => {
 });
 $("btnTambahMapel").onclick = () => {
   if (!jad) return; let n = 1; while (jad.mapel.some(m => m.kode === "MP" + n)) n++;
-  jad.mapel.push({ kode: "MP" + n, nama: "Mata pelajaran baru", jenis: "mapel", warna: "#CCCCCC" });
+  jad.mapel.push({ kode: "MP" + n, nama: "Mata Pelajaran Baru", jenis: "mapel", warna: "#CCCCCC" });
   pesan($("pesanMapel"), "Ubah kode dan nama, lalu pilih di tabel jadwal."); tandaiJad(true); gambarJad();
 };
 $("jadRombel").onchange = () => { jadR = $("jadRombel").value; gambarJad(); };
@@ -1597,8 +1642,8 @@ window.addEventListener("beforeunload", e => { if (kalUbah || jadUbah) { e.preve
 
 mulai();
 </script>
-<button type="button" id="keBawah" aria-label="Ke bawah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-<button type="button" id="keAtas" aria-label="Ke atas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+<button type="button" id="keBawah" aria-label="Ke Bawah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+<button type="button" id="keAtas" aria-label="Ke Atas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <script>
 (function () {
   const b = document.getElementById("keAtas");

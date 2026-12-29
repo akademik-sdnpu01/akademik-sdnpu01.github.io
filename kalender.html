@@ -135,13 +135,13 @@
     <div class="smt" id="smt" hidden></div>
   </div>
 
-  <div class="chips" id="chips" role="group" aria-label="Saring agenda"></div>
+  <div class="chips" id="chips" role="group" aria-label="Saring Agenda"></div>
 
-  <section class="kartu" aria-label="Kalender bulanan">
+  <section class="kartu" aria-label="Kalender Bulanan">
     <div class="kepala">
-      <button class="nav" id="btnPrev" type="button" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari ini</button></div>
-      <button class="nav" id="btnNext" type="button" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="nav" id="btnPrev" type="button" aria-label="Bulan Sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="tengah"><h2 id="judulBulan" aria-live="polite"></h2><button class="hr" id="btnHariIni" type="button">Hari Ini</button></div>
+      <button class="nav" id="btnNext" type="button" aria-label="Bulan Berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="minggu" aria-hidden="true"><span class="merah">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span class="hijau">Jum</span><span id="hSab">Sab</span></div>
     <div class="grid" id="grid"></div>
@@ -219,7 +219,7 @@ function gambarLegenda() {
 /* Hari Efektif = Senin-Jumat (Senin-Sabtu bila Sabtu bukan libur) dalam rentang tahun ajaran yang bukan libur sekolah (siswa masuk).
    Hari belajar efektif = hari efektif yang tidak diisi agenda "tanpa pembelajaran normal" (ujian, class meeting, rapor, dll). */
 const dihitung = c => c.hbe === undefined ? (c.kelompok !== "Ujian" && c.kelompok !== "Kegiatan") : c.hbe === true;
-/* Label "Tanpa pembelajaran normal" hanya muncul bila memberi informasi: bukan hari libur, dan kategorinya sendiri belum otomatis tidak dihitung belajar */
+/* Label "Tanpa Pembelajaran Normal" hanya muncul bila memberi informasi: bukan hari libur, dan kategorinya sendiri belum otomatis tidak dihitung belajar */
 const tampilNb = e => e.nb && !kat[e.kategori].libur && kat[e.kategori].kelompok !== "Libur" && dihitung(kat[e.kategori]);
 function hitungHari(n1, n2) {
   if (isNaN(K.awal) || isNaN(K.akhir)) return null;
@@ -271,8 +271,8 @@ function gambarGrid() {
   const hr = hitungHari(n1, n1 + jml - 1);
   const pita = a => [1, 2, 3, 4, 5].map(w => `<span>${a[w]}</span>`).join("");
   $("hbe").innerHTML = hr == null ? "" :
-    `<div class="lbl he" title="Hari Efektif">HE</div><div class="pita he" role="group" aria-label="Hari Efektif per hari, Senin sampai Jumat">${pita(hr.hw)}</div><div class="tot he" title="Hari Efektif sebulan" aria-label="Hari Efektif sebulan ${hr.he}">${hr.he}</div>
-     <div class="lbl hbe2" title="Hari Belajar Efektif">HBE</div><div class="pita hbe2" role="group" aria-label="Hari Belajar Efektif per hari, Senin sampai Jumat">${pita(hr.bw)}</div><div class="tot hbe2" title="Hari Belajar Efektif sebulan" aria-label="Hari Belajar Efektif sebulan ${hr.hbe}">${hr.hbe}</div>`;
+    `<div class="lbl he" title="Hari Efektif">HE</div><div class="pita he" role="group" aria-label="Hari Efektif per Hari, Senin sampai Jumat">${pita(hr.hw)}</div><div class="tot he" title="Hari Efektif Sebulan" aria-label="Hari Efektif Sebulan ${hr.he}">${hr.he}</div>
+     <div class="lbl hbe2" title="Hari Belajar Efektif">HBE</div><div class="pita hbe2" role="group" aria-label="Hari Belajar Efektif per Hari, Senin sampai Jumat">${pita(hr.bw)}</div><div class="tot hbe2" title="Hari Belajar Efektif Sebulan" aria-label="Hari Belajar Efektif Sebulan ${hr.hbe}">${hr.hbe}</div>`;
   gambarSemester(n1);
   $("btnPrev").disabled = tahun * 12 + bulan <= batas.min;
   $("btnNext").disabled = tahun * 12 + bulan >= batas.max;
@@ -285,7 +285,7 @@ function rentang(e) {
   const sama = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
   const t = sama ? `${a.getUTCDate()} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`
                  : `${a.getUTCDate()} ${BLN[a.getUTCMonth()]} – ${b.getUTCDate()} ${BLN[b.getUTCMonth()]}`;
-  return `${t} ${b.getUTCFullYear()} · ${hari} hari`;
+  return `${t} ${b.getUTCFullYear()} · ${hari} Hari`;
 }
 
 function gambarDaftar() {
@@ -297,20 +297,20 @@ function gambarDaftar() {
     return `<div class="row${disorot(e) ? " sorot" : ""}" data-mn="${e.mn}">
       <div class="tgl"><b>${d.getUTCDate()}</b><small>${BLN[d.getUTCMonth()]}</small></div>
       <div class="isi"><b>${esc(e.judul)}</b>
-        ${e.mn !== e.mx ? `<div class="rentang">${rentang(e)}${lanjutan ? " (lanjutan)" : ""}</div>` : ""}
+        ${e.mn !== e.mx ? `<div class="rentang">${rentang(e)}${lanjutan ? " (Lanjutan)" : ""}</div>` : ""}
         ${e.ket ? `<div class="ket">${esc(e.ket)}</div>` : ""}
-        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span>${tampilNb(e) ? '<span class="nb">Tanpa pembelajaran normal</span>' : ""}${e.kelas.length ? `<span class="nb">${namaKelas(e.kelas)}</span>` : ""}</div></div>`;
+        <span class="kat" style="--c:${warna(e)}">${esc(e.kategori)}</span>${tampilNb(e) ? '<span class="nb">Tanpa Pembelajaran Normal</span>' : ""}${e.kelas.length ? `<span class="nb">${namaKelas(e.kelas)}</span>` : ""}</div></div>`;
   }).join("") : `<div class="kosong">Tidak ada agenda${filter === "Semua" ? "" : " " + filter.toLowerCase()} di bulan ini.</div>`;
 
   let info = "Agenda " + BULAN[bulan] + " " + tahun;
   if (pilih != null) {
     const d = dariNomor(pilih), jml = ev.filter(e => pilih >= e.mn && pilih <= e.mx && lolosFilter(e)).length;
-    info = `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${jml ? jml + " agenda" : "tidak ada agenda"}`;
+    info = `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${jml ? jml + " Agenda" : "Tidak Ada Agenda"}`;
   }
   $("infoHari").textContent = info;
 }
 
-function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Agenda sekolah"; $("jdl").textContent = K.judul; document.title = K.judul + " | Akademik SDN Petukangan Utara 01"; }
+function gambar() { gambarChip(); gambarLegenda(); gambarGrid(); gambarDaftar(); $("sub").textContent = K.tahun ? "Tahun Ajaran " + K.tahun : "Agenda Sekolah"; $("jdl").textContent = K.judul; document.title = K.judul + " | Akademik SDN Petukangan Utara 01"; }
 function geser(delta) {
   const m = Math.min(batas.max, Math.max(batas.min, tahun * 12 + bulan + delta));
   tahun = Math.floor(m / 12); bulan = m % 12; pilih = null; gambarGrid(); gambarDaftar();

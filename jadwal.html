@@ -13,13 +13,13 @@
   :root {
     --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --isian:#e3e3e8;
     --teks:#000000; --teks2:#6c6c70; --pisah:rgba(60,60,67,.18);
-    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --tint:34%;
+    --aksen:#0a5bd8; --aksen-lembut:rgba(10,91,216,.12); --tekan:#e5e5ea; --tint:45%; --dasar:#fff; --campur:38%; --tinta:#000;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg:#000000; --card:#1c1c1e; --card2:#232326; --isian:#2c2c2e;
       --teks:#ffffff; --teks2:#9a9aa0; --pisah:rgba(235,235,245,.16);
-      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --tint:38%;
+      --aksen:#4d9bff; --aksen-lembut:rgba(77,155,255,.18); --tekan:#2c2c2e; --tint:45%; --dasar:#000; --campur:28%; --tinta:#fff;
     }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -64,7 +64,7 @@
   tbody th.wk { font-size:.8rem; line-height:1.3; }
   tbody th.wk b { font-weight:700; color:var(--teks); }
   tbody th, tbody td { height:2.9rem; }   /* semua baris sama tinggi, termasuk pagi dan istirahat */
-  td.m { background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 42%, var(--teks)); font-weight:700; }
+  td.m { background:color-mix(in srgb, var(--c) var(--tint), var(--dasar)); color:color-mix(in srgb, var(--c) var(--campur), var(--tinta)); font-weight:700; }
   td.m small { display:block; font-weight:500; font-size:.62rem; opacity:.85; }
   td.lain { background:var(--card2); color:var(--teks2); font-weight:500; }
   td.kosong { background:transparent; color:var(--teks2); }
@@ -94,7 +94,7 @@
   .semua > .ka { right:0; justify-content:flex-end; border-radius:0 16px 16px 0; background:linear-gradient(270deg, var(--card) 35%, transparent); }
 
   .ringkas { display:flex; flex-wrap:wrap; gap:.35rem; padding:.2rem .1rem .1rem; }
-  .ringkas .t { display:inline-flex; align-items:center; gap:.3rem; font-size:.76rem; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--card)); }
+  .ringkas .t { display:inline-flex; align-items:center; gap:.3rem; font-size:.76rem; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--dasar)); color:color-mix(in srgb, var(--c) var(--campur), var(--tinta)); }
   .ringkas .t b { font-weight:700; }
   .jml { margin:.1rem .2rem .4rem; font-size:.84rem; color:var(--teks2); }
   .jml b { color:var(--teks); }
@@ -108,7 +108,7 @@
   .brs .i { min-width:0; flex:1; }
   .brs .i b { font-size:1rem; font-weight:500; display:block; }
   .brs .i small { color:var(--teks2); font-size:.82rem; }
-  .brs .k { flex:none; font-size:.76rem; font-weight:700; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--card)); color:color-mix(in srgb, var(--c) 42%, var(--teks)); }
+  .brs .k { flex:none; font-size:.76rem; font-weight:700; padding:.2rem .55rem; border-radius:99px; background:color-mix(in srgb, var(--c) var(--tint), var(--dasar)); color:color-mix(in srgb, var(--c) var(--campur), var(--tinta)); }
   .kosongan { text-align:center; color:var(--teks2); padding:1.2rem .5rem; }
   .pesan { text-align:center; color:var(--teks2); font-size:.86rem; min-height:1.2em; }
   footer { text-align:center; color:var(--teks2); font-size:.8rem; margin-top:1.8rem; }
@@ -133,11 +133,11 @@
   <p class="pesan" id="pesan" role="status"></p>
 
   <p style="text-align:center;margin:1rem 0 0"><a href="jadwal-pdf" style="color:var(--aksen);text-decoration:none;font-weight:500">Unduh PDF</a></p>
-  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.28.006</footer>
+  <footer>&copy; 2026 Akademik SDN Petukangan Utara 01<br>v.26.12.29.002</footer>
 </div>
 
 <script src="config.js"></script>
-<script src="jadwal-data.js?v=9"></script>
+<script src="jadwal-data.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -186,6 +186,7 @@ function opsiGuru() {
 }
 const opsiDari = v => opsiGuru().find(o => o.v === v);
 /* Jam ke-i pada hari hi untuk pilihan guru o, dikelompokkan per mapel agar tidak tercampur */
+const warnaGrup = (k, tampil) => tampil === "PAK" ? "--c:" + WARNA_PAK : warnaKode(k);
 function ajarGuru(o, hi, i) {
   const satu = /^kls:/.test(o.mode) ? o.mode.slice(4) : "", m = satu || o.mode === "mapel" ? "kelas" : o.mode, grup = [];
   J.rombel.forEach(r => {
@@ -242,7 +243,7 @@ function tampilKelas() {
   const rk = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
   return `<div class="alat">${pilihan(J.rombel.map(x => x), r, "pilR")}</div>
   <div class="kartu"><table>${kepalaHari()}<tbody>${barisJam(i => HARI.map((h, hi) => selMapel(sel(hi, r, i))).join(""), null, 5)}</tbody></table></div>
-  <p class="jml">Wali kelas: <b>${esc(J.wali[r] || "-")}</b><br>Total <b>${total}</b> JP per pekan</p>
+  <p class="jml">Wali Kelas: <b>${esc(J.wali[r] || "-")}</b><br>Total <b>${total}</b> JP per Pekan</p>
   <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(k)}" title="${esc(mapelDari(k).nama)}">${esc(k)} <b>${cnt[k]}</b></span>`).join("")}</div>`;
 }
 function tampilGuru() {
@@ -251,14 +252,14 @@ function tampilGuru() {
     const grup = o ? ajarGuru(o, hi, i) : [];
     if (!grup.length) return `<td class="kosong">-</td>`;
     grup.forEach(x => { cnt[x.tampil] = cnt[x.tampil] || { n: 0, k: x.k }; cnt[x.tampil].n += 1; }); total++;
-    return `<td class="m" style="${warnaKode(grup[0].k)}">${grup.map(x => `${esc(x.kelas.join(", "))}<small>${esc(x.tampil)}</small>`).join("")}</td>`;
+    return `<td class="m" style="${warnaGrup(grup[0].k, grup[0].tampil)}">${grup.map(x => `${esc(x.kelas.join(", "))}<small>${esc(x.tampil)}</small>`).join("")}</td>`;
   };
   const baris = barisJam(i => HARI.map((h, hi) => cell(hi, i)).join(""), null, 5);
   const rk = Object.keys(cnt).sort((a, b) => cnt[b].n - cnt[a].n);
   return `<div class="alat">${pilihan(opsiGuru(), S.guru, "pilG")}</div>
   <div class="kartu"><table>${kepalaHari()}<tbody>${baris}</tbody></table></div>
-  <p class="jml"><b>${total}</b> JP per pekan</p>
-  <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaKode(cnt[k].k)}">${esc(k)} <b>${cnt[k].n}</b></span>`).join("")}</div>`;
+  <p class="jml"><b>${total}</b> JP per Pekan</p>
+  <div class="ringkas">${rk.map(k => `<span class="t" style="${warnaGrup(cnt[k].k, k)}">${esc(k)} <b>${cnt[k].n}</b></span>`).join("")}</div>`;
 }
 function tampilSemua() {
   const hi = S.hari, now = sekarang();
@@ -270,7 +271,7 @@ function tampilSemua() {
     const i = jp().indexOf(x), aktif = hi === now.w - 1 && now.m >= menit(x.mulai) && now.m < menit(x.selesai);
     return `<tr${aktif ? ' class="skrg"' : ""}>${jamTh(x)}${J.rombel.map(r => selMapel(sel(hi, r, i))).join("")}</tr>`;
   }).join("");
-  return `<div class="alat">${chips}</div><div class="kartu semua"><div class="gulung"><table>${kepala}<tbody>${isi}</tbody></table></div><button type="button" class="panah ki" hidden aria-label="Geser ke kiri">&lsaquo;</button><button type="button" class="panah ka" hidden aria-label="Geser ke kanan">&rsaquo;</button></div>`;
+  return `<div class="alat">${chips}</div><div class="kartu semua"><div class="gulung"><table>${kepala}<tbody>${isi}</tbody></table></div><button type="button" class="panah ki" hidden aria-label="Geser ke Kiri">&lsaquo;</button><button type="button" class="panah ka" hidden aria-label="Geser ke Kanan">&rsaquo;</button></div>`;
 }
 function tampilHariIni() {
   const now = sekarang(), libur = now.w < 1 || now.w > 5;
@@ -283,7 +284,7 @@ function tampilHariIni() {
   let baris = "";
   J.jam.forEach(x => {
     const aktif = tampilHariIniAsli && now.m >= menit(x.mulai) && now.m < menit(x.selesai);
-    if (x.jenis === "pagi") { baris += `<div class="brs lain${aktif ? " skrg" : ""}"><div class="w"><b>${x.mulai}</b>Pagi</div><div class="i"><b>${esc(J.pagi[HARI[hi]] || "Kegiatan pagi")}</b></div></div>`; return; }
+    if (x.jenis === "pagi") { baris += `<div class="brs lain${aktif ? " skrg" : ""}"><div class="w"><b>${x.mulai}</b>Pagi</div><div class="i"><b>${esc(J.pagi[HARI[hi]] || "Kegiatan Pagi")}</b></div></div>`; return; }
     if (x.jenis === "istirahat") { baris += `<div class="brs lain${aktif ? " skrg" : ""}"><div class="w"><b>${x.mulai}</b>${x.selesai}</div><div class="i"><b>Istirahat</b></div></div>`; return; }
     const i = jp().indexOf(x);
     let isi = "";
@@ -294,7 +295,7 @@ function tampilHariIni() {
     } else {
       const o = opsiDari(nilai), grup = o ? ajarGuru(o, hi, i) : [];
       if (!grup.length) return;
-      isi = `<div class="i">${grup.map(x => `<b>${esc(x.nama)}</b><small>Kelas ${esc(x.kelas.join(", "))}</small>`).join("")}</div><span class="k" style="${warnaKode(grup[0].k)}">${esc(grup[0].tampil)}</span>`;
+      isi = `<div class="i">${grup.map(x => `<b>${esc(x.nama)}</b><small>Kelas ${esc(x.kelas.join(", "))}</small>`).join("")}</div><span class="k" style="${warnaGrup(grup[0].k, grup[0].tampil)}">${esc(grup[0].tampil)}</span>`;
     }
     baris += `<div class="brs${aktif ? " skrg" : ""}"><div class="w"><b>${x.mulai}</b>${x.selesai}</div>${isi}</div>`;
   });
@@ -326,7 +327,7 @@ $("isi").addEventListener("change", e => {
 
 const valid = d => d && Array.isArray(d.rombel) && d.rombel.length && Array.isArray(d.jam) && d.sel;
 let GURU_WEB = [];   // Data Guru, bila sudah termuat
-function norm(d) { d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
+function norm(d) { rapikanWarna(d); d.mapel.forEach(m => { if (m.kode === "PA") m.nama = "Pendidikan Agama dan Budi Pekerti"; }); (d.paralel || []).forEach(p => { if (p.label === "PAK") p.label = "Kristen"; }); return d; }
 function pakai(d) { J = norm(d); terapDataGuru(J, GURU_WEB); gambar(); }
 (async function mulai() {
   try { const p = JSON.parse(localStorage.getItem("jdw_pilih") || "null"); if (p) { S.rombel = p.rombel || ""; S.guru = p.guru || ""; S.mode = p.mode || "kelas"; if (p.tab) S.tab = p.tab; } } catch (e) {}

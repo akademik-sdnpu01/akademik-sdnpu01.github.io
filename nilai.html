@@ -175,7 +175,7 @@ function deskripsi(bab, v) {
   const panjang = (bab[hi].tujuan + (lo === hi ? "" : bab[lo].tujuan)).length > 230;
   const sebut = i => bab[i].tujuan && !panjang ? kecil(bab[i].tujuan.replace(/[.\s]+$/, "").replace(/^(murid|peserta didik)\s+(mampu|dapat)\s+/i, "")) : "materi " + bab[i].materi;
   let t = `${r.isi[hi] >= 85 ? "Sangat baik" : r.isi[hi] >= KKTP ? "Baik" : "Mulai berkembang"} dalam ${sebut(hi)}.`;
-  if (lo !== hi && r.isi[lo] < 90) t += ` Perlu ${r.isi[lo] < KKTP ? "bimbingan" : "latihan lagi"} ${bab[lo].tujuan && !panjang ? "dalam" : "pada"} ${sebut(lo)}.`;
+  if (lo !== hi && r.isi[lo] < 90) t += ` Perlu ${r.isi[lo] < KKTP ? "bimbingan" : "Latihan Lagi"} ${bab[lo].tujuan && !panjang ? "dalam" : "pada"} ${sebut(lo)}.`;
   return t;
 }
 
@@ -189,13 +189,13 @@ function layar(html, tombol, kembali) {
 }
 function bolehTinggal() { if (belumSimpan && !confirm("Perubahan belum disimpan. Tinggalkan?")) return false; belumSimpan = false; return true; }
 addEventListener("beforeunload", e => { if (belumSimpan) { e.preventDefault(); e.returnValue = ""; } });
-const salah = e => { if (sesi) layar(`<h1>Buku Nilai</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat ulang</button>`); };
+const salah = e => { if (sesi) layar(`<h1>Buku Nilai</h1><p class="pesan salah">${esc(e.message)}</p>`, `<button class="utama" onclick="location.reload()">Muat Ulang</button>`); };
 
 function layarMasuk(ket) {
   belumSimpan = false;
-  layar(`<h1>Buku Nilai</h1><p class="sub">Khusus guru</p>
-    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau username">
-    <input type="password" id="p" placeholder="Kata sandi" autocomplete="current-password" aria-label="Kata sandi"></div>
+  layar(`<h1>Buku Nilai</h1><p class="sub">Khusus Guru</p>
+    <form id="fm"><div class="c"><input type="text" id="u" placeholder="NIP atau Username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="NIP atau Username">
+    <input type="password" id="p" placeholder="Kata Sandi" autocomplete="current-password" aria-label="Kata Sandi"></div>
     <button class="utama" style="margin-top:.7rem" id="bm">Masuk</button></form>
     <p class="pesan${ket ? " salah" : ""}" id="pm" role="status">${esc(ket || "")}</p>`);
   $("fm").onsubmit = async e => {
@@ -218,8 +218,8 @@ function layarAwal() {
     <div class="seg">${[1,2].map(s => `<button data-s="${s}" aria-pressed="${semester() === s}">Semester ${s}</button>`).join("")}</div>`;
   const perMapel = {}; I.ajar.forEach(a => (perMapel[a.mapel] = perMapel[a.mapel] || []).push(a.rombel));
   Object.keys(perMapel).forEach(m => { html += `<div class="lbl">${esc(nmP(m))}</div><div class="c">${perMapel[m].map(r => tombol(r, m, "Kelas " + r)).join("")}</div>`; });
-  I.wali.forEach(w => { if (w.mapel.length) html += `<div class="lbl">Kelas ${esc(w.rombel)}: nilai guru mapel (lihat saja)</div><div class="c">${w.mapel.map(m => tombol(w.rombel, m, nmP(m))).join("")}</div>`; });
-  if (!aksi.length) html += `<div class="info">Belum ada kelas untuk akun ini. Periksa kolom Jabatan di Data Guru dan data siswa.</div>`;
+  I.wali.forEach(w => { if (w.mapel.length) html += `<div class="lbl">Kelas ${esc(w.rombel)}: Nilai Guru Mapel (Lihat Saja)</div><div class="c">${w.mapel.map(m => tombol(w.rombel, m, nmP(m))).join("")}</div>`; });
+  if (!aksi.length) html += `<div class="info">Belum ada kelas. Hubungi admin.</div>`;
   layar(html);
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { SMT = +b.dataset.s; layarAwal(); });
   document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => buka(aksi[+b.dataset.i]));
@@ -238,12 +238,12 @@ function layarBab(o) {
   const awal = !babAktif(o.D.bab).length;
   const cari = v => saran.find(x => x.materi === v);
   const pilihan = v => { const sendiri = v && !cari(v);
-    return `<select data-pilih><option value="">Tidak dipakai</option>${saran.length ? `<optgroup label="Saran">${saran.map(x => `<option value="${esc(x.materi)}"${x.materi === v ? " selected" : ""}>${esc(x.materi)}</option>`).join("")}</optgroup>` : ""}<option value="__sendiri"${sendiri ? " selected" : ""}>\u270e Tulis Sendiri</option></select><input data-f="materi" maxlength="80" value="${esc(v)}" placeholder="Nama lingkup materi" aria-label="Nama lingkup materi"${sendiri ? "" : " hidden"}>`; };
+    return `<select data-pilih><option value="">Tidak Dipakai</option>${saran.length ? `<optgroup label="Saran">${saran.map(x => `<option value="${esc(x.materi)}"${x.materi === v ? " selected" : ""}>${esc(x.materi)}</option>`).join("")}</optgroup>` : ""}<option value="__sendiri"${sendiri ? " selected" : ""}>\u270e Tulis Sendiri</option></select><input data-f="materi" maxlength="80" value="${esc(v)}" placeholder="Nama Lingkup Materi" aria-label="Nama Lingkup Materi"${sendiri ? "" : " hidden"}>`; };
   let html = `<h1>Lingkup Materi</h1><p class="sub">${esc(nm(o.m))} \u00b7 ${o.m === "PA" || o.m === "PAK" || o.m === "PJOK" ? "Semua Kelas " + tingkat : "Kelas " + esc(o.r)} \u00b7 Semester ${o.smt}</p>`;
-  if (saran.length) html += `<p class="sub">Pilih saran atau tulis sendiri. Saran masih draf, boleh diubah.</p>`;
+  if (saran.length) html += `<p class="sub">Saran boleh diubah.</p>`;
   html += o.D.bab.map((b, i) => `<div class="lbl">LM${i + 1}</div><div class="c" data-bab="${i}">
     <label class="isian">Lingkup Materi${pilihan(b.materi)}</label>
-    <label class="isian">Tujuan Pembelajaran<textarea data-f="tujuan" rows="3" maxlength="200" placeholder="Boleh dikosongkan">${esc(b.tujuan)}</textarea></label>
+    <label class="isian">Tujuan Pembelajaran<textarea data-f="tujuan" rows="3" maxlength="200" placeholder="Boleh Dikosongkan">${esc(b.tujuan)}</textarea></label>
     <label class="isian">Teknik Penilaian<select data-f="teknik">${TEKNIK.map(t => `<option value="${t}"${t === b.teknik ? " selected" : ""}>${judul(t)}</option>`).join("")}</select></label></div>`).join("");
   html += `<p class="pesan" id="ps" role="status"></p>`;
   layar(html, `<button class="utama" id="simpan">Simpan</button>`, awal ? layarAwal : () => layarKelas(o));
@@ -279,7 +279,7 @@ function layarKelas(o) {
     <div class="tab">${tabs.map(([k, n]) => `<button data-tab="${k}" aria-pressed="${t === k}" class="${typeof k === "number" && !D.bab[k].materi ? "kosong" : ""}">${n}</button>`).join("")}</div>`;
   if (typeof t === "number") {
     const b = D.bab[t];
-    html += `<div class="materi"><span class="nm"><b>${esc(b.materi || "Lingkup materi belum dipilih")}</b><small>${b.materi ? esc([judul(b.teknik), b.tujuan].filter(Boolean).join(" \u00b7 ")) : ""}</small></span>${bisa ? `<button id="ubahBab">\u270e Ubah</button>` : ""}</div>`;
+    html += `<div class="materi"><span class="nm"><b>${esc(b.materi || "Lingkup Materi Belum Dipilih")}</b><small>${b.materi ? esc([judul(b.teknik), b.tujuan].filter(Boolean).join(" \u00b7 ")) : ""}</small></span>${bisa ? `<button id="ubahBab">\u270e Ubah</button>` : ""}</div>`;
   }
   if (!D.siswa.length) html += `<div class="info">Belum ada data siswa di kelas ini.</div>`;
   else if (t === "rekap") {
@@ -296,7 +296,7 @@ function layarKelas(o) {
   const hitungUbah = () => Object.keys(o.ubah).filter(k => JSON.stringify(o.ubah[k]) !== JSON.stringify(D.nilai[k] || {}));
   function segarTombol() {
     const n = hitungUbah().length; belumSimpan = n > 0;
-    const b = $("simpan"); if (b) { b.textContent = n ? `Simpan (${n} siswa)` : "Tersimpan \u2713"; b.disabled = !n; }
+    const b = $("simpan"); if (b) { b.textContent = n ? `Simpan (${n} Siswa)` : "Tersimpan \u2713"; b.disabled = !n; }
   }
   const kotak = (k, idx, v, label, maks) => `<input class="angka${v != null && v !== "" && +v < KKTP ? " kurang" : ""}" type="text" inputmode="decimal" maxlength="12" autocomplete="off" data-x="${idx}" value="${v == null ? "" : v}" aria-label="${label}"${bisa ? "" : " disabled"}>`;
   function gambarBaris(row) {
@@ -310,7 +310,7 @@ function layarKelas(o) {
       (n != null && n < 85 ? rem(1, "Remedial 1", 85) : kosong) +
       (n != null && r1 != null && Math.max(n, r1) < KKTP ? rem(2, "Remedial 2", KKTP) : kosong) +
       (na == null ? kosong : `<b class="na${na < KKTP ? " kurang" : ""}">${na}</b>`);
-    ket.innerHTML = n != null && na < KKTP ? `<span class="kurang">${r1 == null ? "Wajib remedial" : angka(b[2]) == null ? "Wajib remedial 2" : "Belum tuntas"}</span>` : "";
+    ket.innerHTML = n != null && na < KKTP ? `<span class="kurang">${r1 == null ? "Wajib Remedial" : angka(b[2]) == null ? "Wajib Remedial 2" : "Belum Tuntas"}</span>` : "";
   }
   const rows = [...document.querySelectorAll("#murid .row")]; rows.forEach(gambarBaris);
   if ($("murid")) {
@@ -338,7 +338,7 @@ function layarKelas(o) {
       if (h === null) {
         ps.textContent = `"${el.value}" tidak disimpan. Nilai 0 sampai 100.`; ps.className = "pesan salah";
         const nama = row.querySelector("small"); el.value = el.dataset.awal || ""; pasang(el, bacaIsian(el.value));
-        if (nama) nama.innerHTML = `<span class="kurang">Salah ketik, tidak disimpan</span>`;
+        if (nama) nama.innerHTML = `<span class="kurang">Salah Ketik, Tidak Disimpan</span>`;
       } else { el.value = h; pasang(el, h); if (ps.classList.contains("salah")) { ps.textContent = ""; ps.className = "pesan"; } }
       el.dataset.awal = el.value;
       if (el.dataset.x === "sas" || h === null) return;
@@ -353,7 +353,7 @@ function layarKelas(o) {
       try {
         const j = await api("simpannilai", { rombel:o.r, mapel:o.m, semester:o.smt, ubah });
         D.nilai = j.nilai; D.oleh = j.oleh; D.waktu = j.waktu; o.ubah = {}; belumSimpan = false; layarKelas(o);
-      } catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba simpan lagi"; if ($("murid")) $("murid").style.pointerEvents = ""; } }
+      } catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba Simpan Lagi"; if ($("murid")) $("murid").style.pointerEvents = ""; } }
     };
   }
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { const k = b.dataset.tab; o.tab = /^\d$/.test(k) ? +k : k; layarKelas(o); });
@@ -378,7 +378,7 @@ function layarSiswa(o, k) {
     const b = $("simpanKet"); b.disabled = true; b.textContent = "Menyimpan...";
     const u = salin(D.nilai[k]); u.d = $("ket").value.trim();
     try { const j = await api("simpannilai", { rombel:o.r, mapel:o.m, semester:o.smt, ubah:{ [k]:u } }); D.nilai = j.nilai; D.oleh = j.oleh; D.waktu = j.waktu; delete o.ubah[k]; belumSimpan = false; layarKelas(o); }
-    catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba simpan lagi"; } }
+    catch (e) { if ($("ps")) { $("ps").textContent = e.message; $("ps").className = "pesan salah"; b.disabled = false; b.textContent = "Coba Simpan Lagi"; } }
   };
 }
 
