@@ -104,8 +104,8 @@
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
 <script src="config.js"></script>
-<script src="cp-data.js?v=2"></script>
-<script src="tp-data.js?v=2"></script>
+<script src="cp-data.js?v=3"></script>
+<script src="tp-data.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -126,12 +126,15 @@ function saranLM(mapel, tingkat, smt) {
   const grup = new Map(), tambah = (e, t) => { if (!grup.has(e)) grup.set(e, []); grup.get(e).push(t.trim().replace(/[.\s]+$/, "")); };
   milik.forEach(x => { if (x.e !== "TP Sendiri" && x.t.trim().length > 15) tambah(x.e, x.t); });
   const diubah = new Set(grup.keys());
-  siap.forEach(x => { if (!diubah.has(x[1])) tambah(x[1], x[2]); });
+  siap.forEach(x => { if (!diubah.has(x[1]) && !(mapel === "PA" && /menunjukkan sikap/.test(x[2]))) tambah(x[1], x[2]); });     // TP sikap (meyakini) tidak dinilai angka
   const urut = [...new Set(siap.map(x => x[1]).concat([...diubah]))];
+  const fase1 = t => +tingkat <= 2 && /^Tes/.test(t) ? "Praktik" : t;          // Fase A: panduan tidak menyarankan tes tertulis maupun lisan
   return urut.map(e => {
     let tujuan = "";          // beberapa TP digabung selama muat 200 huruf
-    grup.get(e).forEach(t => { const g = tujuan ? tujuan.slice(0, -1) + "; " + t.replace(/^Murid mampu\s+/i, "") + "." : t + "."; if (g.length <= 200) tujuan = g; });
-    return { materi:e.slice(0, 80), tujuan:tujuan.slice(0, 200), teknik:(mapel === "PA" && TEKNIK_PAI[e]) || teknikTP(tujuan) };
+    const isi = grup.get(e), baca = isi.find(t => /mampu membaca/.test(t)), hafal = isi.filter(t => t !== baca && /Surah|hadis/.test(t));
+    const pilih = mapel === "PA" && baca && hafal.length ? [baca, ...hafal, ...isi.filter(t => t !== baca && !hafal.includes(t))] : isi;          // surah dan hadis tidak boleh terpotong
+    pilih.forEach(t => { const g = tujuan ? tujuan.slice(0, -1) + "; " + t.replace(/^Murid mampu\s+/i, "") + "." : t + "."; if (g.length <= 200) tujuan = g; });
+    return { materi:e.slice(0, 80), tujuan:tujuan.slice(0, 200), teknik:fase1((mapel === "PA" && TEKNIK_PAI[e]) || teknikTP(tujuan)) };
   });
 }
 

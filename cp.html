@@ -83,6 +83,7 @@
   .kelas button[aria-pressed="true"] { background:var(--aksen); color:#fff; } .kelas button[aria-pressed="true"] b { color:#fff; }
   .alat { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.6rem; }
   .alat .seg { margin:0; flex:1; max-width:15rem; }
+  .pembuka { margin:.2rem .3rem .6rem; font-size:.9rem; color:var(--teks2); }
   .teksbtn { color:var(--aksen); font-size:.84rem; font-weight:700; padding:.4rem .2rem; }
   .kartu { background:var(--card); border-radius:16px; margin-bottom:.55rem; overflow:hidden; }
   .kepala { display:flex; align-items:center; gap:.65rem; width:100%; text-align:left; padding:.75rem .8rem; }
@@ -93,7 +94,8 @@
   .kepala[aria-expanded="true"] u { transform:rotate(90deg); }
   .kepala { background:color-mix(in srgb, var(--w) 45%, #fff); color:color-mix(in srgb, var(--w) 38%, #000); }
   @media (prefers-color-scheme: dark) { .kepala { background:color-mix(in srgb, var(--w) 45%, #000); color:color-mix(in srgb, var(--w) 28%, #fff); } }
-  .semua { display:block; margin-left:auto; padding:.2rem .8rem .5rem; color:var(--aksen); font-size:.8rem; font-weight:700; }
+  .kaki { display:flex; justify-content:flex-end; gap:.4rem; }
+  .semua, .salinsemua { padding:.2rem .8rem .5rem; color:var(--aksen); font-size:.8rem; font-weight:700; }
   .poin { display:flex; gap:.65rem; width:100%; text-align:left; padding:.65rem .8rem; border-top:1px solid var(--pisah); font-size:.92rem; line-height:1.45; }
   .poin i { flex:none; width:1.25rem; height:1.25rem; margin-top:.05rem; border-radius:50%; border:1.5px solid var(--teks2); opacity:.45; font-style:normal; font-size:.8rem; line-height:1.1rem; text-align:center; }
   .poin[aria-pressed="true"] { background:rgba(10,91,216,.10); }
@@ -112,7 +114,7 @@
 <main class="kolom" id="isi"><p class="pesan">Memuat...</p></main>
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
-<script src="cp-data.js?v=2"></script>
+<script src="cp-data.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -121,7 +123,7 @@ const simpan = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const q0 = new URLSearchParams(location.search);
 const kini = new Date().getMonth() < 6 ? "2" : "1";
-let S = Object.assign({ m:"PA", f:"", v:"materi", k:"1", smt:kini }, baca("cp_saring", {}));
+let S = Object.assign({ m:"PA", f:"", v:"cp", k:"1", smt:kini }, baca("cp_saring2", {}));
 if (!S.k) S.k = "1"; if (!S.smt) S.smt = kini;
 if (CP_DATA.some(m => m.k === q0.get("mapel"))) S.m = q0.get("mapel");
 if (+q0.get("kelas")) { S.f = "AABBCC"[+q0.get("kelas") - 1] || ""; S.k = q0.get("kelas"); }
@@ -138,17 +140,19 @@ const ikon = m => IKON[m.k] || (m.n.length <= 4 ? m.n : m.k);
 const warnaM = k => WARNA[k] || "#8e8e93";
 const gayaIkon = w => `--w:${w};--t:${gelapTeks(w)}`;
 
-/* kompetensi = potongan CP pada tanda ; atau akhir kalimat; kata-katanya tidak diubah */
-const poin = t => t.split(/(?<=;)\s+|(?<=\.\)?)\s+(?=[A-Z\u25cf(])|\s+(?=\u25cf)/).filter(Boolean);
+/* poin = potongan CP pada tanda ; atau kalimat baru; kata dan tanda bacanya tidak diubah */
+const poin = t => t.split(/(?<=;)\s+|\n|(?<=\.\)?)\s+(?=(?:Peserta|Mereka|Murid)\b)|\s+(?=\u25cf)/).filter(Boolean);
 const SEMUA = {};      // id -> data poin
 CP_DATA.forEach(m => Object.keys(m.f).forEach(f => m.f[f].forEach((x, i) => {
   x.poin = []; poin(x.t).forEach((p, j) => {
-    if (p[0] === "(") { x.terj = (x.terj ? x.terj + " " : "") + p; return; }
     const id = [m.k, f, i, j].join("."); x.poin.push({ id, p }); SEMUA[id] = { m, f, x, p };
   });
 })));
+dipilih.forEach(id => id.startsWith("M.") || SEMUA[id] || dipilih.delete(id));
 /* materi per kelas & semester (bila mapelnya punya) */
 CP_DATA.forEach(m => Object.entries(m.materi || {}).forEach(([e, v]) => v.forEach((butir, i) => butir.forEach((p, j) => { SEMUA["M." + [m.k, e, i, j].join(".")] = p; }))));
+/* kalimat pembuka CP resmi (PLBJ sudah memuatnya di dalam teks) */
+const PEMBUKA = f => `Pada akhir Fase ${f}, murid memiliki kemampuan sebagai berikut.`;
 const pakaiMateri = () => { const m = CP_DATA.find(m => m.k === S.m); return m && m.materi && S.v !== "cp" ? m : null; };
 function saringMateri(m) {   // saat mencari: semua kelas dan semester
   const kata = cari.toLowerCase(), hasil = [];
@@ -176,7 +180,8 @@ function saring() {
         const bag = [];
         if (!S.m) bag.push(m.n);
         if (kata) bag.push(FASE[f]);
-        bag.push(pn.length + " Kalimat");
+        bag.push(pn.length + " Poin");
+        
         hasil.push({ kunci: [m.k, f, i].join("."), judul: x.s ? x.e + " \u00b7 " + x.s : x.e, kecil: bag.join(" \u00b7 "), warna: warnaM(m.k), pn, terj: x.terj, sk: m.sk });
       });
     });
@@ -191,11 +196,11 @@ function kerangka() {
     ? `<div class="kelas">${[1,2,3,4,5,6].map(k => `<button data-k="k" data-v="${k}" aria-pressed="${String(k) === S.k}">Kelas<b>${k}</b></button>`).join("")}</div>`
     : `<div class="kelas tiga">${fase.map(f => `<button data-k="f" data-v="${f}" aria-pressed="${f === S.f}">Fase ${f}<b>${FASE[f].replace("Kelas ", "Kls ")}</b></button>`).join("")}</div>`;
   const smt = mm ? `<div class="seg">${["1","2"].map(v => `<button data-k="smt" data-v="${v}" aria-pressed="${v === S.smt}">Semester ${v}</button>`).join("")}</div>` : "<span></span>";
-  const ganti = m && m.materi ? `<button class="teksbtn" data-k="v" data-v="${mm ? "cp" : "materi"}">${mm ? "Lihat Teks CP" : "Lihat per Semester"}</button>` : "";
+  const ganti = m && m.materi ? `<div class="seg">${[["cp","Teks CP"],["materi","Materi per Semester"]].map(([v, l]) => `<button data-k="v" data-v="${v}" aria-pressed="${(v === "materi") === !!mm}">${l}</button>`).join("")}</div>` : "";
   $("isi").innerHTML = `<a class="kembali" href="${new URLSearchParams(location.search).get("dari") === "guru" ? 'guru">&lsaquo; Ruang Guru' : './">&lsaquo; Beranda'}</a><h1>Capaian Pembelajaran</h1>
     <button class="mapel" id="mapel" style="${gayaIkon(m ? warnaM(m.k) : "#6c6c70")}"><span class="ik">${esc(m ? ikon(m) : "ALL")}</span><b>${esc(m ? m.p : "Semua Mata Pelajaran")}</b><span class="ganti">Ganti</span></button>
     <input class="cari" id="cari" type="search" placeholder="Cari Materi, mis. Zakat" aria-label="Cari Materi" value="${esc(cari)}">
-    <div id="saring"${cari ? " hidden" : ""}>${pilihKelas}<div class="alat">${smt}${ganti}</div></div>
+    <div id="saring"${cari ? " hidden" : ""}>${ganti}${pilihKelas}<div class="alat">${smt}</div></div>
     <div id="hasil"></div>`;
   $("mapel").onclick = lembarMapel;
   $("cari").oninput = e => { cari = e.target.value.trim(); $("saring").hidden = !!cari; daftar(); };
@@ -213,33 +218,40 @@ let KARTU = [];
 function daftar() {
   const mm = pakaiMateri();
   KARTU = mm ? saringMateri(mm) : saring();
-  $("hasil").innerHTML = KARTU.length ? KARTU.map((c, n) => {
+  $("hasil").innerHTML = KARTU.length ? (!mm && !cari && S.m && S.m !== "PLBJ" ? `<p class="pembuka">${PEMBUKA(S.f)}</p>` : "") + KARTU.map((c, n) => {
       const terbuka = buka.has(c.kunci) ? buka.get(c.kunci) : !!cari || n === 0, jml = c.pn.filter(p => dipilih.has(p.id)).length;
       return `<div class="kartu" style="--w:${c.warna}"><button class="kepala" data-n="${n}" aria-expanded="${terbuka}"><i></i><span><b>${esc(c.judul)}</b><small>${esc(c.kecil)}</small></span><em${jml ? "" : " hidden"}>${jml} Dipilih</em><u>\u203a</u></button><div class="badan"${terbuka ? "" : " hidden"}>` +
-        c.pn.map(({ id, p }) => `<button class="poin" data-id="${id}" aria-pressed="${dipilih.has(id)}"><i>${dipilih.has(id) ? "\u2713" : ""}</i><span>${tandai(p.replace(/^\u25cf\s*/, ""))}</span></button>`).join("") +
-        (c.terj ? `<p class="terj">${esc(c.terj)}</p>` : "") + (c.pn.length > 1 ? `<button class="semua" data-n="${n}">${jml === c.pn.length ? "Batalkan Semua" : "Pilih Semua"}</button>` : "") + `</div></div>`;
+        c.pn.map(({ id, p }) => `<button class="poin" data-id="${id}" aria-pressed="${dipilih.has(id)}"><i>${dipilih.has(id) ? "\u2713" : ""}</i><span>${tandai(p)}</span></button>`).join("") +
+        (c.terj ? `<p class="terj">${esc(c.terj)}</p>` : "") + `<div class="kaki">${c.pn.length > 1 ? `<button class="semua" data-n="${n}">${jml === c.pn.length ? "Batalkan Semua" : "Pilih Semua"}</button>` : ""}<button class="salinsemua">Salin Semua</button></div>` + `</div></div>`;
     }).join("") + `<p class="pesan">Sumber: ${[...new Set(KARTU.map(x => x.sk || mm.sk))].map(esc).join("<br>")}${mm ? "<br>Pembagian semester: " + (mm.k === "PLBJ" ? "usulan, perlu dicek" : "Pusat Kurikulum") : ""}</p>`
     : `<div class="info">Tidak ada yang cocok.</div>`;
 }
 function bilah() {
   const n = dipilih.size; $("bawah").hidden = !n;
-  $("tombol").innerHTML = n ? `<button class="utama" id="salin">Salin Teks (${n} Kalimat)</button><button class="dua" id="kosong">Batal Pilih</button>` : "";
+  $("tombol").innerHTML = n ? `<button class="utama" id="salin">Salin Teks (${n} Dipilih)</button><button class="dua" id="kosong">Batal Pilih</button>` : "";
   if (!n) return;
   $("kosong").onclick = () => { if (confirm("Batalkan semua pilihan?")) { dipilih.clear(); simpan("cp_pilih", []); daftar(); bilah(); } };
-  $("salin").onclick = async () => {
-    const kelompok = {};
-    CP_DATA.forEach(m => Object.keys(m.f).sort().forEach(f => m.f[f].forEach(x => x.poin.forEach(({ id, p }) => {
-      if (dipilih.has(id)) (kelompok[`${m.p} - Fase ${f} - ${x.s ? x.e + ", " + x.s : x.e}`] = kelompok[`${m.p} - Fase ${f} - ${x.s ? x.e + ", " + x.s : x.e}`] || []).push(p);
-    }))));
-    CP_DATA.forEach(m => Object.entries(m.materi || {}).forEach(([e, v]) => v.forEach((butir, i) => butir.forEach((p, j) => {
-      const k = `${m.p} - Kelas ${(i >> 1) + 1} Semester ${i % 2 + 1} - ${e}`;
-      if (dipilih.has("M." + [m.k, e, i, j].join("."))) (kelompok[k] = kelompok[k] || []).push(p);
-    }))));
-    const teks = Object.keys(kelompok).map(k => k + "\n" + kelompok[k].map(p => "- " + p.replace(/^\u25cf\s*/, "").replace(/;$/, "")).join("\n")).join("\n\n");
-    try { await navigator.clipboard.writeText(teks); $("salin").textContent = "Tersalin \u2713"; setTimeout(bilah, 1500); } catch (e) { prompt("Salin Teks Ini:", teks); }
-  };
+  $("salin").onclick = () => salinTeks(susun(dipilih), $("salin")).then(() => setTimeout(bilah, 1500));
 }
-function segar(semua) { simpan("cp_saring", S); if (semua) kerangka(); daftar(); bilah(); }
+/* bila semua poin satu elemen ikut, yang disalin paragraf asli dari dokumen */
+function susun(ids) {
+  const hasil = [];
+  CP_DATA.forEach(m => Object.keys(m.f).sort().forEach(f => m.f[f].forEach(x => {
+    const p = x.poin.filter(q => ids.has(q.id)); if (!p.length) return;
+    const judul = `${m.p} - Fase ${f} - ${x.s ? x.e + ", " + x.s : x.e}` + (m.k === "PLBJ" ? "" : "\n" + PEMBUKA(f));
+    hasil.push(judul + "\n" + (p.length === x.poin.length ? x.t : p.map(q => "- " + q.p).join("\n")));
+  })));
+  CP_DATA.forEach(m => Object.entries(m.materi || {}).forEach(([e, v]) => v.forEach((butir, i) => {
+    const p = butir.filter((q, j) => ids.has("M." + [m.k, e, i, j].join(".")));
+    if (p.length) hasil.push(`${m.p} - Kelas ${(i >> 1) + 1} Semester ${i % 2 + 1} - ${e}\n` + p.map(q => "- " + q).join("\n"));
+  })));
+  return hasil.join("\n\n");
+}
+async function salinTeks(teks, tombol) {
+  const asal = tombol.textContent;
+  try { await navigator.clipboard.writeText(teks); tombol.textContent = "Tersalin \u2713"; setTimeout(() => tombol.textContent = asal, 1500); } catch (e) { prompt("Salin Teks Ini:", teks); }
+}
+function segar(semua) { simpan("cp_saring2", S); if (semua) kerangka(); daftar(); bilah(); }
 function tandaiKartu(el, c) {
   const jml = c.pn.filter(p => dipilih.has(p.id)).length, em = el.querySelector("em"), sm = el.querySelector(".semua");
   em.hidden = !jml; em.textContent = jml + " Dipilih"; if (sm) sm.textContent = jml === c.pn.length ? "Batalkan Semua" : "Pilih Semua";
@@ -250,7 +262,8 @@ $("isi").addEventListener("click", e => {
   const c = KARTU[+el.querySelector(".kepala").dataset.n];
   const kep = e.target.closest(".kepala");
   if (kep) { const ya = kep.getAttribute("aria-expanded") !== "true"; kep.setAttribute("aria-expanded", ya); el.querySelector(".badan").hidden = !ya; buka.set(c.kunci, ya); return; }
-  const b = e.target.closest(".poin"), sm = e.target.closest(".semua");
+  const b = e.target.closest(".poin"), sm = e.target.closest(".semua"), ss = e.target.closest(".salinsemua");
+  if (ss) { const ids = c.pn[0].id.startsWith("M.") ? c.pn.map(p => p.id) : SEMUA[c.pn[0].id].x.poin.map(p => p.id); salinTeks(susun(new Set(ids)), ss); return; }
   if (b) { const id = b.dataset.id; dipilih.has(id) ? dipilih.delete(id) : dipilih.add(id); }
   else if (sm) { const semua = c.pn.every(p => dipilih.has(p.id)); c.pn.forEach(p => semua ? dipilih.delete(p.id) : dipilih.add(p.id)); }
   else return;

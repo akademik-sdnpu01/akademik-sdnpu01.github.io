@@ -133,7 +133,7 @@
 <script src="config.js"></script>
 <script src="jadwal-data.js?v=12"></script>
 <script src="kalender-data.js?v=2"></script>
-<script src="tp-data.js?v=2"></script>
+<script src="tp-data.js?v=4"></script>
 <script src="prota-unduh.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -335,6 +335,7 @@ function gambar(pesan, salahkah) {
   else if (aturanJP(P) && x.perMinggu !== aturanJP(P)) h += `<div class="awas">Di Jadwal Pelajaran ${esc(x.rombel)} ada <b>${x.perMinggu} JP</b> per minggu, padahal aturan ${esc(nm(P.mapel))} intrakurikuler <b>${aturanJP(P)} JP</b>. Cek jadwal.</div>`;
   if (x.berubah) h += `<div class="awas">Jadwal atau kalender sudah berubah. Ini versi saat diajukan.</div>`;
   if (totalTP > min && min > 0) h += `<div class="awas">Kelebihan ${totalTP - min} JP. Kurangi.</div>`;
+  h += segSmt();
   h += `<div class="seg" role="group" aria-label="Tampilan">${[["prota","Prota"],["promes","Promes"]].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   if (P.rombel.length > 1) h += `<div class="seg" role="group" aria-label="Rombel">${P.rombel.map(r => `<button type="button" data-rb="${r}" aria-pressed="${r === x.rombel}">${r}</button>`).join("")}</div>`;
   h += `<div class="kotak"><div><b>${x.perMinggu}</b>JP/Minggu</div><div><b>${x.total}</b>JP Tersedia</div><div><b>${x.temu.length}</b>Pertemuan</div><div><b>35'</b>per JP</div></div>`;
@@ -369,6 +370,11 @@ function gambar(pesan, salahkah) {
   layar(h, t, layarDaftar);
 
   const isi = $("isi"), ulangGambar = () => { kotor = true; const y = scrollY; gambar(); scrollTo(0, y); };
+  isi.querySelectorAll("[data-smt]").forEach(b => b.onclick = () => {
+    const s = +b.dataset.smt;
+    if (s === smt || (kotor && !confirm("Perubahan belum disimpan. Pindah semester?"))) return;
+    const t = tab, r = rb; smt = s; buka(P); tab = t; rb = r; gambar();
+  });
   isi.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; gambar(); });
   isi.querySelectorAll("[data-rb]").forEach(b => b.onclick = () => { rb = b.dataset.rb; const y = scrollY; gambar(); scrollTo(0, y); });
   isi.querySelectorAll("[data-e]").forEach(el => el.oninput = () => { D.tp[+el.dataset.e].e = el.value; kotor = true; });

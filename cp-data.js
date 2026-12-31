@@ -868,55 +868,55 @@ const CP_DATA = [
    "A": [
     {
      "e": "Seni Budaya Betawi dan Jakarta",
-     "t": "Peserta didik mengenal keragaman gambar ondel-ondel, menyanyi dan menari lagu hompimpa dan lenggang kangkung. Mereka dapat melaksanakan dan memahami aturan permainan pong-pong balong, tepuk nyamuk, damdas tiga batu, dan dampu bulan. Peserta didik dapat mengidentifikasi dan mengomunikasikan keragaman kuliner Betawi serta membuat karya dari bahan alam."
+     "t": "Pada akhir fase A, peserta didik mengenal keragaman gambar ondel-ondel, menyanyi dan menari lagu hompimpa dan lenggang kangkung. Mereka dapat melaksanakan dan memahami aturan permainan pong-pong balong, tepuk nyamuk, damdas tiga batu dan dampu bulan.\nPeserta didik dapat mengidentifikasi dan mengomunikasikan keragaman kuliner Betawi serta membuat karya dari bahan alam."
     },
     {
      "e": "Sains dan Teknologi",
-     "t": "Peserta didik mengenal jenis transportasi dan angkutan massal serta mengenal jenis-jenis alat komunikasi dan penggunaannya."
+     "t": "Pada akhir fase A, peserta didik mengenal jenis transportasi dan angkutan massal serta mengenal jenis-jenis alat komunikasi dan penggunaannya."
     },
     {
      "e": "Lingkungan Hidup Jakarta",
-     "t": "Peserta didik memahami bahaya banjir dan kebakaran serta cara penanggulangannya. Mereka dapat memahami rumah sehat, posyandu, dan lingkungan yang sehat."
+     "t": "Pada akhir fase A, peserta didik memahami bahaya banjir dan kebakaran serta cara penanggulangannya. Mereka dapat memahami rumah sehat, posyandu, dan lingkungan yang sehat."
     },
     {
      "e": "Wisata Jakarta",
-     "t": "Peserta didik dapat menjelaskan manfaat fasilitas umum (halte) sebagai keamanan pengguna jalan raya. Mereka dapat mengenal jenis-jenis taman bermain dan fasilitas umum (taman kota) di Jakarta serta cara pemeliharaannya dengan mandiri, tanggung jawab, jujur, berani, kerja keras, dan percaya diri sebagai bentuk dari keberanian dalam bersikap."
+     "t": "Pada akhir fase A, peserta didik dapat menjelaskan manfaat fasilitas umum (halte) sebagai keamanan pengguna jalan raya. Mereka dapat mengenal jenis-jenis taman bermain dan fasilitas umum (taman kota) di Jakarta serta cara pemeliharaannya dengan mandiri, tanggung jawab, jujur, berani, kerja keras, dan percaya diri sebagai bentuk dari keberanian dalam bersikap."
     }
    ],
    "B": [
     {
      "e": "Seni Budaya Betawi dan Jakarta",
-     "t": "Peserta didik mengenal keragaman seni budaya Betawi dan budaya Jakarta dengan menyanyi dan menari lagu kicir-kicir, jali-jali, dan pertunjukan tanjidor. Peserta didik dapat menggambar ragam kepala ondel-ondel, membuat lampion, dan membuat cendera mata ondel-ondel. Mereka dapat mengidentifikasi dan membuat kuliner Betawi (asinan/gado-gado). Peserta didik dapat mengenal rumah Betawi beserta ornamennya. Mereka dapat mengenal dan mewarnai batik asli Betawi. Peserta didik dapat mempraktikkan permainan rakyat Betawi berupa damdas 16 batu, ular kelabang, kuda bisik, dan cici putri. Mereka dapat mengenal seni budaya maen pukul jurus satu dan dua."
+     "t": "Pada akhir fase B, peserta didik mengenal keragaman seni budaya Betawi dan budaya Jakarta dengan menyanyi dan menari lagu kicir-kicir, jali-jali, dan pertunjukkan tanjidor.\nPeserta didik dapat menggambar ragam kepala ondel-ondel, membuat lampion, dan membuat cendera mata ondel-ondel. Mereka dapat mengidentifikasi dan membuat kuliner Betawi (asinan/gado-gado). Peserta didik dapat mengenal rumah Betawi beserta ornamennya. Mereka dapat mengenal dan mewarnai batik asli Betawi.\nPeserta didik dapat mempraktikkan permainan rakyat Betawi berupa damdas 16 batu, ular kelabang, kuda bisik, dan cici putri. Mereka dapat mengenal seni budaya maen pukul jurus satu dan dua."
     },
     {
      "e": "Sains dan Teknologi",
-     "t": "Peserta didik dapat mengenal perkembangan alat transportasi dan menceritakan pengalaman menggunakannya. Mereka dapat memahami alat komunikasi yang berkembang di Jakarta. Mereka dapat memahami bahaya gempa bumi serta cara penanggulangannya."
+     "t": "Pada akhir fase B, peserta didik dapat mengenal perkembangan alat transportasi dan menceritakan pengalaman menggunakannya. Mereka dapat memahami alat komunikasi yang berkembang di Jakarta. Mereka dapat memahami bahaya gempa bumi serta cara penanggulangannya."
     },
     {
      "e": "Lingkungan Hidup Jakarta",
-     "t": "Peserta didik dapat mengenal dan mengidentifikasi program sekolah sehat dan program penghijauan di Jakarta. Mereka dapat memahami jenis-jenis jenjang sekolah, serta keselamatan berlalu lintas di Jakarta."
+     "t": "Pada akhir fase B, peserta didik dapat mengenal dan mengidentifikasi program sekolah sehat dan program penghijauan di Jakarta. Mereka dapat memahami jenis-jenis jenjang sekolah, serta keselamatan berlalu lintas di Jakarta."
     },
     {
      "e": "Wisata Jakarta",
-     "t": "Peserta didik dapat mengenal tempat wisata di Jakarta, wabah penyakit, serta memahami sistem penghijauan kota melalui tabulampot."
+     "t": "Pada akhir fase B, peserta didik dapat mengenal tempat wisata di Jakarta, wabah penyakit, serta memahami sistem penghijauan kota melalui tabulampot."
     }
    ],
    "C": [
     {
      "e": "Seni Budaya Betawi dan Jakarta",
-     "t": "Peserta didik dapat menyanyi dan menari lagu sirih kuning dan ondel-ondel. Mereka dapat membuat cendera mata replika Monas dan maket rumah Betawi. Peserta didik dapat mengenal dan mementaskan pertunjukan gambang kromong dan palang pintu. Mereka dapat mengidentifikasi dan membuat minuman khas Jakarta (bir pletok/selendang mayang). Peserta didik dapat memahami asal usul nama tugu dan kampung/jalan di Jakarta. Mereka dapat menggambar dan membuat ragam batik Betawi dengan rasa tanggung jawab, disiplin, berani, adil, dan gigih. Peserta didik dapat mengenal seni bela diri maen pukul jurus tiga, empat, lima, dan enam. Mereka dapat mengenal dan mempraktikkan permainan rakyat Betawi (bentengan/tak kadal lobang/galasin/dampu bulan)."
+     "t": "Pada akhir fase C, peserta didik dapat menyanyi dan menari lagu sirih kuning dan ondel-ondel. Mereka dapat membuat cendera mata replika Monas dan maket rumah Betawi.\nPeserta didik dapat mengenal dan mementaskan pertunjukan gambang kromong dan palang pintu. Mereka dapat mengidentifikasi dan membuat minuman khas Jakarta (bir pletok/selendang mayang).\nPeserta didik dapat memahami asal usul nama tugu dan kampung/jalan di Jakarta. Mereka dapat menggambar dan membuat ragam batik Betawi dengan rasa tanggung jawab, disiplin, berani, adil, dan gigih.\nPeserta didik dapat mengenal seni bela diri maen pukul jurus tiga, empat, lima, dan enam. Mereka dapat mengenal dan mempraktikkan permainan rakyat Betawi (bentengan/tak kadal lobang/galasin/keripik jengkol)."
     },
     {
      "e": "Sains dan Teknologi",
-     "t": "Peserta didik mengenal fasilitas umum transportasi (stasiun, bandara, terminal, dan pelabuhan), fasilitas jalan tol, transportasi Lintas Raya Terpadu (LRT), Moda Raya Terpadu (MRT), dan Kereta Cepat Whoosh."
+     "t": "Pada akhir fase C, peserta didik mengenal fasilitas umum transportasi (stasiun, bandara, terminal, dan pelabuhan), fasilitas jalan tol, transportasi Lintas Raya Terpadu (LRT), dan Moda Raya Terpadu (MRT)."
     },
     {
      "e": "Lingkungan Hidup Jakarta",
-     "t": "Peserta didik dapat mengenal dan mengidentifikasi sistem penghijauan hidroponik dan tanaman khas yang ada di Jakarta."
+     "t": "Pada akhir fase C, peserta didik dapat mengenal dan mengidentifikasi sistem penghijauan hidroponik dan tanaman khas yang ada di Jakarta."
     },
     {
      "e": "Wisata Jakarta",
-     "t": "Peserta didik dapat mengenal wisata budaya dan religi."
+     "t": "Pada akhir fase C, peserta didik dapat mengenal wisata budaya dan religi."
     }
    ]
   },

@@ -143,8 +143,8 @@
 <main class="kolom" id="isi"></main>
 <div class="bawah" id="bawah" hidden><div class="kolom" id="tombol"></div></div>
 
-<script src="cp-data.js?v=2"></script>
-<script src="tp-data.js?v=2"></script>
+<script src="cp-data.js?v=3"></script>
+<script src="tp-data.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -202,7 +202,7 @@ const ATURAN = typeof KKTP_ATURAN !== "undefined" ? KKTP_ATURAN : [];
 function sumber() {
   const m = mapel(), f = FASE(+S.k);
   if (m.materi) return Object.entries(m.materi).map(([e, v]) => ({ e, butir: v[(S.k - 1) * 2 + (+S.smt - 1)] })).filter(x => x.butir.length);
-  const g = {}; (m.f[f] || []).forEach(x => { const e = x.s ? x.e + ", " + x.s : x.e; (g[e] = g[e] || []).push(...poin(x.t)); });
+  const g = {}; (m.f[f] || []).forEach(x => { const e = x.s ? x.e + ", " + x.s : x.e; (g[e] = g[e] || []).push(...poin(x.t.replace(/^Pada akhir fase \w, peserta/, "Peserta").replace(/\n/g, " "))); });
   return Object.entries(g).map(([e, butir]) => ({ e, butir }));
 }
 const seg = (k, isi) => `<div class="seg">${isi.map(([v, n]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v === S[k]}">${n}</button>`).join("")}</div>`;
